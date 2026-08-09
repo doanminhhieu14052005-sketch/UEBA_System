@@ -1,0 +1,233 @@
+# Phase 2 — Xây dựng hệ thống UEBA
+
+> **🔨 ĐANG LÀM.** Mở 2026-07-30. Giai đoạn trước đã đóng:
+> [`../phase1-alert-layer/`](../phase1-alert-layer/README.md)
+
+**Đề bài:** *"Xây dựng hệ thống UEBA kết hợp nhiều thuật toán sao cho tỉ lệ phát hiện tấn công là cao nhất
+đồng thời tỉ lệ cảnh báo giả FP là thấp nhất có thể."*
+
+📐 **[docs/PROBLEM-DEFINITION.md](docs/PROBLEM-DEFINITION.md)** — ★ **hợp đồng đo lường (bước 4, đã khoá)**:
+risk set · split dev/test đóng băng · ba lớp A/B/C · bốn tầng metric · quy tắc phá hoà · mốc phải vượt.
+**Mọi con số báo cáo từ bước 6 phải tuân theo file này.**
+📋 **[PLAN.md](PLAN.md)** — đọc trước tiên: đề bài, tiêu chí U1–U5, so sánh dataset, lộ trình 8 bước,
+thiết kế, decision log.
+📘 **[docs/CERT-R42.md](docs/CERT-R42.md)** — ★ **tham chiếu đầy đủ về dataset**: có gì, schema từng cột,
+nhãn hoạt động ra sao, kết quả sàng suy biến, 11 cạm bẫy, mã tái lập. **Đọc §0 (tóm tắt một trang) trước.**
+⚠️ **[docs/Weaknesses.md](docs/Weaknesses.md)** — ★ **tám phép kiểm điểm yếu**: rò rỉ persona, hành vi nền
+tất định, nhóm đồng cấp mức nào dùng được, cửa hậu nội dung, **sáu thay đổi thiết kế bắt buộc**. Đọc §0
+trước khi thiết kế bất cứ đặc trưng nào.
+🔧 **[docs/FEATURE-PLAN.md](docs/FEATURE-PLAN.md)** — ★ **thiết kế đặc trưng (bước 5, v7 — ĐÃ XONG)**: 6 nhóm,
+**109 cột** đã dựng → **88 cột** vào mô hình, **ba quy tắc R1/R2/R3**, burn-in đánh giá **90** ngày
+(**risk set 241.331 ô, mốc 10,56%**), hợp đồng tiền xử lý §12 đã cài, metric mức sự cố, **§13.4 kiểm kê
+store**. Đọc §0 + §2 trước khi viết dòng code nào; §14 là nhật ký **6 vòng** phản biện.
+🤖 **[docs/MODEL-PLAN.md](docs/MODEL-PLAN.md)** — ★ **tầng mô hình (bước 6, P7 — ĐÃ XONG)**: **8 mô hình /
+3 họ** chọn theo lý thuyết, từng thuật toán giải thích riêng, cổng mở rộng 3 trục, **chốt `copula`/`ca_nhan`**,
+kế hoạch P8→P11, và **nhật ký 10 điểm đính chính**. Đọc §0 + §3.1 trước — §3.1 là lý do không được báo cáo
+`precision@k` một mình.
+🔗 **[docs/ENSEMBLE-PLAN.md](docs/ENSEMBLE-PLAN.md)** — ★ **tầng gộp + risk score (bước 7, P8 — ĐANG LÀM)**:
+đăng ký đóng băng bằng **chuỗi băm**, **hai khái niệm ngân sách** (xếp hạng offline vs **trần theo ngày**),
+backtest **FIT → CALIB → TEST** horizon rời nhau, cổng **hợp lệ & ổn định không nhãn**, hai đầu ra
+tức thời / tích luỹ, và **§7 nhật ký 11 điểm đính chính**. Đọc **§2** trước — nhầm hai khái niệm ngân sách
+là lỗi đã xảy ra thật.
+💬 **[docs/Details.md](docs/Details.md)** — ★ **giải thích "nghĩa là gì, vì sao lại thế"**: nguồn hành vi,
+ba kịch bản kể từ dữ liệu thật, nhóm đồng cấp, vì sao phải sàng suy biến và thử ra sao, **từ điển chỉ số**.
+Chỗ nào trong tài liệu chưa rõ thì tra file này trước.
+
+## Đang ở đâu
+
+**✅ Bước 1–5 xong.** CERT r4.2 đã tải, chuyển Parquet, EDA, **sàng suy biến 4/4**, **kiểm điểm yếu 8/8**
+(2026-07-30), **hợp đồng đo lường khoá** (2026-07-31), **feature store dựng xong** (2026-08-05, P0–P6).
+
+| | |
+|---|---|
+| Dataset | **32.770.222** sự kiện · 1.000 user · 500 ngày · 5 nguồn hành vi |
+| Nhãn mức user | **70** insider (7,0%), 3 kịch bản |
+| Nhãn mức ngày ★ | **966** ngày dương · risk set **241.331** ô ngày làm việc (sau burn-in **90**) = **0,4003%** |
+| Chấm U1–U5 | **đạt cả 5** |
+| Baseline hành vi tốt nhất | precision@70 = **12,9%** (lift 1,8×) → **bài toán còn nguyên** |
+| Ngưỡng phải vượt (mức user) | "rời tổ chức" **45,2%** · **rò rỉ persona 75,7%** ← mốc thật |
+| Giải sẵn bằng luật chuỗi | **40/70 = 57,1%** (kb1 + kb3) — chỉ khi được đọc kênh nội dung/URL, mà thiết kế đã cấm |
+| Trần rò rỉ persona (mức ngày) ★ | **10,56%** *mô tả* · **9,33%** *chọn trên dev* · **13,17%** *phán trên test* |
+| Split dev/test | theo **user** 60/40 phân tầng theo kịch bản, đóng băng ở `split_users.csv` |
+| Feature store ★ | **109 cột** (24 · 13 · 37 · 19 · 16) → tiền xử lý §12 → **88 cột** vào mô hình |
+| Cổng kiểm | **113** pytest xanh · `check_doc.py` **815** giá trị, **0** vấn đề |
+
+**Bước 4 đã khoá** ([`docs/PROBLEM-DEFINITION.md`](docs/PROBLEM-DEFINITION.md)) — split và metric không đổi.
+*Ngoại lệ duy nhất:* mốc burn-in đánh giá đổi **60 → 90** ở vòng 6 vì lý do **cấu trúc**
+(`so_ngay_neo 60 + max_ngay_xu_huong 30`), kéo theo risk set và ba mốc phải đo lại — `k` **không đổi** và
+`split_users.csv` **vẫn đóng băng**. Lý do đầy đủ ở [`FEATURE-PLAN.md`](docs/FEATURE-PLAN.md) §13.4.10.
+
+**Bước 5 xong ở bản v7** ([`docs/FEATURE-PLAN.md`](docs/FEATURE-PLAN.md), 2026-08-05) — 6 vòng phản biện độc
+lập, **39 điểm sửa**, xem §14. Ba lỗi 🔴 nặng nhất của hai vòng cuối đều là **lỗi của phép kiểm chứ không
+phải của đặc trưng**: một phép kiểm chưa từng chạy, một phép kiểm không chạm artefact thật, một cổng mù với
+hướng âm.
+
+**Bước 6 xong** ([`docs/MODEL-PLAN.md`](docs/MODEL-PLAN.md), 2026-08-05) — **8 mô hình / 3 họ** chọn theo lý
+thuyết chứ không bê nguyên 4 thuật toán của phase 1. Chốt **`copula` Gauss · nhánh `ca_nhan` · contamination ①**:
+`p@581` **24,96%** (2,7× mốc) · onset **21,43%** · incident **42/42** · tập trung **1,25×**.
+
+> ⚠️ **Ba kết quả phải đọc trước khi tin bảng xếp hạng nào.**
+> **①** Mô hình đứng đầu `precision@k` (**PCA, 33,91%** — gấp 3,6× mốc) bắt được **0/42** ngày khởi phát.
+> Báo cáo `precision@k` một mình sẽ trình ra một mô hình không định vị được ngày tấn công nào.
+> **②** **Nhóm 1 (24 cột đếm tuyệt đối) là nhóm gây hại, không phải nhóm 4.** Thêm g1 vào làm `p@k`
+> **24,96 → 18,93%** và tập trung theo role **1,25 → 4,98×**; thêm g4 vào thì gần như **không đổi gì**.
+> **③** **`TTFA = 0` không phải "cảnh báo sớm"** — đặc trưng gộp theo cả ngày nên điểm của ngày `D` đã dùng
+> sự kiện độc hại của chính ngày `D`. Bài toán hiện tại là **xếp ưu tiên cuối ngày**.
+
+**Sáu phép kiểm phản chứng đã chạy, cấu hình chốt không đổ** ([`MODEL-PLAN.md`](docs/MODEL-PLAN.md) §6):
+xáo ngày trong user → baseline xáo giải thích được **19,2%**, còn **80,8%** thì không · cảnh báo trước tấn
+công tập trung ở **1–14 ngày cuối** (6,373%, từ **15/42** insider), còn từ 15 ngày trở đi **bằng mức nền**
+→ phù hợp với **tiền triệu** hơn là persona cố định · user-OOF 5 fold (refit cả tiền xử lý, **phân tầng
+fold + hiệu chỉnh phân vị**) → **23,72%** `[22,72–24,61]`, incident **42/42** · rolling-origin → trung vị
+**20,63%** · VAE qua **5 seed** → onset **4,29% ± 1,06**, thấp hơn copula **5×**.
+Đường cong ngân sách **offline** cho điểm gãy ở **5 cảnh báo/ngày** mức toàn tổ chức (precision 25,37% ·
+recall ngày 53,70%) — ⚠️ chưa phải ngưỡng online, xem `MODEL-PLAN.md` §6.5.
+
+**Vòng soát rò rỉ dữ liệu (2026-08-06) — đọc lại code theo từng đường rò rỉ, trước khi mở P8.**
+
+> ✅ **Sạch:** 53 cột store của nhánh `ca_nhan` giao với tập nhãn/metadata là **rỗng** · cửa sổ trượt của
+> g3/g5 kết thúc đúng `t−1`, baseline neo che NaN ở burn-in · `TienXuLy.fit` chặn cứng ngoài dev ·
+> OOF/rolling refit **cả tiền xử lý** + hiệu chỉnh phân vị theo train của từng fold · cả ba biến thể
+> contamination không chạm `y_event`. Thêm **lớp kiểm thứ ba — rò rỉ chéo user**: g3/g5 khai
+> `dung_du_lieu_nguoi_khac = không` và **đúng là không đổi** khi xáo hành vi người khác cùng ngày ⇒ với
+> `ca_nhan`, **mọi phép tính là trong-một-user**, feature store dù dựng một lần trên toàn kỳ vẫn không đưa
+> hành vi user locked test vào đặc trưng user dev.
+>
+> 🔴 **Một lỗ R3 thật, đã bịt:** `diem_khoi_phat` là transform **duy nhất không có artefact đóng băng** —
+> ở P9 nó sẽ ước lượng trung vị **trên locked test**. Nay có `nen_dan_so_tu_dev()` + assert + ghi ra JSON.
+>
+> 🔴 **`check_doc` xanh 963/963 trong khi báo cáo mentor mang ba số sai** — `REPORT.md` chưa được nối với
+> JSON nào của bước 6. Đã nối (**+27** giá trị), thêm cổng cho bảng VAE 5 seed (**+16**) và cho bản
+> `iqr_zero` chỉ-dev (**+7**). **963 → 1.034 giá trị, 0 vấn đề · 154 pytest xanh.**
+>
+> ✅ **"Biến động không tái lập được" đã giải thích xong:** 19,45 / 20,36% là **hai cách dựng ma trận**
+> (44 vs 43 cột), không phải một phép chạy hai lần; bản đang dùng tái lập **bit-chính-xác 7/7**. Hạ khỏi
+> danh sách chặn P9. ★ Con số mới: **không refit tiền xử lý làm `p@k` phồng 7,60 điểm**.
+>
+> 🔴 **Nhưng flake `test_p6_tuong_lai[g2]` VẪN CÒN SỐNG** — đính chính chính mình cùng ngày. Tuyên bố
+> *"4/4 sạch"* chỉ dựa trên **hai tệp test**; chạy **toàn bộ** thì đỏ **1/3 lần** (xanh 3/3 khi chạy
+> riêng). `g2` không nằm trong cấu hình đã chốt nên kết quả không đổi, nhưng nó **vẫn chặn P9**.
+>
+> 🔴 **"Onset suy giảm theo thời gian" BỊ BÁC BỎ.** `precision_ngay_khoi_phat` tự suy nhãn trên **lát cắt**
+> nên sinh nhãn khởi phát **giả** cho insider đã tấn công từ trước mốc — **4/26 · 2/17 · 5/10**, mốc cuối
+> **một nửa là giả**. Nhãn toàn cục: **13,64 → 13,33 → 0,00%**, hai mốc đầu bằng nhau; CI95 chồng hoàn toàn;
+> ba tập **lồng nhau**; 2/3 ca bắt được ở mốc 1 bị **cắt sang phần train**. ★ Phép kiểm phân tách: cùng 5
+> ngày khởi phát muộn → **0/5 ở cả ba mô hình**. Câu đúng là câu khác — *"onset của insider khởi phát
+> **muộn** kém hơn"* — và cần mẫu lớn hơn. Đã hạ khỏi ràng buộc chính của P8.
+
+**Bước 7 (P8) — CHƯA XONG** ([`docs/ENSEMBLE-PLAN.md`](docs/ENSEMBLE-PLAN.md)) — đăng ký đã
+khoá bằng **chuỗi băm**, `copula + vae` (5 seed, gộp **ĐIỂM**) · gộp **F1** · hai đầu ra
+`S_tuc_thoi` / `S_tich_luy` · **trần cứng theo NGÀY** thay vì ngân sách toàn kỳ.
+
+> 🔴 **Ensemble ĐẠT quy tắc đăng ký nhưng KHÔNG chứng minh được là hơn `copula` đơn.** `p@k`
+> **25,37 → 25,85%** = **6 cảnh báo trên 1.230**; **paired bootstrap** trên **chênh lệch** cho CI95
+> **`[−1,31 … +2,39]`** — **chứa 0**, và **53,0%** lần tái lấy mẫu ủng hộ *(≈ tung đồng xu)*. Ba dòng
+> guardrail sát biên, đổi lại **mất 1 ngày khởi phát**.
+> ⚠️ CI **biên** rộng ~16 điểm còn CI **chênh lệch** chỉ 3,7 — đọc CI biên sẽ ra kết luận đúng **vì lý do sai**.
+>
+> ★ **Lợi thế ensemble nằm ở đỉnh xếp hạng, không ở ngân sách vận hành** — tại `k = 581` chênh lệch lớn,
+> tại `k = 1.230` (5 alert/ngày) gần như không còn. Đúng lý do `MODEL-PLAN` §6.5 tồn tại.
+>
+> ✅ **Thứ THẬT SỰ giảm FP là tầng risk score.** Ở **cùng** 1.229 cảnh báo dưới trần 3/ngày:
+> chỉ-tức-thời **19,61%** → **R3 gộp 22,62%** = **+3,01 điểm ≈ 37 cảnh báo giả ít hơn**.
+> Giá phải trả: onset recall **33 → 29**, `kb1` −4,09 điểm, đổi lấy `kb2` **+7,50**.
+> Hàng tích luỹ bắt `kb2` **tốt hơn** hàng tức thời (24,23 vs 20,00%) nhưng chỉ **1/42** onset —
+> xác nhận bằng số rằng **hai mục tiêu mâu thuẫn về cấu tạo**, tách hai đầu ra là đúng.
+>
+> ★ **Backtest ngưỡng online (4 horizon rời nhau, refit đủ 5 seed VAE mỗi lượt):** ngưỡng đóng băng
+> **trôi XUỐNG** — `do_troi` **0,98 → 1,09 → 0,71 → 0,39** — và vẫn **burst tới 16 cảnh báo/ngày**.
+> **top-N mỗi ngày** cho lift ngang bằng (59–87× vs 64–90×) nhưng tải **≤ 5/ngày**, `do_troi` phẳng
+> **0,98–1,19** ⇒ **cơ chế nên dùng**. 🔴 **Cooldown 7 ngày CÓ HẠI**: xoá **15–20 TP** để bỏ **2–5 FP**
+> mỗi horizon — insider tấn công nhiều ngày liên tiếp nên cooldown xoá đúng TP lặp.
+> ⚠️ Precision thô **không so được** giữa các horizon có nền khác nhau — phải dùng **lift**.
+
+📊 Toàn cảnh cả hai phase + kế hoạch chi tiết bước 4→9: **[`../docs/REPORT.md`](../docs/REPORT.md)**.
+
+## Cấu trúc
+
+```
+phase2-ueba/
+├── PLAN.md                    ← kế hoạch + 3 lớp đánh giá + decision log
+├── README.md                  ← file này
+├── docs/
+│   ├── CERT-R42.md            ← ★ tham chiếu: "cái gì, bao nhiêu"
+│   ├── Weaknesses.md          ← ★ điểm yếu + 6 thay đổi thiết kế bắt buộc
+│   ├── PROBLEM-DEFINITION.md  ← ★ hợp đồng đo lường (bước 4) — không đổi về sau
+│   ├── FEATURE-PLAN.md        ← ★ thiết kế đặc trưng: 6 nhóm + 3 quy tắc R1/R2/R3
+│   ├── MODEL-PLAN.md          ← ★ tầng mô hình: 8 mô hình / 3 họ + cổng P7b + P8→P11
+│   └── Details.md             ← ★ giải thích: "nghĩa là gì, vì sao" + từ điển chỉ số
+├── dataset_selection/
+│   ├── build_parquet.py       ← CSV → Parquet/zstd (~12 phút)
+│   ├── verify_parquet.py      ← đối chiếu số dòng với CSV gốc
+│   ├── eda_cert_r42.ipynb     ← bước 1–2: mọi số liệu + 6 hình (35 ô, 0 lỗi)
+│   ├── weakness_probe.ipynb   ← bước 3: 7 phép kiểm + 6 hình (29 ô, 0 lỗi)
+│   ├── probe_release_family.py← bước 3 (W8): đếm insider của cả họ r1→r6.2
+│   ├── probe_step4_baseline.py← bước 4: trần rò rỉ persona + độ dài tấn công theo kịch bản
+│   ├── probe_feature_design.py← bước 5: bảng độ phân giải + suy giảm novelty + ổn định LDAP
+│   ├── probe_problem_def.py   ← bước 4: risk set 3 lớp + ngân sách + phá hoà
+│   ├── split_users.csv        ← ★ SPLIT ĐÃ ĐÓNG BĂNG — chỉ đọc, không sinh lại
+│   ├── check_doc.py           ← đối chiếu số trong .md với JSON (5 tài liệu, 815 giá trị)
+│   ├── cert_r42_summary.json  ← nguồn số liệu cho CERT-R42.md
+│   ├── weakness_summary.json  ← nguồn số liệu cho Weaknesses.md
+│   ├── step4_baseline.json    ← nguồn số liệu cho mốc bước 4 (dùng trong ../../docs/REPORT.md)
+│   ├── feature_design.json    ← nguồn số liệu cho FEATURE-PLAN.md
+│   ├── problem_def.json       ← nguồn số liệu cho PROBLEM-DEFINITION.md
+│   └── assets/                ← 12 biểu đồ
+├── ueba/                      ← ★ thư viện bước 5: panel · split · manifest · metrics ·
+│   │                            leakage · preprocess · features/g1..g5
+│   ├── config.py              ← MỌI siêu tham số đọc từ JSON, không hardcode
+│   ├── panel.py               ← ba mẫu số (464.687 / 330.452 / 241.331) + risk set
+│   ├── leakage.py             ← cổng R2 · phép kiểm xáo/cắt thời gian · cổng lối tắt metadata
+│   └── preprocess.py          ← hợp đồng §12, fit CHỈ trên dev → features/tien_xu_ly.json
+├── features/                  ← (bước 5) feature store per-(user, ngày) — ✅ XONG
+│   ├── feature_manifest.csv   ← ★ ALLOWLIST R1: builder chỉ được tạo cột có trong đây
+│   ├── store/g1..g5.parquet   ← 109 cột đã dựng
+│   ├── build_features.py      ← dựng store, `--group gN` hoặc `--all`
+│   ├── audit_r2.py            ← cổng điều tra R2 → audit_r2.json
+│   ├── audit_store.py         ← kiểm kê store → store_summary.json
+│   ├── feature_summary.py     ← gộp 4 JSON + đồng hạng + cực trị + nhánh onset (§11b)
+│   ├── feature_audit.ipynb    ← §13.2 — TRÌNH BÀY, không tính lại gì
+│   └── tien_xu_ly.json        ← tham số tiền xử lý đã đóng băng (fit trên dev)
+├── tests/                     ← 113 pytest — cổng kiểm của từng phase P0–P6
+└── models/                    ← (bước 6–8) — ✅ P7 XONG
+    ├── train.py               ← ★ CLI huấn luyện, `--list` xem 8 mô hình
+    ├── gate.py                ← ★ CLI cổng P7b: contamination × nhánh × rolling-origin
+    ├── report.py              ← gộp kết quả → model_summary.json
+    └── ket_qua/               ← một JSON mỗi lượt chạy + so_vong.json (ngân sách R3)
+```
+
+Tám mô hình ở `ueba/models/`: **ECOD · HBOS · Copula Gauss · IForest** (họ CDF/cây) · **PCA · VAE** (họ tái
+tạo) · **kNN · LOF** (họ khoảng cách). Cài bằng numpy/scipy/sklearn/torch, **không dùng `pyod`**.
+
+Bảng dữ liệu dùng từ bước 5: **`panel_full.parquet`** (464.687 dòng, trong `data/CERT-r4.2/parquet/`) —
+**không** dùng `panel.parquet` nữa, xem [`docs/Weaknesses.md`](docs/Weaknesses.md) §3.
+
+Dữ liệu dùng chung tại [`../data/`](../data/) — **không** để trong thư mục này.
+
+## Mang gì sang từ phase 1
+
+| Tài sản | Vai trò ở đây |
+|---|---|
+| `E:\VIN_SOC\Algorithms\` — IF, LOF, OC-SVM, VAE đã chạy & so sánh | **chính là "kết hợp nhiều thuật toán"** mentor yêu cầu — dùng lại gần như nguyên |
+| Hiểu biết tầng alert (dedup, triage, calibration) | tầng **risk scoring** của UEBA — nơi giảm FP |
+| **Quy trình sàng suy biến** | công cụ kiểm tra CERT r4.2 **trước khi** đầu tư (bước 2) |
+| Bài học *"AUC cao ≠ dùng được"* | định hình metric ngay từ đầu: precision@k, không phải ROC-AUC |
+
+Không mang sang: pipeline parse AIT-ADS (giữ nguyên ở phase 1 làm hồ sơ).
+
+**Vòng phản biện P8 (2026-08-07) — sửa lớp phòng vệ, chưa chạy thêm GPU.**
+Một vòng phản biện ngoài phát hiện phép chấm guardrail của ensemble so `F1` **ngoài mẫu** với `copula`
+**trong mẫu** — hiệu của **hai giao thức khác nhau**, nên kết luận rút từ nó không dùng được dù ra dương
+hay âm. Đã sửa: `oof_ensemble` trả **ba** vector (`copula`/`vae`/`F1`) trên **cùng fold, cùng ô**; bốn
+phép phản chứng chuyển sang điểm ngoài mẫu; tải vận hành lấy từ **backtest cuộn** (đọc lại P8a, đối chiếu
+5 tham số, **không** trả 50 phút GPU lần thứ hai).
+
+Thêm `NhomDuongOng` để `tho` và `khoi_phat` **dùng chung một lần fit** đúng như đăng ký cam kết (44 chứ
+không phải 88), 4 dòng ablation với `eligible_for_promotion: false` **gắn cùng dòng với con số**, và
+`tests/test_p8_duong_ong.py` — **9 test đường ống** (điều phối → schema artefact → xuất xứ → hợp đồng nền).
+
+🔴 **Bốn trong mười mục đính chính của vòng này là lỗi của chính lớp phòng vệ**: một `assert` đếm nhầm đại
+lượng nên xanh vĩnh viễn · một lá cờ *"chỉ để chẩn đoán"* đặt trong khi không dòng chẩn đoán nào được tính ·
+một `assert … or True` · một bản sửa đẻ ra mâu thuẫn mới với đăng ký. Cơ chế an toàn hỏng **nguy hiểm hơn**
+không có cơ chế. Khối `tham_do` cũ trong `ensemble.json` do bản code có lỗi sinh ra ⇒ **đã cách ly**, phải
+chạy lại. **192** pytest · `check_doc` **1.089/1.089**. Chi tiết: `docs/ENSEMBLE-PLAN.md` §7 mục 12–21.

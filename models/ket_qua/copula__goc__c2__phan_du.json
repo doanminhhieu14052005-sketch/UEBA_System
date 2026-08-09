@@ -1,0 +1,140 @@
+{
+ "mo_hinh": "copula",
+ "ma_tran": "goc",
+ "contamination": 2,
+ "nhanh": "phan_du",
+ "n_cot": 53,
+ "n_dong": 144416,
+ "n_dong_fit": 142971,
+ "sieu_tham_so": {},
+ "thoi_gian": {
+  "fit_giay": 1.4850175380706787,
+  "cham_giay": 2.118746280670166
+ },
+ "moi_truong": {
+  "python": "3.10.19",
+  "numpy": "1.26.4",
+  "pandas": "2.1.0"
+ },
+ "moc": {
+  "k_dev": 581,
+  "nguong_dev": 0.09331834243495021,
+  "nen_dev": 0.004023099933525371,
+  "n_o_dev": 144416
+ },
+ "diem_tho": {
+  "precision_at_k": {
+   "k": 581,
+   "bi_quan": 0.27710843373493976,
+   "ky_vong": 0.27710843373493976,
+   "lac_quan": 0.27710843373493976,
+   "n_dong_hang": 1
+  },
+  "recall_ngay": 0.27710843373493976,
+  "macro_recall": 0.38925954997383566,
+  "recall_theo_kich_ban": {
+   "1": 0.40816326530612246,
+   "2": 0.25961538461538464,
+   "3": 0.5
+  },
+  "incident_recall": {
+   "bat": 36,
+   "tong": 42,
+   "ty_le": 0.8571428571428571
+  },
+  "ttfa": {
+   "trung_vi_theo_kich_ban": {
+    "1": 0.0,
+    "2": 3.0,
+    "3": 0.0
+   },
+   "khong_phat_hien": 6
+  },
+  "tai_van_hanh": {
+   "k": 581,
+   "n_ngay": 410,
+   "user_moi_ngay": 352.23414634146343,
+   "canh_bao_moi_ngay": 1.4170731707317072,
+   "canh_bao_tren_1000_user_ngay": 4.023099933525371
+  },
+  "khoang_tin_cay_95_bootstrap_user": [
+   0.18567418573911837,
+   0.36475107926885275
+  ],
+  "precision_khoi_phat": {
+   "k_phay": 42,
+   "bi_quan": 0.07142857142857142,
+   "ky_vong": 0.07142857142857142,
+   "lac_quan": 0.07142857142857142,
+   "n_dong_hang": 1
+  },
+  "tap_trung_canh_bao": {
+   "k": 581,
+   "n_user_bi_cham": 159,
+   "n_user_trong_tap": 584,
+   "ty_le_user_bi_cham": 0.2722602739726027,
+   "canh_bao_nhieu_nhat_mot_user": 14,
+   "top5_user_chiem": 58,
+   "top5_user_chiem_ty_le": 0.09982788296041308,
+   "role_tap_trung_nhat": "ITAdmin",
+   "role_tap_trung_nhat_n": 107,
+   "role_tap_trung_nhat_lift": 4.8025291072974765
+  }
+ },
+ "khoi_phat_bi_gan_co": false,
+ "diem_khoi_phat": {
+  "precision_at_k": {
+   "k": 581,
+   "bi_quan": 0.270223752151463,
+   "ky_vong": 0.270223752151463,
+   "lac_quan": 0.270223752151463,
+   "n_dong_hang": 1
+  },
+  "recall_ngay": 0.270223752151463,
+  "macro_recall": 0.45814582243153673,
+  "recall_theo_kich_ban": {
+   "1": 0.7346938775510204,
+   "2": 0.2230769230769231,
+   "3": 0.4166666666666667
+  },
+  "incident_recall": {
+   "bat": 41,
+   "tong": 42,
+   "ty_le": 0.9761904761904762
+  },
+  "ttfa": {
+   "trung_vi_theo_kich_ban": {
+    "1": 0.0,
+    "2": 3.0,
+    "3": 0.0
+   },
+   "khong_phat_hien": 1
+  },
+  "tai_van_hanh": {
+   "k": 581,
+   "n_ngay": 410,
+   "user_moi_ngay": 352.23414634146343,
+   "canh_bao_moi_ngay": 1.4170731707317072,
+   "canh_bao_tren_1000_user_ngay": 4.023099933525371
+  },
+  "precision_khoi_phat": {
+   "k_phay": 42,
+   "bi_quan": 0.07142857142857142,
+   "ky_vong": 0.07142857142857142,
+   "lac_quan": 0.07142857142857142,
+   "n_dong_hang": 1
+  },
+  "tap_trung_canh_bao": {
+   "k": 581,
+   "n_user_bi_cham": 165,
+   "n_user_trong_tap": 584,
+   "ty_le_user_bi_cham": 0.2825342465753425,
+   "canh_bao_nhieu_nhat_mot_user": 14,
+   "top5_user_chiem": 51,
+   "top5_user_chiem_ty_le": 0.08777969018932874,
+   "role_tap_trung_nhat": "ProductionLineWorker",
+   "role_tap_trung_nhat_n": 104,
+   "role_tap_trung_nhat_lift": 1.046460452760551
+  }
+ }
+}

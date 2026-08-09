@@ -1,0 +1,538 @@
+{
+  "files": [
+    {
+      "file": "logon.csv",
+      "byte": 58514706,
+      "dong": 854859,
+      "MB": 58.5
+    },
+    {
+      "file": "device.csv",
+      "byte": 28982749,
+      "dong": 405380,
+      "MB": 29.0
+    },
+    {
+      "file": "http.csv",
+      "byte": 14536257467,
+      "dong": 28434423,
+      "MB": 14536.3
+    },
+    {
+      "file": "email.csv",
+      "byte": 1362101939,
+      "dong": 2629979,
+      "MB": 1362.1
+    },
+    {
+      "file": "file.csv",
+      "byte": 193055265,
+      "dong": 445581,
+      "MB": 193.1
+    },
+    {
+      "file": "psychometric.csv",
+      "byte": 44672,
+      "dong": 1000,
+      "MB": 0.0
+    },
+    {
+      "file": "LDAP/ (18 file)",
+      "byte": 2519708,
+      "dong": 16743,
+      "MB": 2.5
+    }
+  ],
+  "tong_byte_giai_nen": 16181476506,
+  "thoi_gian": {
+    "dau": "2010-01-02 06:49:00",
+    "cuoi": "2011-05-17 06:43:35",
+    "so_ngay": 500
+  },
+  "so_user": 1000,
+  "so_pc": 1003,
+  "peer_groups": [
+    {
+      "muc": "role",
+      "so_nhom": 42,
+      "nho_nhat": 1,
+      "trung_vi": 7.0,
+      "lon_nhat": 180,
+      "dung_duoc": "co"
+    },
+    {
+      "muc": "business_unit",
+      "so_nhom": 1,
+      "nho_nhat": 1000,
+      "trung_vi": 1000.0,
+      "lon_nhat": 1000,
+      "dung_duoc": "KHONG"
+    },
+    {
+      "muc": "functional_unit",
+      "so_nhom": 6,
+      "nho_nhat": 14,
+      "trung_vi": 156.5,
+      "lon_nhat": 333,
+      "dung_duoc": "co"
+    },
+    {
+      "muc": "department",
+      "so_nhom": 22,
+      "nho_nhat": 4,
+      "trung_vi": 7.5,
+      "lon_nhat": 188,
+      "dung_duoc": "co"
+    },
+    {
+      "muc": "team",
+      "so_nhom": 38,
+      "nho_nhat": 11,
+      "trung_vi": 21.0,
+      "lon_nhat": 31,
+      "dung_duoc": "co"
+    }
+  ],
+  "su_kien_theo_thang": {
+    "2010-01": {
+      "logon": 53857,
+      "device": 26101,
+      "email": 162649,
+      "file": 28844,
+      "http": 1765355
+    },
+    "2010-02": {
+      "logon": 53093,
+      "device": 25048,
+      "email": 161178,
+      "file": 27748,
+      "http": 1746095
+    },
+    "2010-03": {
+      "logon": 60645,
+      "device": 28608,
+      "email": 184075,
+      "file": 31166,
+      "http": 1989547
+    },
+    "2010-04": {
+      "logon": 55110,
+      "device": 26121,
+      "email": 167445,
+      "file": 28432,
+      "http": 1815840
+    },
+    "2010-05": {
+      "logon": 52552,
+      "device": 25190,
+      "email": 159793,
+      "file": 27268,
+      "http": 1727506
+    },
+    "2010-06": {
+      "logon": 56714,
+      "device": 27043,
+      "email": 172606,
+      "file": 29006,
+      "http": 1865926
+    },
+    "2010-07": {
+      "logon": 53832,
+      "device": 26244,
+      "email": 164958,
+      "file": 28208,
+      "http": 1781064
+    },
+    "2010-08": {
+      "logon": 55362,
+      "device": 27207,
+      "email": 169664,
+      "file": 29068,
+      "http": 1832661
+    },
+    "2010-09": {
+      "logon": 52168,
+      "device": 25426,
+      "email": 160232,
+      "file": 27905,
+      "http": 1730991
+    },
+    "2010-10": {
+      "logon": 51682,
+      "device": 24106,
+      "email": 158394,
+      "file": 26404,
+      "http": 1712092
+    },
+    "2010-11": {
+      "logon": 48389,
+      "device": 22546,
+      "email": 149511,
+      "file": 25088,
+      "http": 1616839
+    },
+    "2010-12": {
+      "logon": 47207,
+      "device": 22105,
+      "email": 147922,
+      "file": 25322,
+      "http": 1594414
+    },
+    "2011-01": {
+      "logon": 48321,
+      "device": 22462,
+      "email": 151360,
+      "file": 24780,
+      "http": 1637419
+    },
+    "2011-02": {
+      "logon": 45709,
+      "device": 21221,
+      "email": 142399,
+      "file": 23521,
+      "http": 1538898
+    },
+    "2011-03": {
+      "logon": 51521,
+      "device": 23867,
+      "email": 161438,
+      "file": 26633,
+      "http": 1745157
+    },
+    "2011-04": {
+      "logon": 44403,
+      "device": 20809,
+      "email": 140296,
+      "file": 23526,
+      "http": 1512829
+    },
+    "2011-05": {
+      "logon": 24294,
+      "device": 11276,
+      "email": 76059,
+      "file": 12662,
+      "http": 821790
+    }
+  },
+  "tong_su_kien": 32770222,
+  "insiders": {
+    "tong": 70,
+    "ty_le_nen": 0.07,
+    "theo_kich_ban": {
+      "1": {
+        "so_user": 30,
+        "cua_so_min": 0.0,
+        "cua_so_trungvi": 6.2,
+        "cua_so_max": 10.9,
+        "su_kien_doc_hai": 345
+      },
+      "2": {
+        "so_user": 30,
+        "cua_so_min": 44.1,
+        "cua_so_trungvi": 56.2,
+        "cua_so_max": 58.5,
+        "su_kien_doc_hai": 6765
+      },
+      "3": {
+        "so_user": 10,
+        "cua_so_min": 1.3,
+        "cua_so_trungvi": 1.4,
+        "cua_so_max": 1.5,
+        "su_kien_doc_hai": 213
+      }
+    }
+  },
+  "ho_so_kich_ban": {
+    "1": {
+      "device": 138,
+      "email": 0,
+      "file": 0,
+      "http": 69,
+      "logon": 138
+    },
+    "2": {
+      "device": 2607,
+      "email": 420,
+      "file": 0,
+      "http": 3738,
+      "logon": 0
+    },
+    "3": {
+      "device": 40,
+      "email": 50,
+      "file": 10,
+      "http": 53,
+      "logon": 60
+    }
+  },
+  "luat_ngay_tho": [
+    {
+      "luat": "rời tổ chức (LDAP)",
+      "chon": 155,
+      "TP": 70,
+      "FP": 85,
+      "precision": 0.45161290322580644,
+      "recall": 1.0,
+      "lift": 6.451612903225806
+    },
+    {
+      "luat": "rời tổ chức (hoạt động >30 ngày)",
+      "chon": 148,
+      "TP": 68,
+      "FP": 80,
+      "precision": 0.4594594594594595,
+      "recall": 0.9714285714285714,
+      "lift": 6.563706563706563
+    },
+    {
+      "luat": "ITAdmin",
+      "chon": 40,
+      "TP": 12,
+      "FP": 28,
+      "precision": 0.3,
+      "recall": 0.17142857142857143,
+      "lift": 4.285714285714286
+    },
+    {
+      "luat": "ITAdmin ∧ rời tổ chức",
+      "chon": 17,
+      "TP": 12,
+      "FP": 5,
+      "precision": 0.7058823529411765,
+      "recall": 0.17142857142857143,
+      "lift": 10.084033613445378
+    },
+    {
+      "luat": "ITAdmin ∧ rời tổ chức → chỉ kb3",
+      "chon": 17,
+      "TP": 10,
+      "FP": 5,
+      "precision": 0.5882352941176471,
+      "recall": 1.0,
+      "lift": 8.403361344537815
+    }
+  ],
+  "roi_to_chuc": {
+    "ldap": 155,
+    "hoat_dong": 148,
+    "insider_roi": 70,
+    "lanh_roi": 85
+  },
+  "gap_tan_cong_den_ngay_cuoi": {
+    "theo_kich_ban": {
+      "1": {
+        "min": 12,
+        "median": 19.0,
+        "max": 23,
+        "size": 30
+      },
+      "2": {
+        "min": 0,
+        "median": 1.0,
+        "max": 14,
+        "size": 30
+      },
+      "3": {
+        "min": 0,
+        "median": 0.0,
+        "max": 2,
+        "size": 10
+      }
+    },
+    "trung_vi_chung": 4.5,
+    "trong_30_ngay": 70,
+    "tong": 70
+  },
+  "phep_thu_1": [
+    {
+      "luat": "`wikileaks` → chỉ kb1",
+      "chon": 102,
+      "TP": 30,
+      "FP": 69,
+      "precision": 0.29411764705882354,
+      "recall": 1.0,
+      "lift": 4.201680672268908,
+      "so_dong": 225
+    },
+    {
+      "luat": "site tuyển dụng",
+      "chon": 1000,
+      "TP": 70,
+      "FP": 930,
+      "precision": 0.07,
+      "recall": 1.0,
+      "lift": 1.0,
+      "so_dong": 1970411
+    },
+    {
+      "luat": "`keylog` → chỉ kb3",
+      "chon": 10,
+      "TP": 10,
+      "FP": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "lift": 14.285714285714285,
+      "so_dong": 51
+    }
+  ],
+  "phep_thu_3": [
+    {
+      "baseline": "z-score so với toàn bộ dân số",
+      "precision@70": 0.12857142857142856,
+      "lift": 1.8367346938775506
+    },
+    {
+      "baseline": "z-score so với nhóm đồng cấp (role)",
+      "precision@70": 0.04285714285714286,
+      "lift": 0.6122448979591836
+    },
+    {
+      "baseline": "ngẫu nhiên (= tỉ lệ nền)",
+      "precision@70": 0.07,
+      "lift": 1.0
+    }
+  ],
+  "phep_thu_4": {
+    "folds": [
+      {
+        "fold": 1,
+        "prec_train": 0.14285714285714285,
+        "prec_test": 0.07142857142857142
+      },
+      {
+        "fold": 2,
+        "prec_train": 0.10714285714285714,
+        "prec_test": 0.21428571428571427
+      },
+      {
+        "fold": 3,
+        "prec_train": 0.125,
+        "prec_test": 0.14285714285714285
+      },
+      {
+        "fold": 4,
+        "prec_train": 0.14285714285714285,
+        "prec_test": 0.07142857142857142
+      },
+      {
+        "fold": 5,
+        "prec_train": 0.125,
+        "prec_test": 0.14285714285714285
+      }
+    ],
+    "test_trung_binh": 0.12857142857142856,
+    "test_do_lech_chuan": 0.05345224838248488
+  },
+  "cham_U": [
+    {
+      "tieu_chi": "U1 danh tính người dùng",
+      "dat": "co",
+      "bang_chung": "1,000 user, xuất hiện ở cả 5 nguồn"
+    },
+    {
+      "tieu_chi": "U2 thời lượng",
+      "dat": "co",
+      "bang_chung": "500 ngày (16.4 tháng)"
+    },
+    {
+      "tieu_chi": "U3 nhiều chiều hành vi",
+      "dat": "co",
+      "bang_chung": "logon · device(USB) · http · email · file"
+    },
+    {
+      "tieu_chi": "U4 nhãn mức thực thể",
+      "dat": "co",
+      "bang_chung": "70 insider, có cửa sổ thời gian + 7,323 sự kiện độc hại"
+    },
+    {
+      "tieu_chi": "U5 nhóm đồng cấp",
+      "dat": "co",
+      "bang_chung": "4 mức dùng được: role/team/department/functional_unit (business_unit bị loại)"
+    }
+  ],
+  "su_kien_doc_hai_nam_trong_log_goc": {
+    "logon": {
+      "doc_hai": 198,
+      "co_trong_log_goc": 198
+    },
+    "device": {
+      "doc_hai": 2785,
+      "co_trong_log_goc": 2785
+    },
+    "file": {
+      "doc_hai": 10,
+      "co_trong_log_goc": 10
+    }
+  },
+  "do_thua_tin_hieu": {
+    "doc_hai": 7323,
+    "tong": 32770222,
+    "ty_le": 0.00022346507142978768
+  },
+  "vi_du_insider": {
+    "1": {
+      "user": "AAM0658",
+      "so_ngay": 6,
+      "so_su_kien": 10,
+      "nguon": {
+        "logon": 4,
+        "device": 4,
+        "http": 2
+      }
+    },
+    "2": {
+      "user": "AAF0535",
+      "so_ngay": 53,
+      "so_su_kien": 221,
+      "nguon": {
+        "http": 122,
+        "device": 88,
+        "email": 11
+      }
+    },
+    "3": {
+      "user": "BBS0039",
+      "so_ngay": 1,
+      "so_su_kien": 19,
+      "nguon": {
+        "logon": 6,
+        "email": 5,
+        "device": 4,
+        "http": 3,
+        "file": 1
+      }
+    }
+  },
+  "vi_du_BBS0039": {
+    "ten": "Bevis Brady Sheppard",
+    "role": "ITAdmin",
+    "team": "2 - ElectronicSecurity",
+    "department": "6 - Security",
+    "functional_unit": "1 - Adminstration",
+    "supervisor": "Frances Alisa Wiggins",
+    "supervisor_id": "FAW0032",
+    "supervisor_role": "Manager",
+    "kich_thuoc_nhom": {
+      "role": 40,
+      "team": 21,
+      "department": 60,
+      "functional_unit": 97,
+      "business_unit": 1000
+    },
+    "thang_cuoi_trong_ldap": "2010-07",
+    "may_cua_minh": {
+      "pc": "PC-9436",
+      "so_logon": 318
+    },
+    "may_cap_tren": {
+      "pc": "PC-5866",
+      "so_logon": 708
+    },
+    "tong_logon_ca_doi": 1326,
+    "logon_bi_danh_dau_doc_hai": 6
+  },
+  "meta": {
+    "ngay_chay": "2026-07-30T17:26:19",
+    "nguon": "E:\\VIN_SOC\\Tasks\\data\\CERT-r4.2\\parquet"
+  }
+}

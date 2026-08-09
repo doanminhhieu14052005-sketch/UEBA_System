@@ -1,0 +1,164 @@
+{
+ "ly_do": "P8 cho ket qua AM (CI chenh lech chua 0). Kiem mot gia thuyet cau truc: ensemble ghep copula+vae CUNG tren ma tran `goc`, bo qua truc `rank` ma MODEL-PLAN §3.4 do duoc la 'doi LOAI tin hieu'. Day la GIA THUYET, khong phai nguyen nhan da chung minh — xem ENSEMBLE-PLAN §6.8 cho 4 cach giai thich khac chua loai tru.",
+ "ung_vien": {
+  "dinh_danh": [
+   "mo_hinh",
+   "ma_tran",
+   "nhanh",
+   "bien_doi_diem",
+   "contamination"
+  ],
+  "mo_hinh": [
+   "copula",
+   "ecod",
+   "hbos",
+   "pca",
+   "knn",
+   "lof",
+   "iforest"
+  ],
+  "ma_tran": [
+   "goc",
+   "rank"
+  ],
+  "nhanh": [
+   "ca_nhan",
+   "day_du"
+  ],
+  "bien_doi_diem": [
+   "tho",
+   "khoi_phat"
+  ],
+  "contamination": [
+   1
+  ],
+  "n_cau_hinh_logic": 56,
+  "n_cau_hinh_fit": 44,
+  "iforest_n_seed": 5,
+  "vae_mien_cong_1": true,
+  "vae_ly_do_mien": "do on dinh cua VAE da do bang 5 SEED o §6.7 — phep manh hon cong ①. Khong phai de tiet kiem thoi gian.",
+  "iforest_ly_do_dua_lai": "loai IForest vi 'ngau nhien' la ly do KHONG dung duoc khi ensemble hien tai dang dung VAE cung ngau nhien; va IForest chi ton ~1,9s/luot. Cong se tu quyet."
+ },
+ "thu_tu_bien_doi": [
+  "TienXuLy.fit(FIT) / .ap_dung(.)",
+  "MaTranThuHang.fit(FIT) / .ap_dung(.)   [chi khi ma_tran = rank]",
+  "detector.fit(FIT) / .diem(.)           [raw score]",
+  "diem_khoi_phat(.)                      [chi khi bien_doi_diem = khoi_phat]",
+  "thu_hang_giua(., moc = tham chieu QUA KHU)",
+  "trung binh PHAN VI qua cac seed        [mo hinh ngau nhien]",
+  "gop F1"
+ ],
+ "thu_tu_ghi_chu": {
+  "trung_khit_P7": "bon buoc dau trung khit `models/train.py` cua P7 nen moi cau hinh P7 van tai lap duoc; hai buoc cuoi la phan them cua P8.",
+  "gop_seed": "phan vi TUNG seed roi moi trung binh — KHONG trung binh raw score. `hop_nhat.gop_seed` da lam dung; IForest dung lai y het.",
+  "rolling_median_khoi_phat": "KHONG can dong bang trong FIT: no nhan qua theo cau tao (shift(1) trong tung user) nen duoc dung moi ngay DA XAY RA truoc t, ke ca CALIB hay TEST truoc do. CHI `nen_dan_so` moi phai dong bang tu FIT."
+ },
+ "cong_hop_le_on_dinh": {
+  "spearman_bootstrap_min": 0.9,
+  "jaccard_thoi_gian_min": 0.3,
+  "ty_le_phan_biet_min": 0.01,
+  "top5_max": 0.25
+ },
+ "chon_doi_tac": {
+  "bao_hoa_loai_bo": {
+   "spearman_lon_hon": 0.95,
+   "jaccard_lon_hon": 0.6,
+   "o_ca_ba_ngan_sach": [
+    2,
+    5,
+    10
+   ]
+  },
+  "bao_hoa_ghi_chu": "`rho > 0,95` MOT MINH khong du — hai mo hinh rho = 0,97 van co the bat dong o 1% diem cao nhat, dung co che da tao ra 0,9258 (toan bo) vs 0,3010 (ngay duong) o §6.8.",
+  "thu_tu_chon": [
+   "J_k tai ngan sach 5 alert/ngay voi copula THAP NHAT",
+   "hoa -> worst-case J_k qua 2/5/10 thap nhat",
+   "hoa -> Spearman toan bo thap nhat",
+   "hoa -> thu tu chu cai cua candidate_id (de tai lap)"
+  ],
+  "X2_phai_khac_ho_thuat_toan_X1": true,
+  "do_bo_sung_bo_ba": "D(X) = max( J_k(X, copula), J_k(X, vae) ) — X khac copula nhung gan trung vae thi them vao bo ba khong mua duoc gi."
+ },
+ "ung_vien_chinh": "copula + X1",
+ "ung_vien_chinh_ly_do": "quy tac CO DINH thay vi dieu kien: GD3 la phep do CO NHAN, de no quyet dinh ung vien chinh se dua label-dependence vao chinh thiet ke. `copula + X` cung la ban DON GIAN hon.",
+ "sensitivity": [
+  "copula + vae + X1",
+  "copula + X2",
+  "4 dong ablation"
+ ],
+ "ablation_chi_de_chan_doan": true,
+ "ablation_ghi_chu": "Ablation rows are diagnostic-only and cannot become the promoted candidate. Chi dung `candidate_id` da khoa o GD4 duoc cham 7 guardrail. Thieu dieu nay, bang ablation lai thanh mot vong tim cau hinh bang nhan.",
+ "ablation_bon_dong": [
+  "X · goc  · ca_nhan · tho        (doi chung)",
+  "X · rank · ca_nhan · tho        (rieng tac dong MA TRAN)",
+  "X · rank · day_du  · tho        (them tac dong NHANH)",
+  "X · rank · day_du  · khoi_phat  (them tac dong BIEN DOI DIEM)"
+ ],
+ "oof_sup": {
+  "guardrail_dung_o_GD3": "doc tu dang_ky_p8.json (onset >= 8/42)",
+  "guardrail_thang_cap_chi_dung_o_GD5_GD6": "onset >= 11/42, xem guardrail_thang_cap",
+  "dinh_nghia": "truot >= 1 trong 7 guardrail CUA dang_ky_p8.json tren so OOF (khong phai in-sample, va KHONG phai nguong thang cap P8b)",
+  "canh_bao_quy_nguyen_nhan": "KHONG duoc ket luan 'VAE la nguyen nhan' chi vi VAE/F1 truot mot trong bay guardrail — VAE von manh precision va yeu onset. Bao rieng ba mo hinh, nhung chi ket luan hai dieu: F1 co TONG QUAT khong, va F1 co HON copula khong. Quy nguyen nhan doi phan tich delta TUNG metric, khong phai pass/fail.",
+  "do_rieng_ba_doi_tuong_cung_fold": [
+   "copula",
+   "vae_5seed",
+   "copula_vae_F1"
+  ],
+  "bang_quyet_dinh": [
+   {
+    "khi": "copula on · vae va F1 sup",
+    "ket_luan": "van de o VAE",
+    "he_qua": "bo nhanh copula+vae+X"
+   },
+   {
+    "khi": "copula VA F1 cung sup",
+    "ket_luan": "co the la tien xu ly / cach chia / persona shift — CHUA quy duoc cho VAE",
+    "he_qua": "dung, sua pipeline"
+   },
+   {
+    "khi": "F1 ~ copula, khong hon",
+    "ket_luan": "tong quat nhung ensemble khong tao gia tri",
+    "he_qua": "tiep tuc tham do, giu ket luan am"
+   },
+   {
+    "khi": "F1 vuot copula",
+    "ket_luan": "co co so giu nhanh ba mo hinh",
+    "he_qua": "copula+vae+X thanh sensitivity hop le"
+   }
+  ]
+ },
+ "guardrail_thang_cap": {
+  "onset_toi_thieu_tren_42": 11,
+  "onset_ly_do": "moi ca la 2,381 diem; 10/42 chi hon copula MOT ca — nam trong nhieu +-1 ca ma §6.4 da do giua cac cach dung ma tran. 11/42 doi hon HAI ca.",
+  "p_at_k_toi_thieu": 0.2537,
+  "incident_toi_thieu_tren_42": 41,
+  "macro_toi_thieu": 0.65,
+  "kb_giam_toi_da_diem": 10.0,
+  "top5_toi_da": 0.12,
+  "lift_role_toi_da": 2.0,
+  "k_danh_gia": 1230,
+  "canh_bao_hai_thang_k": "bang xep hang onset o MODEL-PLAN §5.1 dung k = 581; MOI nguong o day dung k = 1.230. Cung copula cho 24,96% va 25,37%. KHONG doc lan."
+ },
+ "tach_vat_ly_khong_nhan": {
+  "cot_cam_trong_tham_do": [
+   "y_event",
+   "la_insider",
+   "kich_ban"
+  ],
+  "quy_tac": "`--phep tham_do` chi nhan bang DA BO nhan; khong load tep nhan trong tien trinh do. Nhan chi duoc join o `--phep cheo_ma_tran` (GD5).",
+  "probe": "tach theo THOI GIAN: FIT-som | FIT-muon | HISTORY | PROBE.",
+  "probe_split": {
+   "fit_som_den_ty_le": 0.4,
+   "fit_muon_den_ty_le": 0.7,
+   "history_ngay_lam_viec": 30,
+   "probe_sau_history": true,
+   "ly_do_history": "`diem_khoi_phat` can trung vi diem cua 30 ngay TRUOC. Neu lich su do lay tu FIT-muon thi model fit tren FIT-muon dang dung chinh diem IN-SAMPLE lam baseline, con model fit tren FIT-som lai dung FIT-muon nhu out-of-sample — hai model KHONG con duoc do trong dieu kien tuong duong. HISTORY nam ngoai ca hai vung fit, ca hai model cung cham no.",
+   "quy_tac": "khong model nao duoc fit tren HISTORY hay PROBE; ca hai cung cham HISTORY + PROBE; HISTORY lam reference percentile va pre-roll; on dinh/da dang CHI tinh tren PROBE."
+  },
+  "assert_probe": "set(user,day)_FIT ∩ set(user,day)_PROBE = ∅ — assert TRUC TIEP. `hash_fit != hash_probe` KHONG chung minh hai tap roi nhau: hai tap trung 99% dong van khac hash."
+ },
+ "y_nghia_thang_cap": "Vuot 7 nguong = DU DIEU KIEN TRO THANH UNG VIEN CHO P9. KHONG co nghia 'da tot hon copula'. Paired bootstrap tren chinh development khong xoa duoc selection bias — no chi do bat dinh tren tap da dung de TAO va CHON gia thuyet. Xac nhan cuoi chi den tu locked test P9 hoac r5.2/holdout moi.",
+ "neu_khong_vuot": "GIU copula don + top-N/ngay, dong P8 voi ket luan am, sang P9. KHONG mo them mo hinh vo han.",
+ "dang_ky_p8_goc": "69c047065dd81650deb07e7e5b984f7a98bbc36ca09c81e778183500fafe4d09",
+ "hash_dang_ky": "0e4986dedd606ca1367a2b678c71808dee1b5a10607ec195eb3260397189e428"
+}

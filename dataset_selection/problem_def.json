@@ -1,0 +1,291 @@
+{
+  "chung": {
+    "burn_in_danh_gia": 90,
+    "so_ngay_neo": 60,
+    "cua_so_truot": 60,
+    "max_ngay_xu_huong": 30,
+    "tenure_danh_so_tu": 0,
+    "n_ngay_lich": 411,
+    "user_moi_ngay": 587.1800486618005,
+    "ty_le_dev": 0.6,
+    "seed_sinh_split": 20260731
+  },
+  "lop": {
+    "A": {
+      "toan_bo": {
+        "n_o": 241331,
+        "k": 966,
+        "n_user": 979,
+        "ty_le_nen": 0.004002801132055144,
+        "n_insider": 70,
+        "tran_persona": 0.10557377049180328
+      },
+      "dev": {
+        "n_o": 144416,
+        "k": 581,
+        "n_user": 584,
+        "ty_le_nen": 0.004023099933525371,
+        "n_insider": 42,
+        "tran_persona": 0.09331834243495021
+      },
+      "test": {
+        "n_o": 96915,
+        "k": 385,
+        "n_user": 395,
+        "ty_le_nen": 0.0039725532683279165,
+        "n_insider": 28,
+        "tran_persona": 0.13166894664842682
+      }
+    },
+    "B": {
+      "toan_bo": {
+        "n_o": 18210,
+        "k": 966,
+        "n_user": 134,
+        "ty_le_nen": 0.05304777594728172,
+        "n_insider": 70,
+        "tran_persona": 0.10557377049180328
+      },
+      "dev": {
+        "n_o": 12016,
+        "k": 581,
+        "n_user": 84,
+        "ty_le_nen": 0.04835219707057257,
+        "n_insider": 42,
+        "tran_persona": 0.09331834243495021
+      },
+      "test": {
+        "n_o": 6194,
+        "k": 385,
+        "n_user": 50,
+        "ty_le_nen": 0.06215692605747498,
+        "n_insider": 28,
+        "tran_persona": 0.13166894664842682
+      },
+      "ghi_chu": "chi 138 nguoi roi to chuc con trong risk set sau burn-in"
+    },
+    "C": {
+      "toan_bo": {
+        "n_o": 241331,
+        "k": 966,
+        "n_user": 979,
+        "ty_le_nen": 0.004002801132055144,
+        "n_insider": 70,
+        "tran_persona": 0.10557377049180328
+      },
+      "dev": {
+        "n_o": 144416,
+        "k": 581,
+        "n_user": 584,
+        "ty_le_nen": 0.004023099933525371,
+        "n_insider": 42,
+        "tran_persona": 0.09331834243495021
+      },
+      "test": {
+        "n_o": 96915,
+        "k": 385,
+        "n_user": 395,
+        "ty_le_nen": 0.0039725532683279165,
+        "n_insider": 28,
+        "tran_persona": 0.13166894664842682
+      },
+      "ghi_chu": "cung dan so lop A; khac o cho duoc dung days_until_termination"
+    }
+  },
+  "lop_B_lead_time": [
+    {
+      "L": 14,
+      "n_o": 1456,
+      "k": 126,
+      "ty_le_nen": 0.08653846153846154,
+      "ty_le_ngay_duong_giu": 0.13043478260869565,
+      "lift_so_voi_A": 21.61947563306259
+    },
+    {
+      "L": 30,
+      "n_o": 2974,
+      "k": 369,
+      "ty_le_nen": 0.12407531943510423,
+      "ty_le_ngay_duong_giu": 0.38198757763975155,
+      "lift_so_voi_A": 30.9971230999929
+    },
+    {
+      "L": 60,
+      "n_o": 5578,
+      "k": 966,
+      "ty_le_nen": 0.1731803513804231,
+      "ty_le_ngay_duong_giu": 1.0,
+      "lift_so_voi_A": 43.264790247400505
+    },
+    {
+      "L": 90,
+      "n_o": 8049,
+      "k": 966,
+      "ty_le_nen": 0.12001490868430861,
+      "ty_le_ngay_duong_giu": 1.0,
+      "lift_so_voi_A": 29.982730774009195
+    },
+    {
+      "L": "oracle",
+      "n_o": 18210,
+      "k": 966,
+      "ty_le_nen": 0.05304777594728172,
+      "ty_le_ngay_duong_giu": 1.0,
+      "lift_so_voi_A": 13.252663371773751
+    }
+  ],
+  "con_lai_ngay_duong": {
+    "1": {
+      "min": 12,
+      "trung_vi": 21.0,
+      "max": 27
+    },
+    "2": {
+      "min": 0,
+      "trung_vi": 38.0,
+      "max": 59
+    },
+    "3": {
+      "min": 0,
+      "trung_vi": 1.0,
+      "max": 4
+    },
+    "max_toan_bo": 59
+  },
+  "ngan_sach": [
+    {
+      "canh_bao_moi_ngay_toan_bo": 2,
+      "chuan_hoa": {
+        "toan_bo": {
+          "user_moi_ngay": 587.1800486618005,
+          "k": 822,
+          "canh_bao_moi_ngay": 2.0
+        },
+        "dev": {
+          "user_moi_ngay": 352.23414634146343,
+          "k": 492,
+          "canh_bao_moi_ngay": 1.1997483468459624
+        },
+        "test": {
+          "user_moi_ngay": 235.8029197080292,
+          "k": 330,
+          "canh_bao_moi_ngay": 0.8031707488884562
+        }
+      },
+      "mat_do": 3.406110280071769
+    },
+    {
+      "canh_bao_moi_ngay_toan_bo": 5,
+      "chuan_hoa": {
+        "toan_bo": {
+          "user_moi_ngay": 587.1800486618005,
+          "k": 2055,
+          "canh_bao_moi_ngay": 4.999999999999999
+        },
+        "dev": {
+          "user_moi_ngay": 352.23414634146343,
+          "k": 1230,
+          "canh_bao_moi_ngay": 2.9993708671149055
+        },
+        "test": {
+          "user_moi_ngay": 235.8029197080292,
+          "k": 825,
+          "canh_bao_moi_ngay": 2.00792687222114
+        }
+      },
+      "mat_do": 8.515275700179421
+    },
+    {
+      "canh_bao_moi_ngay_toan_bo": 10,
+      "chuan_hoa": {
+        "toan_bo": {
+          "user_moi_ngay": 587.1800486618005,
+          "k": 4110,
+          "canh_bao_moi_ngay": 9.999999999999998
+        },
+        "dev": {
+          "user_moi_ngay": 352.23414634146343,
+          "k": 2459,
+          "canh_bao_moi_ngay": 5.998741734229811
+        },
+        "test": {
+          "user_moi_ngay": 235.8029197080292,
+          "k": 1651,
+          "canh_bao_moi_ngay": 4.01585374444228
+        }
+      },
+      "mat_do": 17.030551400358842
+    },
+    {
+      "canh_bao_moi_ngay_toan_bo": 20,
+      "chuan_hoa": {
+        "toan_bo": {
+          "user_moi_ngay": 587.1800486618005,
+          "k": 8220,
+          "canh_bao_moi_ngay": 19.999999999999996
+        },
+        "dev": {
+          "user_moi_ngay": 352.23414634146343,
+          "k": 4919,
+          "canh_bao_moi_ngay": 11.997483468459622
+        },
+        "test": {
+          "user_moi_ngay": 235.8029197080292,
+          "k": 3301,
+          "canh_bao_moi_ngay": 8.03170748888456
+        }
+      },
+      "mat_do": 34.061102800717684
+    }
+  ],
+  "ngan_sach_tai_k_mac_dinh": {
+    "k": 966,
+    "canh_bao_moi_ngay": 2.3503649635036497,
+    "mat_do": 4.002801132055144
+  },
+  "doc_lap": {
+    "dev": {
+      "n_ngay_duong": 581,
+      "n_insider": 42,
+      "ngay_moi_insider_trung_vi": 4.0,
+      "max": 35,
+      "theo_kich_ban": {
+        "1": 49,
+        "2": 520,
+        "3": 12
+      }
+    },
+    "test": {
+      "n_ngay_duong": 385,
+      "n_insider": 28,
+      "ngay_moi_insider_trung_vi": 4.0,
+      "max": 32,
+      "theo_kich_ban": {
+        "1": 36,
+        "2": 341,
+        "3": 8
+      }
+    }
+  },
+  "pha_hoa": [
+    {
+      "dac_trung": "n_device_connect",
+      "n_o_dong_hang": 5178,
+      "bi_quan": 0.011387163561076604,
+      "lac_quan": 0.015527950310559006,
+      "bien_do": 0.004140786749482402
+    },
+    {
+      "dac_trung": "n_http",
+      "n_o_dong_hang": 1280,
+      "bi_quan": 0.0,
+      "lac_quan": 0.0,
+      "bien_do": 0.0
+    }
+  ],
+  "meta": {
+    "nguon": "E:\\VIN_SOC\\Tasks\\data\\CERT-r4.2\\parquet",
+    "pandas": "2.1.0",
+    "numpy": "1.26.4"
+  }
+}

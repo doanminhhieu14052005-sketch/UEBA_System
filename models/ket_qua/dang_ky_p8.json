@@ -1,0 +1,91 @@
+{
+ "thanh_phan": [
+  "copula",
+  "vae"
+ ],
+ "vae_seed": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "vae_epochs": 1000,
+ "nhanh": [
+  "g3",
+  "g5"
+ ],
+ "ma_tran": "nghiem_ngat",
+ "gop": "F1",
+ "rui_ro": {
+  "dang": "R3",
+  "W": 7,
+  "gamma": 0.8,
+  "phan_vi_q": 0.9
+ },
+ "pre_roll_ngay": 14,
+ "backtest": {
+  "f0": 0.45,
+  "n_calib": 60,
+  "n_test": 40,
+  "cooldown_ngay": 7
+ },
+ "ngan_sach_chinh_alert_moi_ngay": 5,
+ "oof": {
+  "n_fold": 5,
+  "n_lap": 1
+ },
+ "guardrail": {
+  "onset_toi_thieu_tren_42": 8,
+  "incident_toi_thieu_tren_42": 41,
+  "macro_toi_thieu": 0.65,
+  "kb_giam_toi_da_diem": 10.0,
+  "top5_toi_da": 0.12,
+  "lift_role_toi_da": 2.0
+ },
+ "sensitivity_khong_duoc_thay_chinh": [
+  "F2",
+  "F3",
+  "R1",
+  "R2",
+  "R4",
+  "W=14",
+  "cooldown",
+  "greedy_8_mo_hinh",
+  "ngan_sach 2/10/20"
+ ],
+ "moc_backtest": [
+  {
+   "fit_den": "2010-10-03",
+   "calib_tu": "2010-10-04",
+   "calib_den": "2010-12-02",
+   "test_tu": "2010-12-03",
+   "test_den": "2011-01-11"
+  },
+  {
+   "fit_den": "2010-11-12",
+   "calib_tu": "2010-11-13",
+   "calib_den": "2011-01-11",
+   "test_tu": "2011-01-12",
+   "test_den": "2011-02-20"
+  },
+  {
+   "fit_den": "2010-12-22",
+   "calib_tu": "2010-12-23",
+   "calib_den": "2011-02-20",
+   "test_tu": "2011-02-21",
+   "test_den": "2011-04-01"
+  },
+  {
+   "fit_den": "2011-01-31",
+   "calib_tu": "2011-02-01",
+   "calib_den": "2011-04-01",
+   "test_tu": "2011-04-02",
+   "test_den": "2011-05-11"
+  }
+ ],
+ "n_horizon": 4,
+ "n_o_dev": 144416,
+ "k_ngan_sach_dev": 1230,
+ "hash_dang_ky": "69c047065dd81650deb07e7e5b984f7a98bbc36ca09c81e778183500fafe4d09"
+}

@@ -1,0 +1,294 @@
+{
+  "risk_set": {
+    "burn_in": 90,
+    "truoc": {
+      "n_o": 330452,
+      "k": 966,
+      "ty_le_nen": 0.0029232687349448633,
+      "n_o_insider": 15450,
+      "tran_persona": 0.0625242718446602
+    },
+    "sau": {
+      "n_o": 241331,
+      "k": 966,
+      "ty_le_nen": 0.004002801132055144,
+      "n_o_insider": 9150,
+      "tran_persona": 0.10557377049180328
+    },
+    "n_o_bo": 89121,
+    "ty_le_o_bo": 0.26969423698449396,
+    "n_duong_bo": 0,
+    "doi_chung_120": {
+      "n_o": 212055,
+      "k": 948,
+      "ty_le_nen": 0.004470538303741954,
+      "n_o_insider": 7059,
+      "tran_persona": 0.1342966425839354,
+      "n_duong_bo": 18
+    },
+    "tenure_ngay_duong": {
+      "min": 111,
+      "p05": 128.0,
+      "trung_vi": 197.0,
+      "max": 334,
+      "n_duoi_120": 18
+    }
+  },
+  "domain_phan_biet": {
+    "n_domain": 475,
+    "n_cap_user_ngay_domain": 9043275
+  },
+  "novelty_theo_tenure": [
+    {
+      "dai": "1-30",
+      "n_ngay": 29988,
+      "domain_moi_trung_binh": 3.130685607576364,
+      "ty_le_ngay_co_domain_moi": 0.692110177404295,
+      "ty_le_ngay_duong": 0.0
+    },
+    {
+      "dai": "31-60",
+      "n_ngay": 29689,
+      "domain_moi_trung_binh": 0.5092795311394792,
+      "ty_le_ngay_co_domain_moi": 0.33995756003907174,
+      "ty_le_ngay_duong": 0.0
+    },
+    {
+      "dai": "61-120",
+      "n_ngay": 58720,
+      "domain_moi_trung_binh": 0.2647309264305177,
+      "ty_le_ngay_co_domain_moi": 0.19712193460490463,
+      "ty_le_ngay_duong": 0.00030653950953678477
+    },
+    {
+      "dai": ">120",
+      "n_ngay": 212055,
+      "domain_moi_trung_binh": 0.11025913088585508,
+      "ty_le_ngay_co_domain_moi": 0.0879253023979628,
+      "ty_le_ngay_duong": 0.004470538303741954
+    }
+  ],
+  "iqr_zero": {
+    "cua_so": 60,
+    "ty_le": {
+      "n_logon_logon": 0.885836572767453,
+      "n_logon_logoff": 0.8640169870600138,
+      "n_device_connect": 0.7840007455136057,
+      "n_device_disconnect": 0.7827560040470739,
+      "n_file": 0.8000991799350338,
+      "n_email": 0.9504300015975291,
+      "email_bytes": 0.0,
+      "n_attachments": 0.2647704883114117,
+      "n_email_external": 0.0007787954630172001,
+      "n_http": 0.9973108259225731,
+      "n_domain": 0.00014644017253314873
+    },
+    "n_dac_trung_tren_50": 7,
+    "n_dac_trung": 11
+  },
+  "iqr_zero_dev": {
+    "cua_so": 60,
+    "n_user_dev": 600,
+    "ty_le": {
+      "n_logon_logon": 0.883429747469129,
+      "n_logon_logoff": 0.8520747580376015,
+      "n_device_connect": 0.782144843697853,
+      "n_device_disconnect": 0.7807653799087774,
+      "n_file": 0.7931082434086105,
+      "n_email": 0.9506341083546557,
+      "email_bytes": 0.0,
+      "n_attachments": 0.26613638891979086,
+      "n_email_external": 0.0008121036822783402,
+      "n_http": 0.9972633218378018,
+      "n_domain": 0.00018355768161085773
+    },
+    "n_dac_trung_tren_50": 7,
+    "phan_hoach_giong_toan_bo": true,
+    "gan_nguong_nhat_tren": 0.7807653799087774,
+    "gan_nguong_nhat_duoi": 0.26613638891979086,
+    "khoang_trong": 0.5146289909889865
+  },
+  "eps_che_do_a": {
+    "mo_ta": "phan vi 1% cua IQR khac 0, FIT CHI TREN DEVELOPMENT, dong bang",
+    "n_user_dev": 600,
+    "gia_tri": {
+      "email_bytes": 9412.25,
+      "n_domain": 1.0,
+      "n_email_external": 1.0,
+      "n_attachments": 0.25
+    }
+  },
+  "shrinkage": {
+    "m0": 5,
+    "mo_ta": "w = n/(n + m0); chon tren DEV o P7, ablation {2,5,10}"
+  },
+  "iqr_zero_peer": {
+    "min_peer_size": 5,
+    "ty_le": {
+      "n_logon_logon": 0.28834746588905114,
+      "n_logon_logoff": 0.9575720023744427,
+      "n_device_connect": 0.909506869851944,
+      "n_device_disconnect": 0.9101654743902492,
+      "n_file": 0.9402316381488013,
+      "n_email": 0.9195809195332574,
+      "email_bytes": 0.0,
+      "n_attachments": 0.15870636203318153,
+      "n_email_external": 0.0007105996334345793,
+      "n_http": 0.9867109202698545,
+      "n_domain": 0.00029463887239970365
+    },
+    "n_dac_trung_tren_50": 6,
+    "n_dac_trung": 11
+  },
+  "nhiem_baseline": {
+    "cua_so": 60,
+    "theo_kich_ban": {
+      "1": {
+        "trung_binh": 1.1294117647058823,
+        "trung_vi": 1.0,
+        "max": 4,
+        "ty_le_nhiem_tren_10": 0.0
+      },
+      "2": {
+        "trung_binh": 13.907084785133566,
+        "trung_vi": 14.0,
+        "max": 34,
+        "ty_le_nhiem_tren_10": 0.6515679442508711
+      },
+      "3": {
+        "trung_binh": 0.5,
+        "trung_vi": 0.5,
+        "max": 1,
+        "ty_le_nhiem_tren_10": 0.0
+      }
+    }
+  },
+  "n_events_thanh_phan": {
+    "n_logon_logon": 0.014360323833021332,
+    "n_logon_logoff": 0.011726133561133641,
+    "n_device_connect": 0.006204993057416577,
+    "n_device_disconnect": 0.006165383926907788,
+    "n_file": 0.013597130956268773,
+    "n_email": 0.0802551474933554,
+    "n_http": 0.8676908871718965
+  },
+  "role_size": {
+    "n_role": 42,
+    "min": 1,
+    "p25": 3.0,
+    "trung_vi": 7.0,
+    "p75": 26.25,
+    "max": 180,
+    "nguong": {
+      "2": {
+        "n_role": 5,
+        "n_user": 5,
+        "ty_le_dan_so": 0.005
+      },
+      "3": {
+        "n_role": 8,
+        "n_user": 11,
+        "ty_le_dan_so": 0.011
+      },
+      "5": {
+        "n_role": 13,
+        "n_user": 26,
+        "ty_le_dan_so": 0.026
+      },
+      "10": {
+        "n_role": 23,
+        "n_user": 89,
+        "ty_le_dan_so": 0.089
+      }
+    }
+  },
+  "ext_phan_bo": {
+    "doc": 285897,
+    "pdf": 87953,
+    "txt": 23033,
+    "jpg": 22895,
+    "zip": 22829,
+    "exe": 2974
+  },
+  "do_phan_giai": {
+    "k": 966,
+    "n_o_ngay_lam_viec": 241331,
+    "ty_le_nen": 0.004002801132055144,
+    "nguong_cong_kiem": 0.10557377049180328,
+    "bang": [
+      {
+        "dac_trung": "n_domain_moi >= 1",
+        "dang": "dem gop",
+        "n_o": 23577,
+        "precision": 0.010136997921703354,
+        "lift": 2.532476030478874
+      },
+      {
+        "dac_trung": "n_domain_hiem >= 1 (<5% nhom role)",
+        "dang": "dem gop",
+        "n_o": 12475,
+        "precision": 0.005370741482965932,
+        "lift": 1.3417457689706536
+      },
+      {
+        "dac_trung": "domain == wikileaks.org",
+        "dang": "phan giai danh tinh",
+        "n_o": 68,
+        "precision": 1.0,
+        "lift": 249.82505175983437
+      },
+      {
+        "dac_trung": "ext = doc",
+        "dang": "phan giai danh tinh",
+        "n_o": 31938,
+        "precision": 0.0187863986473793,
+        "lift": 4.693313014462416
+      },
+      {
+        "dac_trung": "ext = exe",
+        "dang": "phan giai danh tinh",
+        "n_o": 2042,
+        "precision": 0.014201762977473066,
+        "lift": 3.547956170928108
+      },
+      {
+        "dac_trung": "logon vao may khong phai may chinh",
+        "dang": "dem gop",
+        "n_o": 19077,
+        "precision": 0.0044032080515804374,
+        "lift": 1.1000316793954024
+      }
+    ]
+  },
+  "pc_tap_trung": {
+    "ty_le_user_chi_1_pc": 0.68,
+    "n_pc_min": 1,
+    "n_pc_trung_vi": 1.0,
+    "n_pc_max": 720,
+    "ti_trong_pc_chinh_trung_vi": 1.0,
+    "ti_trong_pc_chinh_min": 0.23720136518771331
+  },
+  "ldap_on_dinh": {
+    "n_user": 1000,
+    "n_thang": 18,
+    "so_user_doi": {
+      "role": 0,
+      "team": 0,
+      "department": 0,
+      "functional_unit": 0,
+      "supervisor": 0
+    },
+    "dong_moi_thang_min": 845,
+    "dong_moi_thang_max": 1000,
+    "n_role": 42
+  },
+  "email_co_ban": {
+    "ty_le_from_external": 0.3764121310474342,
+    "ty_le_co_dinh_kem": 0.21418269879721474
+  },
+  "meta": {
+    "nguon": "E:\\VIN_SOC\\Tasks\\data\\CERT-r4.2\\parquet",
+    "pandas": "2.1.0",
+    "nguong_hiem_role": 0.05
+  }
+}

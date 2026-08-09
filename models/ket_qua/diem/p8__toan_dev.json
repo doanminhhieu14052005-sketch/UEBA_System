@@ -1,0 +1,23 @@
+{
+ "pham_vi": "toan_dev",
+ "nhanh": [
+  "g3",
+  "g5"
+ ],
+ "gop": "F1",
+ "vae_seed": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "vae_epochs": 1000,
+ "n_o": 144416,
+ "hash_dang_ky": "69c047065dd81650deb07e7e5b984f7a98bbc36ca09c81e778183500fafe4d09",
+ "hang_md5": "56a34a05258d",
+ "copula_md5": "73e5109aa5ef",
+ "vae5_md5": "1df81f304043",
+ "ensemble_md5": "365d99c18244",
+ "thoi_diem": "2026-08-07T09:59:09"
+}

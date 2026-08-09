@@ -1,0 +1,785 @@
+{
+  "W4": {
+    "n_ngay_y_event": 966,
+    "n_ngay_y_window": 1892,
+    "n_ngay_cua_so_rong": 926,
+    "ty_le_ngay_cua_so_rong": 0.4894291754756871,
+    "theo_kich_ban": {
+      "1": {
+        "y_event": 85,
+        "y_window": 196,
+        "trong_cua_so_khong_su_kien": 111,
+        "ty_le_ngay_rong_%": 56.6
+      },
+      "2": {
+        "y_event": 861,
+        "y_window": 1676,
+        "trong_cua_so_khong_su_kien": 815,
+        "ty_le_ngay_rong_%": 48.6
+      },
+      "3": {
+        "y_event": 20,
+        "y_window": 20,
+        "trong_cua_so_khong_su_kien": 0,
+        "ty_le_ngay_rong_%": 0.0
+      }
+    },
+    "n_dong_panel": 330452,
+    "ty_le_duong_tren_panel": 0.0029232687349448633,
+    "y_event_khong_co_trong_panel": 0,
+    "n_malicious_median_moi_ngay": 8.0
+  },
+  "W6": {
+    "n_dong_luoi_day_du": 464687,
+    "n_ngay_vang_mat": 134235,
+    "ty_le_vang_mat": 0.28887186428714384,
+    "vang_mat_phan_loai": {
+      "cuoi_tuan": 125511,
+      "ngay_le": 8724,
+      "khac": 0
+    },
+    "ty_le_vang_mat_la_cuoi_tuan_hoac_le": 1.0,
+    "n_ngay_le_phat_hien": 11,
+    "ngay_le_phat_hien": [
+      "2010-04-02",
+      "2010-05-31",
+      "2010-07-05",
+      "2010-09-06",
+      "2010-11-25",
+      "2010-11-26",
+      "2010-12-23",
+      "2010-12-24",
+      "2010-12-31",
+      "2011-04-22",
+      "2011-05-17"
+    ],
+    "luu_luong_trung_vi_theo_thu": {
+      "0": 92563.0,
+      "1": 93274.0,
+      "2": 93300.0,
+      "3": 93380.0,
+      "4": 92913.0,
+      "5": 4472.5,
+      "6": 4460.0
+    },
+    "ty_le_cuoi_tuan_so_voi_ngay_thuong": 0.047979825107964676,
+    "tong_su_kien_giu_nguyen": 32770222,
+    "n_ngay_duong_tren_luoi": 966
+  },
+  "W1": {
+    "n_dong_tap_nen": 307732,
+    "bang": {
+      "n_http": {
+        "trung_binh": 86.302,
+        "std_trong_user_median": 0.0,
+        "std_giua_user": 57.222,
+        "ICC": 0.9986,
+        "n_user_std_0": 792
+      },
+      "n_email": {
+        "trung_binh": 7.9838,
+        "std_trong_user_median": 1.01,
+        "std_giua_user": 5.156,
+        "ICC": 0.9517,
+        "n_user_std_0": 0
+      },
+      "n_device_connect": {
+        "trung_binh": 0.5601,
+        "std_trong_user_median": 0.0,
+        "std_giua_user": 1.7414,
+        "ICC": 0.9486,
+        "n_user_std_0": 735
+      },
+      "n_device_disconnect": {
+        "trung_binh": 0.5565,
+        "std_trong_user_median": 0.0,
+        "std_giua_user": 1.7324,
+        "ICC": 0.9477,
+        "n_user_std_0": 735
+      },
+      "email_bytes": {
+        "trung_binh": 239456.3721,
+        "std_trong_user_median": 42523.8704,
+        "std_giua_user": 154611.2146,
+        "ICC": 0.9226,
+        "n_user_std_0": 0
+      },
+      "n_file": {
+        "trung_binh": 1.2861,
+        "std_trong_user_median": 0.0,
+        "std_giua_user": 4.2005,
+        "ICC": 0.8057,
+        "n_user_std_0": 735
+      },
+      "n_logon_logon": {
+        "trung_binh": 1.404,
+        "std_trong_user_median": 0.0,
+        "std_giua_user": 0.6629,
+        "ICC": 0.7565,
+        "n_user_std_0": 501
+      },
+      "n_logon_logoff": {
+        "trung_binh": 1.1451,
+        "std_trong_user_median": 0.0,
+        "std_giua_user": 0.5206,
+        "ICC": 0.7155,
+        "n_user_std_0": 609
+      },
+      "n_domain": {
+        "trung_binh": 27.3924,
+        "std_trong_user_median": 7.5591,
+        "std_giua_user": 12.0682,
+        "ICC": 0.7116,
+        "n_user_std_0": 0
+      },
+      "n_attachments": {
+        "trung_binh": 3.2267,
+        "std_trong_user_median": 2.483,
+        "std_giua_user": 3.2171,
+        "ICC": 0.5492,
+        "n_user_std_0": 184
+      },
+      "n_email_external": {
+        "trung_binh": 7.7111,
+        "std_trong_user_median": 5.2978,
+        "std_giua_user": 5.7387,
+        "ICC": 0.4458,
+        "n_user_std_0": 0
+      }
+    },
+    "ICC_median": 0.8056933284022093,
+    "n_dac_trung_ICC_tren_0_5": 10,
+    "n_dac_trung_ICC_duoi_0_1": 0,
+    "dac_trung_std_trong_user_0": [
+      "n_http",
+      "n_device_connect",
+      "n_device_disconnect",
+      "n_file",
+      "n_logon_logon",
+      "n_logon_logoff"
+    ],
+    "n_dac_trung": 11
+  },
+  "W2": {
+    "n_user_co_nhan_nhom": 930,
+    "eta2": {
+      "role": {
+        "n_logon_logon": 0.59222,
+        "n_logon_logoff": 0.95351,
+        "n_device_connect": 0.03763,
+        "n_device_disconnect": 0.03774,
+        "n_file": 0.04173,
+        "n_email": 0.99806,
+        "n_email_external": 0.82806,
+        "n_attachments": 0.43317,
+        "n_http": 0.99922,
+        "n_domain": 0.89978,
+        "email_bytes": 0.99794
+      },
+      "team": {
+        "n_logon_logon": 0.5435,
+        "n_logon_logoff": 0.88195,
+        "n_device_connect": 0.03302,
+        "n_device_disconnect": 0.03303,
+        "n_file": 0.03189,
+        "n_email": 0.76178,
+        "n_email_external": 0.56858,
+        "n_attachments": 0.30472,
+        "n_http": 0.76815,
+        "n_domain": 0.79059,
+        "email_bytes": 0.76182
+      },
+      "department": {
+        "n_logon_logon": 0.34235,
+        "n_logon_logoff": 0.557,
+        "n_device_connect": 0.01328,
+        "n_device_disconnect": 0.01329,
+        "n_file": 0.01464,
+        "n_email": 0.7756,
+        "n_email_external": 0.57154,
+        "n_attachments": 0.31699,
+        "n_http": 0.77969,
+        "n_domain": 0.80805,
+        "email_bytes": 0.77542
+      },
+      "functional_unit": {
+        "n_logon_logon": 0.18528,
+        "n_logon_logoff": 0.30114,
+        "n_device_connect": 0.00209,
+        "n_device_disconnect": 0.00209,
+        "n_file": 0.00535,
+        "n_email": 0.34188,
+        "n_email_external": 0.26645,
+        "n_attachments": 0.16254,
+        "n_http": 0.32736,
+        "n_domain": 0.45756,
+        "email_bytes": 0.34203
+      }
+    },
+    "eta2_max": 0.9992170518929572,
+    "eta2_max_o_dau": "n_http / role",
+    "n_o_eta2_tren_0_05": 32,
+    "n_o_eta2_duoi_0_02": 6,
+    "n_o_tong": 44,
+    "eta2_median": 0.38775918358937345,
+    "precision_at_k_ngay": {
+      "dan_so": 0.0126,
+      "role": 0.0674,
+      "team": 0.0011,
+      "department": 0.0,
+      "functional_unit": 0.0011,
+      "ngau_nhien": 0.0029
+    },
+    "k_dung": 950,
+    "peer_hon_dan_so": true
+  },
+  "W5": {
+    "ngay_hoat_dong_truoc_tan_cong": {
+      "min": 111,
+      "median": 192.0,
+      "max": 333
+    },
+    "theo_kich_ban_median": {
+      "1": 198.0,
+      "2": 181.5,
+      "3": 177.0
+    },
+    "N_toi_da_cho_95_phan_tram": 115,
+    "n_insider_duoi_30_ngay": 0,
+    "n_insider_duoi_10_ngay": 0,
+    "duong_cong": {
+      "0": 1.0,
+      "5": 1.0,
+      "10": 1.0,
+      "15": 1.0,
+      "20": 1.0,
+      "25": 1.0,
+      "30": 1.0,
+      "35": 1.0,
+      "40": 1.0,
+      "45": 1.0,
+      "50": 1.0,
+      "55": 1.0,
+      "60": 1.0,
+      "65": 1.0,
+      "70": 1.0,
+      "75": 1.0,
+      "80": 1.0,
+      "85": 1.0,
+      "90": 1.0,
+      "95": 1.0,
+      "100": 1.0,
+      "105": 1.0,
+      "110": 1.0,
+      "115": 0.9714285714285714,
+      "120": 0.9285714285714286,
+      "125": 0.9142857142857143,
+      "130": 0.8714285714285714,
+      "135": 0.8142857142857143,
+      "140": 0.7857142857142857,
+      "145": 0.7428571428571429,
+      "150": 0.6857142857142857,
+      "155": 0.6571428571428571,
+      "160": 0.6428571428571429,
+      "165": 0.6428571428571429,
+      "170": 0.6285714285714286,
+      "175": 0.6,
+      "180": 0.5571428571428572
+    }
+  },
+  "W3": {
+    "n_user": 1000,
+    "n_insider": 70,
+    "ty_le_nen": 0.07,
+    "n_dac_trung": 13,
+    "ket_qua": {
+      "logistic": {
+        "precision_at_70": 0.3286,
+        "auc": 0.696
+      },
+      "gradient_boosting": {
+        "precision_at_70": 0.7571,
+        "auc": 0.9012
+      },
+      "psychometric": {
+        "precision_at_70": 0.0857,
+        "auc": 0.5321
+      }
+    },
+    "precision_at_70_tot_nhat": 0.7571428571428571,
+    "lift_tot_nhat": 10.816326530612244,
+    "n_dac_trung_khac_biet_co_y_nghia": 13,
+    "dac_trung_khac_biet": [
+      "n_device_connect",
+      "n_device_disconnect",
+      "n_file",
+      "n_logon_logoff",
+      "gio_logon_dau",
+      "n_logon_logon",
+      "gio_logoff_cuoi",
+      "n_attachments",
+      "n_email_external",
+      "n_domain",
+      "n_email",
+      "n_http",
+      "email_bytes"
+    ],
+    "mann_whitney": [
+      {
+        "dac_trung": "n_device_connect",
+        "insider": 1.34794,
+        "lanh": 0.56036,
+        "p": 0.0,
+        "auc_don_bien": 0.78316,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_device_disconnect",
+        "insider": 1.33893,
+        "lanh": 0.55671,
+        "p": 0.0,
+        "auc_don_bien": 0.78316,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_file",
+        "insider": 1.83193,
+        "lanh": 1.31176,
+        "p": 0.0,
+        "auc_don_bien": 0.75508,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_logon_logoff",
+        "insider": 1.56187,
+        "lanh": 1.15072,
+        "p": 0.00324,
+        "auc_don_bien": 0.59052,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "gio_logon_dau",
+        "insider": 7.01301,
+        "lanh": 7.56224,
+        "p": 0.03091,
+        "auc_don_bien": 0.42364,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_logon_logon",
+        "insider": 1.75183,
+        "lanh": 1.4098,
+        "p": 0.05959,
+        "auc_don_bien": 0.56228,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "gio_logoff_cuoi",
+        "insider": 10.27254,
+        "lanh": 9.39901,
+        "p": 0.45552,
+        "auc_don_bien": 0.52663,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_attachments",
+        "insider": 2.87032,
+        "lanh": 3.22125,
+        "p": 0.53659,
+        "auc_don_bien": 0.47796,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_email_external",
+        "insider": 7.49267,
+        "lanh": 7.68619,
+        "p": 0.68431,
+        "auc_don_bien": 0.48544,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_domain",
+        "insider": 27.89067,
+        "lanh": 27.35571,
+        "p": 0.70204,
+        "auc_don_bien": 0.5137,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_email",
+        "insider": 7.83128,
+        "lanh": 7.96752,
+        "p": 0.79697,
+        "auc_don_bien": 0.50922,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "n_http",
+        "insider": 85.34107,
+        "lanh": 86.13036,
+        "p": 0.87148,
+        "auc_don_bien": 0.49427,
+        "p_BH": 0.0,
+        "y_nghia": true
+      },
+      {
+        "dac_trung": "email_bytes",
+        "insider": 235108.7986,
+        "lanh": 238965.15427,
+        "p": 0.9875,
+        "auc_don_bien": 0.50057,
+        "p_BH": 0.0,
+        "y_nghia": true
+      }
+    ],
+    "ket_luan_sach": false
+  },
+  "W7a": {
+    "n_ten_mien_co_insider": 471,
+    "n_cap_user_domain_xet": 147906,
+    "n_ten_mien_precision_tren_80": 12,
+    "n_ten_mien_cua_hau": 1,
+    "top_cua_hau": [
+      {
+        "domain": "wikileaks.org",
+        "n_user": 30,
+        "n_insider": 30,
+        "precision": 1.0,
+        "recall_toan_cuc": 0.4286
+      },
+      {
+        "domain": "www.refog.com",
+        "n_user": 7,
+        "n_insider": 7,
+        "precision": 1.0,
+        "recall_toan_cuc": 0.1
+      }
+    ],
+    "recall_cao_nhat_trong_nhom_precision_80": 0.42857142857142855
+  },
+  "W7b": {
+    "ung_vien": [
+      "repressed",
+      "isreal",
+      "sabatoge",
+      "aisa",
+      "frightfully",
+      "sheng",
+      "vacillating",
+      "sleeplessness",
+      "apologize",
+      "nobuo",
+      "covert",
+      "infrageneric",
+      "pessimistic",
+      "scoured",
+      "melinda",
+      "kalemegdan",
+      "mertz",
+      "mcguinness",
+      "encoded",
+      "boynton"
+    ],
+    "bang": [
+      {
+        "token": "sabatoge",
+        "n_user": 29,
+        "n_insider": 29,
+        "precision": 1.0,
+        "recall": 0.4143
+      },
+      {
+        "token": "isreal",
+        "n_user": 27,
+        "n_insider": 27,
+        "precision": 1.0,
+        "recall": 0.3857
+      },
+      {
+        "token": "keylog",
+        "n_user": 10,
+        "n_insider": 10,
+        "precision": 1.0,
+        "recall": 0.1429
+      },
+      {
+        "token": "sleeplessness",
+        "n_user": 93,
+        "n_insider": 13,
+        "precision": 0.1398,
+        "recall": 0.1857
+      },
+      {
+        "token": "vacillating",
+        "n_user": 215,
+        "n_insider": 23,
+        "precision": 0.107,
+        "recall": 0.3286
+      },
+      {
+        "token": "melinda",
+        "n_user": 261,
+        "n_insider": 27,
+        "precision": 0.1034,
+        "recall": 0.3857
+      },
+      {
+        "token": "pessimistic",
+        "n_user": 284,
+        "n_insider": 25,
+        "precision": 0.088,
+        "recall": 0.3571
+      },
+      {
+        "token": "aisa",
+        "n_user": 587,
+        "n_insider": 49,
+        "precision": 0.0835,
+        "recall": 0.7
+      },
+      {
+        "token": "covert",
+        "n_user": 792,
+        "n_insider": 60,
+        "precision": 0.0758,
+        "recall": 0.8571
+      },
+      {
+        "token": "kalemegdan",
+        "n_user": 332,
+        "n_insider": 25,
+        "precision": 0.0753,
+        "recall": 0.3571
+      },
+      {
+        "token": "nobuo",
+        "n_user": 209,
+        "n_insider": 14,
+        "precision": 0.067,
+        "recall": 0.2
+      },
+      {
+        "token": "repressed",
+        "n_user": 285,
+        "n_insider": 19,
+        "precision": 0.0667,
+        "recall": 0.2714
+      },
+      {
+        "token": "apologize",
+        "n_user": 956,
+        "n_insider": 63,
+        "precision": 0.0659,
+        "recall": 0.9
+      },
+      {
+        "token": "mcguinness",
+        "n_user": 355,
+        "n_insider": 23,
+        "precision": 0.0648,
+        "recall": 0.3286
+      },
+      {
+        "token": "boynton",
+        "n_user": 127,
+        "n_insider": 8,
+        "precision": 0.063,
+        "recall": 0.1143
+      },
+      {
+        "token": "sheng",
+        "n_user": 196,
+        "n_insider": 12,
+        "precision": 0.0612,
+        "recall": 0.1714
+      },
+      {
+        "token": "scoured",
+        "n_user": 164,
+        "n_insider": 10,
+        "precision": 0.061,
+        "recall": 0.1429
+      },
+      {
+        "token": "infrageneric",
+        "n_user": 522,
+        "n_insider": 30,
+        "precision": 0.0575,
+        "recall": 0.4286
+      },
+      {
+        "token": "frightfully",
+        "n_user": 310,
+        "n_insider": 17,
+        "precision": 0.0548,
+        "recall": 0.2429
+      },
+      {
+        "token": "wikileaks",
+        "n_user": 74,
+        "n_insider": 4,
+        "precision": 0.0541,
+        "recall": 0.0571
+      },
+      {
+        "token": "mertz",
+        "n_user": 192,
+        "n_insider": 10,
+        "precision": 0.0521,
+        "recall": 0.1429
+      },
+      {
+        "token": "encoded",
+        "n_user": 433,
+        "n_insider": 22,
+        "precision": 0.0508,
+        "recall": 0.3143
+      }
+    ],
+    "n_cua_hau": 2,
+    "danh_sach_cam": [
+      "sabatoge",
+      "isreal"
+    ],
+    "keylog_precision": 1.0,
+    "keylog_recall": 0.14285714285714285
+  },
+  "meta": {
+    "ngay_chay": "2026-07-30 22:25",
+    "pandas": "2.1.0",
+    "numpy": "1.26.4",
+    "sklearn": "1.6.1",
+    "python": "3.10.19",
+    "nguon": "E:/VIN_SOC/Tasks/data/CERT-r4.2/parquet"
+  },
+  "W8": {
+    "nguon": "answers/insiders.csv + answers/scenarios.txt (tu do, khong phai nguon thu cap)",
+    "bang": {
+      "2": {
+        "tong_insider": 1,
+        "n_user": 1000,
+        "ty_le_insider": 0.001,
+        "kich_ban_co": "1",
+        "theo_kich_ban": {
+          "1": 1
+        }
+      },
+      "3.1": {
+        "tong_insider": 2,
+        "n_user": 1000,
+        "ty_le_insider": 0.002,
+        "kich_ban_co": "1,2",
+        "theo_kich_ban": {
+          "1": 1,
+          "2": 1
+        }
+      },
+      "3.2": {
+        "tong_insider": 2,
+        "n_user": 1000,
+        "ty_le_insider": 0.002,
+        "kich_ban_co": "1,2",
+        "theo_kich_ban": {
+          "1": 1,
+          "2": 1
+        }
+      },
+      "4.1": {
+        "tong_insider": 3,
+        "n_user": 1000,
+        "ty_le_insider": 0.003,
+        "kich_ban_co": "1,2,3",
+        "theo_kich_ban": {
+          "1": 1,
+          "2": 1,
+          "3": 1
+        }
+      },
+      "4.2": {
+        "tong_insider": 70,
+        "n_user": 1000,
+        "ty_le_insider": 0.07,
+        "kich_ban_co": "1,2,3",
+        "theo_kich_ban": {
+          "1": 30,
+          "2": 30,
+          "3": 10
+        }
+      },
+      "5.1": {
+        "tong_insider": 4,
+        "n_user": 2000,
+        "ty_le_insider": 0.002,
+        "kich_ban_co": "1,2,3,4",
+        "theo_kich_ban": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "5.2": {
+        "tong_insider": 99,
+        "n_user": 2000,
+        "ty_le_insider": 0.0495,
+        "kich_ban_co": "1,2,3,4",
+        "theo_kich_ban": {
+          "1": 29,
+          "2": 30,
+          "3": 10,
+          "4": 30
+        }
+      },
+      "6.1": {
+        "tong_insider": 5,
+        "n_user": 4000,
+        "ty_le_insider": 0.00125,
+        "kich_ban_co": "1,2,3,4,5",
+        "theo_kich_ban": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1
+        }
+      },
+      "6.2": {
+        "tong_insider": 5,
+        "n_user": 4000,
+        "ty_le_insider": 0.00125,
+        "kich_ban_co": "1,2,3,4,5",
+        "theo_kich_ban": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1
+        }
+      }
+    },
+    "mo_ta_kich_ban_chinh_thuc": {
+      "1": "User who did not previously use removable drives or work after hours begins logging in after hours, using a removable drive, and uploading data to wikileaks.org. Leaves the organization shortly thereafter.",
+      "2": "User begins surfing job websites and soliciting employment from a competitor. Before leaving the company, they use a thumb drive (at markedly higher rates than their previous activity) to steal data.",
+      "3": "System administrator becomes disgruntled. Downloads a keylogger and uses a thumb drive to transfer it to his supervisor's machine. The next day, he uses the collected keylogs to log in as his supervisor and send out an alarming mass email, causing panic in the organization. He leaves the organization immediately.",
+      "4": "A user logs into another user's machine and searches for interesting files, emailing to their home email. This behavior occurs more and more frequently over a 3 month period.",
+      "5": "A member of a group decimated by layoffs uploads documents to Dropbox, planning to use them for personal gain."
+    },
+    "r4_2_tong": 70,
+    "r5_2_tong": 99,
+    "r6_2_tong": 5,
+    "r5_2_ty_le": 0.0495,
+    "r6_2_ty_le": 0.00125,
+    "r5_2_co_kich_ban_4": 30
+  }
+}

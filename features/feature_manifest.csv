@@ -1,0 +1,110 @@
+ten,nhom,nhanh,truong_tho_duoc_doc,phep_bien_doi,giu_danh_tinh,dung_du_lieu_tuong_lai,dung_du_lieu_nguoi_khac,huong_bat_thuong
+n_logon_logon,g1,chinh,logon.activity,dem theo ngay,khong,khong,khong,cao
+n_logon_logoff,g1,chinh,logon.activity,dem theo ngay,khong,khong,khong,cao
+n_device_connect,g1,chinh,device.activity,dem theo ngay,khong,khong,khong,cao
+n_device_disconnect,g1,chinh,device.activity,dem theo ngay,khong,khong,khong,cao
+n_file,g1,chinh,file.id,dem theo ngay,khong,khong,khong,cao
+n_email,g1,chinh,email.id,dem theo ngay,khong,khong,khong,cao
+email_bytes,g1,chinh,email.size,tong theo ngay,khong,khong,khong,cao
+n_attachments,g1,chinh,email.attachments,tong theo ngay,khong,khong,khong,cao
+n_email_external,g1,chinh,email.n_external,tong theo ngay,khong,khong,khong,cao
+n_http,g1,chinh,http.id,dem theo ngay,khong,khong,khong,cao
+n_domain,g1,chinh,http.domain,dem phan biet (khong giu ten),khong,khong,khong,cao
+gio_logon_dau,g1,chinh,logon.ts,gio trong ngay cua logon som nhat,khong,khong,khong,thap
+gio_logoff_cuoi,g1,chinh,logon.ts,gio trong ngay cua logoff muon nhat,khong,khong,khong,cao
+do_dai_ngay,g1,chinh,logon.ts,hieu hai cot tren,khong,khong,khong,cao
+n_logon_ngoai_gio,g1,chinh,logon.ts,dem logon ngoai khung 7-18h,khong,khong,khong,cao
+n_device_ngoai_gio,g1,chinh,device.ts,dem cam USB ngoai khung 7-18h,khong,khong,khong,cao
+n_pc,g1,chinh,logon.pc,dem may phan biet (khong giu ten may),khong,khong,khong,cao
+n_file_doc,g1,chinh,file.ext,dem theo LOAI tep tong quat,khong,khong,khong,cao
+n_file_pdf,g1,chinh,file.ext,dem theo LOAI tep tong quat,khong,khong,khong,cao
+n_file_txt,g1,chinh,file.ext,dem theo LOAI tep tong quat,khong,khong,khong,cao
+n_file_jpg,g1,chinh,file.ext,dem theo LOAI tep tong quat,khong,khong,khong,cao
+n_file_zip,g1,chinh,file.ext,dem theo LOAI tep tong quat,khong,khong,khong,cao
+n_file_exe,g1,chinh,file.ext,dem theo LOAI tep tong quat,khong,khong,khong,cao
+ty_le_email_ra_ngoai,g1,chinh,email.n_external,ti so voi n_email,khong,khong,khong,cao
+n_domain_moi,g2,chinh,http.domain,dem ten mien chua tung thay TOAN DOI,khong,khong,khong,cao
+n_pc_moi,g2,chinh,logon.pc,dem may chua tung logon TOAN DOI,khong,khong,khong,cao
+n_nguoi_nhan_moi,g2,chinh,email.to|cc|bcc,dem dia chi chua tung gui TOAN DOI,khong,khong,khong,cao
+co_domain_moi,g2,chinh,http.domain,nhi phan cua n_domain_moi,khong,khong,khong,cao
+co_pc_moi,g2,chinh,logon.pc,nhi phan cua n_pc_moi,khong,khong,khong,cao
+n_domain_vang_60,g2,chinh,http.domain,dem ten mien vang bong >=60 ngay lam viec,khong,khong,khong,cao
+n_pc_vang_60,g2,chinh,logon.pc,dem may vang bong >=60 ngay lam viec,khong,khong,khong,cao
+n_nguoi_nhan_vang_60,g2,chinh,email.to|cc|bcc,dem dia chi vang bong >=60 ngay lam viec,khong,khong,khong,cao
+ngay_ke_tu_lan_cuoi_domain,g2,chinh,http.domain,trung vi so ngay ke tu lan gap gan nhat,khong,khong,khong,cao
+ngay_ke_tu_lan_cuoi_pc,g2,chinh,logon.pc,trung vi so ngay ke tu lan gap gan nhat,khong,khong,khong,cao
+ngay_ke_tu_lan_cuoi_nguoi_nhan,g2,chinh,email.to|cc|bcc,trung vi so ngay ke tu lan gap gan nhat,khong,khong,khong,cao
+som_hon_p05_60ngay,g2,chinh,logon.ts,gio logon dau som hon phan vi 5% cua 60 ngay truoc,khong,khong,khong,cao
+muon_hon_p95_60ngay,g2,chinh,logon.ts,gio logoff cuoi muon hon phan vi 95% cua 60 ngay truoc,khong,khong,khong,cao
+rz_truot_email_bytes,g3,chinh,email.size,(x - median60)/(IQR60+eps) shift(1) trong user,khong,khong,khong,hai_phia
+rz_truot_n_domain,g3,chinh,http.domain,(x - median60)/(IQR60+eps) shift(1) trong user,khong,khong,khong,hai_phia
+rz_truot_n_email_external,g3,chinh,email.n_external,(x - median60)/(IQR60+eps) shift(1) trong user,khong,khong,khong,hai_phia
+rz_truot_n_attachments,g3,chinh,email.attachments,(x - median60)/(IQR60+eps) shift(1) trong user,khong,khong,khong,hai_phia
+rz_neo_email_bytes,g3,chinh,email.size,(x - median cua tenure 1-60)/(IQR+eps),khong,khong,khong,hai_phia
+rz_neo_n_domain,g3,chinh,http.domain,(x - median cua tenure 1-60)/(IQR+eps),khong,khong,khong,hai_phia
+rz_neo_n_email_external,g3,chinh,email.n_external,(x - median cua tenure 1-60)/(IQR+eps),khong,khong,khong,hai_phia
+rz_neo_n_attachments,g3,chinh,email.attachments,(x - median cua tenure 1-60)/(IQR+eps),khong,khong,khong,hai_phia
+troi_dat_email_bytes,g3,chinh,email.size,rz_truot - rz_neo,khong,khong,khong,hai_phia
+troi_dat_n_domain,g3,chinh,http.domain,rz_truot - rz_neo,khong,khong,khong,hai_phia
+troi_dat_n_email_external,g3,chinh,email.n_external,rz_truot - rz_neo,khong,khong,khong,hai_phia
+troi_dat_n_attachments,g3,chinh,email.attachments,rz_truot - rz_neo,khong,khong,khong,hai_phia
+scale_zero_email_bytes,g3,chinh,email.size,co IQR60 = 0 (khong chia cho eps),khong,khong,khong,-
+scale_zero_n_domain,g3,chinh,http.domain,co IQR60 = 0 (khong chia cho eps),khong,khong,khong,-
+scale_zero_n_email_external,g3,chinh,email.n_external,co IQR60 = 0 (khong chia cho eps),khong,khong,khong,-
+scale_zero_n_attachments,g3,chinh,email.attachments,co IQR60 = 0 (khong chia cho eps),khong,khong,khong,-
+chua_tung_thay_n_http,g3,chinh,http.id,gia tri hom nay chua xuat hien trong 60 ngay truoc,khong,khong,khong,cao
+chua_tung_thay_n_email,g3,chinh,email.id,gia tri hom nay chua xuat hien trong 60 ngay truoc,khong,khong,khong,cao
+chua_tung_thay_n_logon_logon,g3,chinh,logon.activity,gia tri hom nay chua xuat hien trong 60 ngay truoc,khong,khong,khong,cao
+chua_tung_thay_n_logon_logoff,g3,chinh,logon.activity,gia tri hom nay chua xuat hien trong 60 ngay truoc,khong,khong,khong,cao
+chua_tung_thay_n_file,g3,chinh,file.id,gia tri hom nay chua xuat hien trong 60 ngay truoc,khong,khong,khong,cao
+chua_tung_thay_n_device_connect,g3,chinh,device.activity,gia tri hom nay chua xuat hien trong 60 ngay truoc,khong,khong,khong,cao
+chua_tung_thay_n_device_disconnect,g3,chinh,device.activity,gia tri hom nay chua xuat hien trong 60 ngay truoc,khong,khong,khong,cao
+lech_mode_n_http,g3,chinh,http.id,x - mode cua 60 ngay truoc (don vi tho),khong,khong,khong,hai_phia
+lech_mode_n_email,g3,chinh,email.id,x - mode cua 60 ngay truoc (don vi tho),khong,khong,khong,hai_phia
+lech_mode_n_logon_logon,g3,chinh,logon.activity,x - mode cua 60 ngay truoc (don vi tho),khong,khong,khong,hai_phia
+lech_mode_n_logon_logoff,g3,chinh,logon.activity,x - mode cua 60 ngay truoc (don vi tho),khong,khong,khong,hai_phia
+lech_mode_n_file,g3,chinh,file.id,x - mode cua 60 ngay truoc (don vi tho),khong,khong,khong,hai_phia
+lech_mode_n_device_connect,g3,chinh,device.activity,x - mode cua 60 ngay truoc (don vi tho),khong,khong,khong,hai_phia
+lech_mode_n_device_disconnect,g3,chinh,device.activity,x - mode cua 60 ngay truoc (don vi tho),khong,khong,khong,hai_phia
+phan_vi_n_http,g3,chinh,http.id,thu hang cua x trong 60 ngay truoc,khong,khong,khong,hai_phia
+phan_vi_n_email,g3,chinh,email.id,thu hang cua x trong 60 ngay truoc,khong,khong,khong,hai_phia
+phan_vi_n_logon_logon,g3,chinh,logon.activity,thu hang cua x trong 60 ngay truoc,khong,khong,khong,hai_phia
+phan_vi_n_logon_logoff,g3,chinh,logon.activity,thu hang cua x trong 60 ngay truoc,khong,khong,khong,hai_phia
+phan_vi_n_file,g3,chinh,file.id,thu hang cua x trong 60 ngay truoc,khong,khong,khong,hai_phia
+phan_vi_n_device_connect,g3,chinh,device.activity,thu hang cua x trong 60 ngay truoc,khong,khong,khong,hai_phia
+phan_vi_n_device_disconnect,g3,chinh,device.activity,thu hang cua x trong 60 ngay truoc,khong,khong,khong,hai_phia
+pz_n_logon_logon,g4,chinh,logon.activity,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_logon_logoff,g4,chinh,logon.activity,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_device_connect,g4,chinh,device.activity,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_device_disconnect,g4,chinh,device.activity,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_file,g4,chinh,file.id,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_email,g4,chinh,email.id,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_email_bytes,g4,chinh,email.size,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_attachments,g4,chinh,email.attachments,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_email_external,g4,chinh,email.n_external,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_http,g4,chinh,http.id,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+pz_n_domain,g4,chinh,http.domain,thu hang LOO trong phan phoi role+dan so da tron (khong co phep chia),khong,khong,co,hai_phia
+khac_mode_peer_n_logon_logoff,g4,chinh,logon.activity,khong dong nghiep nao cung gia tri hom nay (leave-one-out),khong,khong,co,cao
+khac_mode_peer_n_device_connect,g4,chinh,device.activity,khong dong nghiep nao cung gia tri hom nay (leave-one-out),khong,khong,co,cao
+khac_mode_peer_n_device_disconnect,g4,chinh,device.activity,khong dong nghiep nao cung gia tri hom nay (leave-one-out),khong,khong,co,cao
+khac_mode_peer_n_file,g4,chinh,file.id,khong dong nghiep nao cung gia tri hom nay (leave-one-out),khong,khong,co,cao
+khac_mode_peer_n_email,g4,chinh,email.id,khong dong nghiep nao cung gia tri hom nay (leave-one-out),khong,khong,co,cao
+khac_mode_peer_n_http,g4,chinh,http.id,khong dong nghiep nao cung gia tri hom nay (leave-one-out),khong,khong,co,cao
+nhom_qua_nho,g4,chinh,ldap.role,so nguoi cung role (tru chinh minh) < min_peer_size,khong,khong,co,-
+trong_so_shrinkage,g4,chinh,ldap.role,n/(n+m0) khi tron phan phoi role voi dan so,khong,khong,co,-
+n_kenh_hoat_dong,g5,chinh,tong hop 5 kenh,dem nguon (trong 5) co hoat dong hom nay,khong,khong,khong,cao
+n_cap_kenh_cung_bat_thuong,g5,chinh,tong hop 5 kenh,so cap kenh cung VUOT HAN (>) phan vi 95% ca nhan,khong,khong,khong,cao
+n_events_chuan_truot,g5,chinh,tong hop 5 kenh,tong phan vi tung kenh tren baseline truot (moi kenh trong so ngang nhau),khong,khong,khong,cao
+n_events_chuan_neo,g5,chinh,tong hop 5 kenh,tong phan vi tung kenh tren baseline neo (tenure 1-60),khong,khong,khong,cao
+ewma_truot_7,g5,chinh,tong hop 5 kenh,trung binh mu cua n_events_chuan_truot chi dung ngay < t,khong,khong,khong,cao
+ewma_truot_14,g5,chinh,tong hop 5 kenh,trung binh mu cua n_events_chuan_truot chi dung ngay < t,khong,khong,khong,cao
+ewma_truot_30,g5,chinh,tong hop 5 kenh,trung binh mu cua n_events_chuan_truot chi dung ngay < t,khong,khong,khong,cao
+slope_truot_7,g5,chinh,tong hop 5 kenh,do doc hoi quy cua n_events_chuan_truot chi dung ngay < t,khong,khong,khong,cao
+slope_truot_30,g5,chinh,tong hop 5 kenh,do doc hoi quy cua n_events_chuan_truot chi dung ngay < t,khong,khong,khong,cao
+so_ngay_lien_tiep_tang_truot,g5,chinh,tong hop 5 kenh,chuoi ngay n_events_chuan_truot tang lien tiep,khong,khong,khong,cao
+ewma_neo_7,g5,chinh,tong hop 5 kenh,trung binh mu cua n_events_chuan_neo chi dung ngay < t,khong,khong,khong,cao
+ewma_neo_14,g5,chinh,tong hop 5 kenh,trung binh mu cua n_events_chuan_neo chi dung ngay < t,khong,khong,khong,cao
+ewma_neo_30,g5,chinh,tong hop 5 kenh,trung binh mu cua n_events_chuan_neo chi dung ngay < t,khong,khong,khong,cao
+slope_neo_7,g5,chinh,tong hop 5 kenh,do doc hoi quy cua n_events_chuan_neo chi dung ngay < t,khong,khong,khong,cao
+slope_neo_30,g5,chinh,tong hop 5 kenh,do doc hoi quy cua n_events_chuan_neo chi dung ngay < t,khong,khong,khong,cao
+so_ngay_lien_tiep_tang_neo,g5,chinh,tong hop 5 kenh,chuoi ngay n_events_chuan_neo tang lien tiep,khong,khong,khong,cao

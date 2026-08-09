@@ -1,0 +1,15 @@
+{
+ "pham_vi": "oof_ensemble/dev",
+ "n_o": 144416,
+ "n_fold": 5,
+ "hash_hang": "56a34a05258d",
+ "hash_fold": "7dfba6121b40e9f3",
+ "hash_dang_ky": "69c047065dd81650deb07e7e5b984f7a98bbc36ca09c81e778183500fafe4d09",
+ "hash_khoa_risk_set": "a7176838c287c06b3bb0f5d656f1c131",
+ "diem_md5": {
+  "copula": "93ba21d31a54",
+  "vae": "9637b3f40c04",
+  "F1": "dc64748cb301"
+ },
+ "ghi_chu": "Diem OOF da hieu chinh theo train cua TUNG fold. KHONG duoc xep hang toan cuc lai (§7 muc 15), KHONG duoc cat ra cho horizon khac."
+}

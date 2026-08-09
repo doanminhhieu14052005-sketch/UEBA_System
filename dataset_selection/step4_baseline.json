@@ -1,0 +1,81 @@
+{
+  "tran_persona": {
+    "n_o_ngay_lam_viec": 330452,
+    "n_o_duong": 966,
+    "ty_le_nen_ngay": 0.0029232687349448633,
+    "n_o_insider": 15450,
+    "n_o_insider_duong": 966,
+    "precision_at_k": 0.0625242718446602,
+    "lift_so_voi_nen": 21.388478964401294
+  },
+  "kich_ban": {
+    "1": {
+      "n_nguoi": 30,
+      "cua_so": {
+        "min": 1,
+        "trung_vi": 7.0,
+        "max": 11
+      },
+      "ngay_doc_hai": {
+        "min": 1,
+        "trung_vi": 3.0,
+        "max": 5
+      },
+      "n_o_duong": 85,
+      "ty_le_trong_tong_duong": 0.08799171842650104
+    },
+    "2": {
+      "n_nguoi": 30,
+      "cua_so": {
+        "min": 45,
+        "trung_vi": 56.5,
+        "max": 59
+      },
+      "ngay_doc_hai": {
+        "min": 26,
+        "trung_vi": 28.0,
+        "max": 35
+      },
+      "n_o_duong": 861,
+      "ty_le_trong_tong_duong": 0.8913043478260869
+    },
+    "3": {
+      "n_nguoi": 10,
+      "cua_so": {
+        "min": 2,
+        "trung_vi": 2.0,
+        "max": 2
+      },
+      "ngay_doc_hai": {
+        "min": 2,
+        "trung_vi": 2.0,
+        "max": 2
+      },
+      "n_o_duong": 20,
+      "ty_le_trong_tong_duong": 0.020703933747412008
+    }
+  },
+  "std_trong_user_nguoi_lanh": {
+    "n_device_connect": {
+      "std_trong_user_trung_vi": 0.0,
+      "ty_le_user_hang_so": 0.7903225806451613
+    },
+    "n_file": {
+      "std_trong_user_trung_vi": 0.0,
+      "ty_le_user_hang_so": 0.7903225806451613
+    },
+    "n_logon_logoff": {
+      "std_trong_user_trung_vi": 0.0,
+      "ty_le_user_hang_so": 0.6548387096774193
+    },
+    "n_email": {
+      "std_trong_user_trung_vi": 1.0267103754161426,
+      "ty_le_user_hang_so": 0.0
+    }
+  },
+  "meta": {
+    "nguon_panel": "E:\\VIN_SOC\\Tasks\\data\\CERT-r4.2\\parquet\\panel_full.parquet",
+    "nguon_nhan": "E:\\VIN_SOC\\Tasks\\data\\CERT-r4.2\\answers\\answers\\insiders.csv",
+    "pandas": "2.1.0"
+  }
+}
