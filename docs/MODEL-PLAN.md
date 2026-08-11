@@ -1,7 +1,13 @@
 # MODEL-PLAN — Tầng mô hình (bước 6, P7 → P11)
 
 > **Trạng thái:** P7a · P7b · P7c **XONG** · **§6 phép kiểm phản chứng XONG** ·
-> **vòng soát rò rỉ dữ liệu XONG** (§7 mục 21–26, §8) · P8 chưa. Cập nhật **2026-08-06**.
+> **vòng soát rò rỉ dữ liệu XONG** (§7 mục 21–26, §8) · **P8 GĐ3 XONG** (§6.11) · GĐ4–GĐ5 chưa chạy.
+> Cập nhật **2026-08-07**.
+>
+> ⚠️ 🔴 **§6.8 đã bị bác một phần** — xem **§6.11** trước khi trích bất kỳ con số ensemble nào của §6.8.
+> Khuyến nghị *"ensemble đáng làm"* dựa trên số **in-sample**; ngoài mẫu, `+5,85` điểm co lại còn
+> **+0,16** và cái giá rơi vào **tập trung cảnh báo** (lift `role` **4,88×**, trần **2,00**) chứ không
+> vào onset như §6.8 dự đoán.
 > **Chốt:** `copula` Gauss · nhánh `ca_nhan` (g3+g5) · contamination ①.
 > **Đọc trước:** [`FEATURE-PLAN.md`](FEATURE-PLAN.md) §0 + §2 (ba quy tắc R1/R2/R3) ·
 > [`PROBLEM-DEFINITION.md`](PROBLEM-DEFINITION.md) §0 (hợp đồng đo lường).
@@ -825,6 +831,11 @@ không phải kết quả ở cùng ngân sách. Con số so được là dòng 
 chỉ mất **2,38 điểm** trong khi `p@k` tăng **5,85**. Nói cách khác: phần lớn "cái bẫy PCA" mà tôi cảnh báo ở
 bản trước **là hiện vật của cách ghép sai**, không phải tính chất của ensemble.
 
+> 🔴 **ĐÃ BỊ BÁC MỘT PHẦN BỞI §6.11 — đọc trước khi trích dòng dưới.** Ngoài mẫu, `+5,85` điểm co lại
+> còn **+0,16**, onset **không mất gì**, và cái giá thật rơi vào một trục mà đoạn dưới **không theo dõi**:
+> tập trung `role` **4,88×** so với trần **2,00**. Đoạn dưới đúng khi đòi *một ràng buộc*; nó sai khi đoán
+> ràng buộc đó là onset.
+>
 > **Hệ quả cho P8 — nhẹ hơn bản trước nhưng vẫn là ràng buộc:** ensemble **đáng làm**, nhưng vẫn phải
 > **theo dõi onset như một ràng buộc**, không phải một ghi chú: đánh đổi −2,38 điểm onset để lấy +5,85 điểm
 > `p@k` là **một quyết định phải nói rõ**, không được để nó xảy ra âm thầm. Và mọi con số VAE trong ensemble
@@ -867,6 +878,56 @@ cũng không đếm số quyết định đã bị đổi vì nhìn nhãn. Nó c
 >
 > Muốn tuyên bố cảnh báo sớm thì phải đổi đơn vị chấm: cửa sổ **theo giờ**, hoặc **prefix theo sự kiện**
 > (chỉ dùng dữ liệu trước sự kiện độc hại đầu tiên). Đó là một thiết kế khác, chưa làm.
+
+---
+
+### 6.11 — ★★ P8 GĐ3: §6.8 nói *"ensemble đáng làm"*. Ngoài mẫu, nó **không**.
+
+§6.8 là mục duy nhất của §6 đưa ra một **khuyến nghị hướng tới tương lai** thay vì một phép kiểm. Nó dựa trên số **in-sample** và kết luận: `p@k` **+5,85** đổi lấy onset **−2,38** ⇒ *đáng làm, nhưng phải theo dõi onset như một ràng buộc*. GĐ3 chạy đúng cấu hình đó qua **5 fold user-OOF** và trả về hai điều.
+
+#### Điều thứ nhất: lợi ích biến mất
+
+| | in-sample | **OOF** | khoảng cách |
+|---|---:|---:|---:|
+| `copula` `p@k` | 25,37% | **24,72%** | +0,65 |
+| `vae` `p@k` | 30,49% | **27,72%** | +2,76 |
+| `F1` `p@k` | 25,85% | **24,88%** | +0,98 |
+
+`F1` hơn `copula` đúng **+0,16** điểm ngoài mẫu, và onset **bằng nhau** (9/42 so với 9/42).
+
+⚠️ **Không phải vì mô hình không tổng quát.** Khoảng cách in-sample ↔ OOF nhỏ ở cả ba (`copula` +0,65, `F1` +0,98, `VAE` +2,76). Cả ba đều tổng quát tốt. Cái biến mất là **khoảng cách giữa chúng** — và đó chính là điều §6.8 đo trên in-sample rồi ngoại suy.
+
+> ★ **Bài học về phương pháp:** §6.8 so hai con số in-sample với nhau và kết luận về **hiệu** của chúng. Hai ước lượng đều lệch lên, nhưng **lệch không bằng nhau** — `VAE` lệch +2,76 còn `copula` chỉ +0,65. Hiệu của hai số lệch khác nhau là một đại lượng **không có nghĩa**, và không phép kiểm nào ở §6 bắt được vì tất cả đều đo **từng mô hình một**.
+
+#### Điều thứ hai: cái giá nằm ở một trục §6.8 **không theo dõi**
+
+§6.8 dặn *"theo dõi onset như một ràng buộc"*. Onset **không hề mất** ngoài mẫu. Thứ mất là **tập trung cảnh báo** — trục mà §6.8 không nhắc tới một lần nào:
+
+| *(cùng nhánh `ca_nhan`, cùng 42 cột, cùng fold)* | lift `role` | top-5 user | onset |
+|---|---:|---:|---:|
+| `copula` một mình | **1,19×** | 9,43% | 9/42 |
+| `VAE` 5 seed | **5,55×** | 14,80% | 5/42 |
+| **gộp phân vị (F1)** | **4,88×** | 12,36% | 9/42 |
+
+**Trần đã đăng ký: lift `role` ≤ 2,00 · top-5 ≤ 12,00%.** `F1` trượt **cả hai**.
+
+`VAE` một mình đạt `p@k` cao hơn `copula` **+3,01** điểm — mức cải thiện lớn nhất đo được ở tầng mô hình
+trong cả bước 6 lẫn bước 7 — nhưng nó **trượt 3/7** guardrail. Đây chính là lý do hợp đồng đo lường có
+**bốn tầng** chứ không một: một mô hình có thể mua `p@k` bằng cách hy sinh những thứ mà `p@k` không nhìn thấy.
+
+⚠️ **Đừng nhầm `+3,01` này với `+3,01` của tầng risk score** (§12.4 của `REPORT.md`, `ENSEMBLE-PLAN` §6.6).
+Hai con số **trùng nhau ngẫu nhiên** và đo hai thứ hoàn toàn khác: một là `VAE` so với `copula` ở cùng ngân
+sách OOF, một là `S_tich_luy` R3 so với hàng tức thời ở cùng số cảnh báo.
+
+> 🔴 §6.8 đúng khi nói *"phải có một ràng buộc, không được để đánh đổi xảy ra âm thầm"*. Nó **sai** ở chỗ đoán ràng buộc đó là onset. Đánh đổi thật là **precision đổi lấy độ hẹp của tập người bị nhắm** — `VAE` đạt `p@k` cao nhất trong ba (27,72%) bằng cách dồn cảnh báo vào một `role` (5,55×). Đó là dạng rò rỉ persona mà `Weaknesses.md` §7 đo được **75,7%**, và nó xuất hiện **ở tầng mô hình** chứ không ở tầng đặc trưng — xem `FEATURE-PLAN.md` §13.6.
+
+#### Hệ quả đã đăng ký trước
+
+Đăng ký `dang_ky_p8b.json` §1.1 định nghĩa *"sụp"* = trượt ≥ 1 trong 7 guardrail **trên số OOF**. `copula` qua sạch cả năm ngưỡng tuyệt đối; `VAE` trượt 3 (onset, top5, lift_role); `F1` trượt 2 (top5, lift_role). ⇒ **dòng 1: *"vấn đề ở VAE"*** ⇒ **bỏ nhánh `copula + vae + X`** ở GĐ5.
+
+★ Điều này **không** phủ định §6.7. §6.7 sửa một lập luận **sai nguồn quy kết** (*"VAE bất ổn"* — thật ra là nhiễu seed) và nó vẫn đúng. GĐ3 loại `VAE` khỏi ensemble bằng một lý do **khác hẳn và đo được**: không phải bất ổn, mà là **tập trung persona**. Đường đi từ §4.6 *(sai)* → §6.7 *(sửa)* → §6.11 *(đúng lý do)* là ví dụ rõ nhất trong dự án về việc **một kết luận đúng vì lý do sai vẫn phải bị bác**.
+
+⚠️ **Và điều này KHÔNG nói `copula` đơn là đủ tốt.** Nó chỉ nói `copula + VAE` không hơn `copula`. Câu hỏi *"có mô hình nào bổ sung thật cho `copula` không"* vẫn mở, và GĐ4 (`--phep tham_do`, sàng **không nhãn**) là phép còn lại duy nhất trả lời được.
 
 ---
 
@@ -921,6 +982,8 @@ lịch sử của một kết luận sai cũng là dữ liệu.
 | 29 | *"`cong_hop_le_on_dinh` đã viết và đã test"* ⇒ ngầm hiểu là đã dùng | **Test đơn vị xanh KHÔNG chứng minh hàm được gọi.** Hàm có test riêng và xanh suốt, nhưng **không chỗ nào gọi nó** — `--phep tham_do` chưa tồn tại. Cả một nhánh thí nghiệm biến mất trong khi **174 test vẫn xanh**. ⇒ Từ nay mọi nhánh CLI phải có **test đường ống**: chạy được end-to-end và sinh artefact **không rỗng** | 🔴 |
 | 30 | *"đã có `assert` nên con số đăng ký được code cưỡng chế"* | **`assert` đếm nhầm đại lượng.** `assert n_fit_that == n_cau_hinh_fit` đếm số **ứng viên** có `bien_doi_diem == "tho"` — một đại lượng suy ra từ chính cấu trúc danh sách, nên nó bằng 44 **dù runtime fit 44 hay 88 lần**. Nó xanh vĩnh viễn. ⇒ Quy tắc: `assert` đối chiếu đăng ký phải đọc **bộ đếm của thứ đã xảy ra**, không đọc lại thứ vừa dựng ra | 🔴 |
 | 31 | *"cờ `ablation_chi_de_chan_doan = True` khoá bảng ablation"* | Cờ được đặt trong khi **không dòng ablation nào được tính**. Một lá cờ báo *"tôi không làm sai"* không chặn được gì — nó chỉ làm người đọc tin rằng có một bảng đã được kiểm soát. ⇒ Quy tắc: khoá phải nằm **cùng dòng với con số nó khoá** (`eligible_for_promotion` gắn vào từng dòng), không nằm ở một trường riêng cạnh đó | 🟠 |
+| 32 | §6.8 *"ensemble **đáng làm**"* | **Kết luận rút từ HIỆU của hai số in-sample.** Cả `copula` lẫn `VAE` đều lệch lên so với ngoài mẫu, nhưng **lệch không bằng nhau** (`VAE` +2,76 · `copula` +0,65), nên hiệu `+5,85` là một đại lượng **không có nghĩa** — ngoài mẫu nó còn **+0,16**. ⚠️ Không phép kiểm nào ở §6 bắt được, vì **tất cả đều đo từng mô hình một**; cần một phép đo **cùng fold cùng ô cho cả ba**. ⇒ §6.11 | 🔴 |
+| 33 | §6.8 *"phải theo dõi **onset** như một ràng buộc"* | **Đúng về nguyên tắc, sai về trục.** Ngoài mẫu onset **không mất gì** (9/42 ↔ 9/42). Cái mất là **tập trung cảnh báo** — lift `role` **4,88×** so với trần **2,00** — một trục §6.8 không nhắc tới lần nào. ⇒ Quy tắc: khi khai báo *"phải theo dõi một ràng buộc"*, phải liệt kê **đủ bốn tầng** của §3.1 chứ không chọn ra một tầng theo trực giác | 🟠 |
 | 26 | *"**onset suy giảm** 15,38 → 11,76 → 0,00% — ràng buộc chính của P8"* | **Phần lớn là hiện vật đo lường.** `precision_ngay_khoi_phat` tự suy nhãn trên **lát cắt**, sinh ra nhãn khởi phát **giả** cho insider đã tấn công từ trước mốc — **4/26 · 2/17 · 5/10** (mốc cuối một nửa). Nhãn toàn cục cho **13,64 → 13,33 → 0,00%**, hai mốc đầu bằng nhau; CI95 Wilson **chồng nhau hoàn toàn**; ba tập **lồng nhau** và 2/3 ca bắt được ở mốc 1 bị **cắt vào phần train**. Phép kiểm phân tách: cùng 5 ngày khởi phát muộn → **0/5 ở cả ba mô hình**. Câu đúng là câu khác: *"onset của insider khởi phát **muộn** kém hơn"*, và cần mẫu lớn hơn (§6.4) | 🔴 |
 | 25 | *"nhóm 4 nằm **ngoài** mọi cổng chống rò rỉ thời gian vì được miễn trừ"* | **Chính tôi đọc sai, ở vòng soát này.** Docstring của `kiem_khong_dung_tuong_lai` viết vậy, nhưng **mọi chỗ gọi đều truyền danh sách miễn trừ rỗng** và g4 **qua được** phép kiểm — xáo ngày `> t` không đổi được thống kê peer của ngày `< t`. Suýt nữa tôi nối trường manifest mới vào làm danh sách miễn trừ mặc định, việc đó sẽ làm `test_nhom_4_...` **rỗng ruột mà vẫn xanh**. Khoảng trống thật chỉ là **khai báo**: tính chất "đọc dữ liệu người khác" không được ghi ở đâu. Đã thêm trường `dung_du_lieu_nguoi_khac` + phép kiểm **chéo user** đối xứng, đối chiếu **hai chiều** (g3/g5 khai `không` → không đổi ✓ · g4 khai `có` → có đổi ✓) | 🟠 |
 

@@ -612,8 +612,12 @@ def oof_ensemble(dev: pd.DataFrame, cot_store: list[str], tao_bo_cham, k: int,
     from .metrics import incident_recall, macro_recall
 
     ma = _chia_fold_phan_tang(dev, n_fold, seed)
-    TEN = ("copula", "vae", "F1")
-    d = {t: np.full(len(dev), np.nan) for t in TEN}
+    # ⚠️ TEN lay tu chinh dict ma `tao_bo_cham` tra ve o fold DAU, khong hardcode.
+    #    Ban truoc co `TEN = ("copula", "vae", "F1")` — dung cho GD3, nhung GD5 can
+    #    `{"copula", "X1", "copula+X1"}`. Hardcode o day se buoc viet ham thu hai, va hai
+    #    ban song song cua cung mot bo may fold la cach chac chan de chung lech nhau.
+    TEN: tuple[str, ...] = ()
+    d: dict[str, np.ndarray] = {}
     chi_tiet = []
     # ⚠️ In tien do TUNG fold, khong doi den cuoi. Mot vong chay ~62 phut ma im lang thi
     #    khong phan biet duoc "dang chay" voi "treo" — va nguoi chay se giet no vi tuong hong.
@@ -626,6 +630,14 @@ def oof_ensemble(dev: pd.DataFrame, cot_store: list[str], tao_bo_cham, k: int,
         t0 = time.time()
         pv = tao_bo_cham(dev[tr])(dev[te])
         assert isinstance(pv, dict), "tao_bo_cham phai tao voi `tra_thanh_phan=True`"
+        if not TEN:
+            TEN = tuple(pv)
+            assert len(TEN) >= 2, f"can >= 2 doi tuong de co NEN ma so; nhan {TEN}"
+            d = {t: np.full(len(dev), np.nan) for t in TEN}
+        else:
+            # ⚠️ Khoa lech giua cac fold = dang cham hai thu khac nhau roi gan cung mot ten.
+            #    Im lang thi no chi hien ra o bang cuoi, khi khong con truy duoc fold nao gay ra.
+            assert tuple(pv) == TEN, f"fold {f} tra khoa {tuple(pv)}, fold 0 tra {TEN}"
         xong = time.time() - t0
         con = (time.time() - t_dau) / (f + 1) * (n_fold - f - 1)
         print(f" {xong / 60:.1f} phut"

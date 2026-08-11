@@ -72,7 +72,8 @@ KHOA_BAT_BUOC = {
     "rui_ro": ("q", "tran_ngay", "dang"),
     "phan_chung": ("k", "oof_ensemble", "nen_guardrail", "tai_van_hanh"),
     "tham_do": ("ung_vien", "fit_runtime"),
-    "cheo_ma_tran": ("X1", "guardrail", "ablation"),
+    "cheo_ma_tran": ("X1", "guardrail", "ablation", "oof", "nhanh_da_loai",
+                     "hash_dang_ky_p8c", "khoang_cach_is_oof"),
 }
 
 
@@ -140,6 +141,16 @@ def test_ablation_khong_bao_gio_thang_cap():
     for ten, r in cm["ablation"].items():
         assert r["eligible_for_promotion"] is False, ten
         assert r["ly_do_khong_thang_cap"]
+        # ⚠️ Ablation phai CUNG giao thuc voi dong chinh. Neu dong chinh OOF ma bon dong
+        #    nay in-sample thi cau "cai thien den TU DAU" duoc tra loi bang mot bang
+        #    KHONG so duoc voi no.
+        assert r["giao_thuc"].startswith("OOF"), (ten, r.get("giao_thuc"))
+    assert cm["nen_guardrail"] == "copula_OOF"
+    assert set(cm["oof"]["metric"]) == {"copula", "X1", "copula+X1"}
+    assert "copula+vae+X1" not in cm["bang"], (
+        "nhanh ba mo hinh da bi loai o dang_ky_p8c muc 1 — tinh lai no la moi de trich nham")
+    assert "copula+vae+X1" in cm["nhanh_da_loai"], (
+        "loai mot nhanh ma khong ghi ly do canh cho = mot khoang trong im lang")
     tot_nhat = max(cm["ablation"].values(), key=lambda r: r["p_at_k"])
     assert cm["X1"] == S["tham_do"]["greedy"]["X1"], (
         f"ung vien chinh bi thay sau khi thay so ablation "
@@ -225,3 +236,122 @@ def test_tao_duong_ong_ung_vien_van_tuong_duong_nhom():
         a = H.tao_duong_ong_ung_vien("copula", "rank", bd, cot, 1)(fit_df)(hist, probe)
         b = H.NhomDuongOng("copula", "rank", cot, 1).duong_ong(bd)(fit_df)(hist, probe)
         assert np.allclose(a, b), bd
+
+
+# ═══════════════════════════════════════════ 4. oof_ensemble TONG QUAT
+def _bang_gia(n_user=40, n_ngay=30, seed=0):
+    rng = np.random.default_rng(seed)
+    ngay = pd.date_range("2010-01-04", periods=n_ngay, freq="D")
+    df = pd.DataFrame([{"user": f"U{i:02d}", "day": d, "tap": "dev",
+                        "y_event": int((i + d.day) % 17 == 0)}
+                       for i in range(n_user) for d in ngay])
+    df["kich_ban"] = np.where(df["y_event"] == 1, 2, 0)
+    return df
+
+
+def test_oof_ensemble_khong_hardcode_ten_thanh_phan():
+    """★ Ban truoc co `TEN = ("copula", "vae", "F1")` — dung cho GD3, sai cho GD5.
+
+    ⚠️ Hardcode o day buoc phai viet mot ham OOF THU HAI cho GD5, va hai ban song song cua
+    cung mot bo may fold la cach chac chan de chung lech nhau (roi khong ai biet ban nao
+    sinh ra con so trong bao cao).
+    """
+    from ueba import phan_chung as PC
+
+    dev = _bang_gia()
+    n = len(dev)
+    rng = np.random.default_rng(1)
+
+    def tao_bo(ten_khoa):
+        def tao(df_fit):
+            def cham(df_ap):
+                return {t: rng.random(len(df_ap)) for t in ten_khoa}
+            return cham
+        return tao
+
+    for khoa in (("a", "b"), ("copula", "X1", "copula+X1")):
+        r = PC.oof_ensemble(dev, [], tao_bo(khoa), k=50, n_fold=3)
+        assert set(r["metric"]) == set(khoa), (khoa, set(r["metric"]))
+        assert set(r["diem"]) == set(khoa)
+        for t in khoa:
+            assert len(r["diem"][t]) == n and not np.isnan(r["diem"][t]).any()
+
+
+def test_oof_ensemble_no_khi_khoa_lech_giua_cac_fold():
+    """Khoa lech = dang cham HAI THU KHAC NHAU roi gan cung mot ten.
+
+    Im lang thi no chi hien ra o bang cuoi, luc khong con truy duoc fold nao gay ra.
+    """
+    from ueba import phan_chung as PC
+
+    dev = _bang_gia()
+    dem = {"i": 0}
+
+    def tao(df_fit):
+        def cham(df_ap):
+            dem["i"] += 1
+            khoa = ("a", "b") if dem["i"] == 1 else ("a", "c")
+            return {t: np.random.default_rng(0).random(len(df_ap)) for t in khoa}
+        return cham
+
+    with pytest.raises(AssertionError, match="tra khoa"):
+        PC.oof_ensemble(dev, [], tao, k=50, n_fold=3)
+
+
+def test_oof_ensemble_doi_it_nhat_hai_doi_tuong():
+    """Mot vector don thi khong co NEN de so — va do la dung loi §7 muc 15."""
+    from ueba import phan_chung as PC
+
+    dev = _bang_gia()
+
+    def tao(df_fit):
+        return lambda df_ap: {"chi_mot": np.random.default_rng(0).random(len(df_ap))}
+
+    with pytest.raises(AssertionError, match="can >= 2"):
+        PC.oof_ensemble(dev, [], tao, k=50, n_fold=3)
+
+
+# ═══════════════════════════════════════════ 5. dang ky p8c
+def test_dang_ky_p8c_khoa_giao_thuc_GD5_va_khong_sua_nguoc_p8b():
+    """★ Ba trong bon muc cua p8c duoc viet SAU khi thay so co nhan cua GD3.
+
+    Sua nguoc vao `p8b` roi coi la "van la thi nghiem cu" se xoa mat dung dieu quan trong
+    nhat: rang chung la HE QUA cua mot phep do, khong phai gia dinh ban dau.
+    """
+    c = E.DANG_KY_P8C
+    assert c["nhanh_bi_loai"] == ["copula + vae + X"]
+    assert "copula + vae + X1" not in c["sensitivity"]
+    g5 = c["gd5_giao_thuc"]
+    assert g5["sau"].startswith("user-OOF") and g5["n_fold"] == 5
+    assert g5["p_at_k_tham_chieu_moi"] < g5["p_at_k_tham_chieu_cu"], (
+        "nguong di theo giao thuc — copula OOF thap hon copula in-sample")
+    # ⚠️ Diem de bi hieu nham nhat cua ca vong nay: nhin tu ngoai day LA ha nguong sau khi
+    #    thay so. Ly do phai nam TRONG dang ky, khong nam trong dau ai.
+    assert "khong phai noi rao" in g5["day_la_doi_gi"]
+    assert c["dinh_chinh_p8b"]["trang_thai"] == "khong_duoc_cuong_che"
+    assert any("ung_vien_chinh" in x for x in c["khong_doi"])
+
+
+def test_p8c_khong_ghi_de_p8b():
+    """`--dang-ky-p8c` phai la phu luc THU BA, khong duoc tro vao tep cua p8b."""
+    assert E.DANG_KY_C != E.DANG_KY_B
+    assert E.DANG_KY_C.name == "dang_ky_p8c.json"
+
+
+@pytest.mark.skipif(not E.DANG_KY_C.exists(), reason="chua chay `--dang-ky-p8c`")
+def test_p8c_noi_dung_chuoi_bam():
+    c = json.loads(E.DANG_KY_C.read_text(encoding="utf-8"))
+    b = json.loads(E.DANG_KY_B.read_text(encoding="utf-8"))
+    assert c["dang_ky_p8b_goc"] == b["hash_dang_ky"], "p8c khong noi dung vao p8b"
+    assert E._kiem_chuoi_bam(), "chuoi bam DUT — mot dong cu da bi sua"
+
+
+def test_GD5_tu_choi_chay_khi_thieu_p8c(monkeypatch, tmp_path):
+    """Giao thuc phai duoc bam TRUOC khi thay shortlist. Thieu p8c ⇒ tu choi, khong mac dinh."""
+    monkeypatch.setattr(E, "DANG_KY_C", tmp_path / "khong_ton_tai.json")
+    monkeypatch.setattr(E, "OUT", tmp_path / "gia.json")
+    (tmp_path / "gia.json").write_text(
+        json.dumps({"tham_do": {"greedy": {"X1": "knn/rank/ca_nhan/tho/c1"}}}),
+        encoding="utf-8")
+    with pytest.raises(SystemExit, match="dang_ky_p8c"):
+        E.chay_cheo_ma_tran(None, [], {})

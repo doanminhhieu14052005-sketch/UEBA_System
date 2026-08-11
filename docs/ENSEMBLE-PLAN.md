@@ -1,16 +1,26 @@
 # ENSEMBLE-PLAN — Tầng gộp + risk score (bước 7, P8)
 
-> **Trạng thái:** 🔨 **CHƯA XONG.** Các thí nghiệm **đã đăng ký** thì đã chạy (P8a · P8c · P8d, và
-> **nhánh xác nhận** của P8b), nhưng **nhánh thăm dò của P8b chưa được viết** (`--phep tham_do` không tồn
-> tại trong CLI) và **mục tiêu của bước 7 CHƯA ĐẠT** — xem §6.7. Cập nhật **2026-08-06**.
+> **Trạng thái:** 🔨 **CHƯA XONG.** Đã chạy: P8a · P8c · P8d · **GĐ3** *(phản chứng ngoài mẫu,
+> 2026-08-07)*. **Chưa chạy: GĐ4 `tham_do` · GĐ5 `cheo_ma_tran`** — mã đã viết và qua test đường ống,
+> nhưng *"chạy được"* ≠ *"đã chạy"*. **Mục tiêu bước 7 CHƯA ĐẠT** — §6.7, §6.10. Cập nhật **2026-08-07**.
 >
 > ⚠️ *"Đã chạy hết thí nghiệm đã đăng ký"* **≠** *"bước 7 xong"*. Bản trước của dòng này gộp hai thứ đó
-> làm một và dán nhãn ✅ — sai.
+> làm một và dán nhãn ✅ — sai. Bản sau lại nói *"`--phep tham_do` không tồn tại"* sau khi nó đã được viết
+> — cũng sai, theo chiều ngược lại. Trạng thái phải phân biệt **ba** mức: chưa viết · đã viết chưa chạy ·
+> đã chạy.
 >
-> **Ba kết luận đã có:** ① ensemble **đạt** quy tắc đăng ký nhưng **không** chứng minh được là hơn `copula` đơn
-> (CI của chênh lệch chứa 0) · ② tầng risk score **giảm FP thật**: **+3,01** điểm precision ở cùng ngân
-> sách, đổi lấy **4** ngày khởi phát · ③ cơ chế phát cảnh báo nên là **top-N mỗi ngày** — cùng lift với
-> ngưỡng nhưng tải bị chặn theo cấu tạo, còn **cooldown xoá TP tỉ lệ ~5:1**.
+> **Năm kết luận đã có:**
+> ① ensemble **đạt** quy tắc đăng ký nhưng **không** chứng minh được là hơn `copula` đơn — CI của chênh
+> lệch `[−1,31 … +2,39]` chứa 0 ·
+> ② tầng risk score **giảm FP thật**: **+3,01** điểm precision ở cùng ngân sách, đổi lấy **4** ngày khởi phát ·
+> ③ cơ chế phát cảnh báo nên là **top-N mỗi ngày** — cùng lift với ngưỡng nhưng tải bị chặn theo cấu tạo,
+> còn **cooldown xoá TP tỉ lệ ~5:1** ·
+> ④ 🆕 **ensemble TỔNG QUÁT** — khoảng cách in-sample ↔ OOF chỉ **+0,98** điểm; kịch bản xấu nhất đã không
+> xảy ra, và tín hiệu là thật (**78,44%** không giải thích được bằng persona, cảnh báo dồn **11,3×** về
+> 14 ngày trước tấn công) ·
+> ⑤ 🔴 🆕 **nhưng nó TRƯỢT 2/7 guardrail về TẬP TRUNG cảnh báo**, và nguồn là `VAE`: lift `role`
+> **4,88** so với **1,19** của `copula` đơn. **Gộp `VAE` vào không làm tăng phát hiện — nó kéo persona
+> `role` vào.** ⇒ §1.1 dòng 1 ⇒ **nhánh `copula + vae + X` chết**.
 > **Đọc trước:** [`MODEL-PLAN.md`](MODEL-PLAN.md) §3.1 *(vì sao không được báo `precision@k`
 > một mình)* · §6.5 *(vì sao `precision@581` không phải ngưỡng triển khai)* · §6.8 *(vì sao
 > phải gộp ĐIỂM chứ không gộp METRIC)*.
@@ -463,6 +473,46 @@ và **cả 4 cấu hình trên nó đều dùng `rank`** — xem bảng đầy �
 
 Xáo ngày trong từng user, 200 lần: precision thật **24,88%** → xáo **5,36%**. ⇒ **78,44%** tín hiệu **không** giải thích được bằng persona. Đây là con số mạnh nhất của bước 7, và nay nó đứng trên điểm **ngoài mẫu**.
 
+#### Phản chứng ② — cảnh báo dồn về **ngay trước** ngày tấn công
+
+| Khoảng cách tới ngày tấn công | số ô | cảnh báo | tỉ lệ ô bị cảnh báo | insider tạo ra |
+|---|---:|---:|---:|---:|
+| **1-14** ngày | 408 | 44 | **10,78%** | 21/42 |
+| **15-30** ngày | 467 | 5 | **1,07%** | 3/42 |
+| **31-60** ngày | 790 | 9 | **1,14%** | 4/41 |
+| **>60** ngày | 3.470 | 33 | **0,95%** | 13/35 |
+
+Trong **14 ngày trước** khi tấn công bắt đầu, **10,78%** số ô bị cảnh báo — so với **0,95%** ở vùng xa hơn 60 ngày, tức **11,3×**. Và 21/42 insider có ít nhất một cảnh báo trong cửa sổ đó.
+
+> ★ Đây là bằng chứng **thời gian**, độc lập với ①. ① nói tín hiệu không phải persona; ② nói nó **đúng lúc**. Một mô hình chỉ học *"người này đáng ngờ"* sẽ cảnh báo đều suốt 410 ngày, không dồn về cửa sổ 14 ngày.
+
+⚠️ Nhưng nó **không** nói mô hình phát hiện *sớm*: ngày khởi phát vẫn chỉ **9/42**. Cảnh báo dồn về vùng gần tấn công **không** đồng nghĩa bắt được **ngày đầu tiên**.
+
+#### Phản chứng ⑤ — tập trung cảnh báo, và vì sao nó làm `F1` trượt
+
+| | |
+|---|---:|
+| user bị chạm | **215** / 584 (**36,82%**) |
+| cảnh báo nhiều nhất về **một** user | **49** |
+| 5 user nhiều nhất chiếm | 152/1,230 = **12,36%** *(trần 12,00%)* |
+| `role` tập trung nhất | **ITAdmin** — 230 cảnh báo, lift **4,88** *(trần 2,00)* |
+
+**230/1.230 cảnh báo rơi vào một `role` duy nhất.** Đây chính là dạng rò rỉ persona mà `Weaknesses.md` §7 đo được **75,7%** và §2/R2 sinh ra để chặn — nhưng R2 là cổng **đơn biến**, nên nó không thấy. Xem `FEATURE-PLAN.md` §13.6.
+
+#### Tải vận hành *(chẩn đoán — không phải tải thật)*
+
+Trên 410 ngày lịch: trung bình **3,0** cảnh báo/ngày, nhưng P99 = **12**, max = **18**, và **81** ngày không có cảnh báo nào.
+
+> ⚠️ Đây là **ngưỡng offline** — xếp hạng cả 410 ngày rồi lấy top-k, tức chọn ngưỡng **sau khi** thấy điểm của tương lai. **Không phải tải triển khai được.** Tải thật lấy từ `backtest_van_hanh` (P8a, dùng lại — cùng cấu hình), và nó là lý do §6.5 chốt **top-N mỗi ngày**.
+
+**Đường cong ngân sách** *(cùng điểm OOF)*:
+
+| ngân sách | `k` | `p@k` | recall ngày |
+|---|---:|---:|---:|
+| 2 alert/ngày | 492 | **29,47%** | 24,96% |
+| 5 alert/ngày | 1.230 | **24,88%** | 52,67% |
+| 10 alert/ngày | 2.459 | **16,27%** | 68,85% |
+| 20 alert/ngày | 4.919 | **9,58%** | 81,07% |
 #### Bảng quyết định §1.1 rơi vào dòng nào
 
 Đăng ký định nghĩa *"sụp"* = **trượt ≥ 1 trong 7 guardrail trên số OOF**. `copula` qua sạch cả năm ngưỡng tuyệt đối; `VAE` trượt 3; `F1` trượt 2.

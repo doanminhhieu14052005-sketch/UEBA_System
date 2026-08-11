@@ -1,0 +1,19 @@
+# ── Python ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ── Tep nhap trong phien lam viec ────────────────────────────────────
+# ⚠️ `_gd3.md` da tung lot vao mot commit that. Cac tep `_*.md` la ban
+#    trung gian sinh tu JSON de chen vao tai lieu — chung KHONG phai
+#    nguon su that, va giu chung lai se tao ra mot ban thu hai cua so
+#    lieu ma khong ai canh.
+_*.md
+_*.py
+
+# ── KHONG ignore: ket qua va dang ky ─────────────────────────────────
+# `models/ket_qua/*.json` va `dang_ky_lich_su.jsonl` PHAI duoc theo doi.
+# Chuoi bam chi co nghia neu lich su cua no truy nguoc duoc.
+!models/ket_qua/*.json
+!models/ket_qua/*.jsonl
