@@ -191,7 +191,8 @@ def test_nhom_duong_ong_dung_chung_mot_lan_fit():
     d2 = f_kp(fit_df)(hist, probe)
     assert nhom.n_base_fit_moi == 1, "bien the thu hai fit lai — dang ky bi vi pham"
     assert (nhom.n_base_dung_lai, nhom.n_detector_fit_tiet_kiem) == (1, 3), nhom.bo_dem()
-    nhom.kiem_chia_se(n_bien_the=2)
+    r = nhom.kiem_chia_se(n_bien_the=2)
+    assert r["dang_thuc_so_hoc"] and not r["nghi_ngo_khong_chia_se"], r
 
     # ⚠️ Dung chung fit KHONG duoc lam hai bien the ra cung mot diem — do la dung loi cu
     #    (`_duong_ong` khong doc `bien_doi_diem`) quay lai duoi mot hinh thuc khac.
@@ -214,6 +215,20 @@ def test_nhom_duong_ong_dung_chung_mot_lan_fit():
     f_tho(fit3)
     assert nhom.n_base_fit_moi == 3, (
         "khoa cache khong bam noi dung dac trung — hai lat khac du lieu bi coi la mot")
+
+    # ★ `kiem_chia_se` phai BAO CAO chu khong duoc NEM: ban truoc cua no `assert` mot ti
+    #   le 1:1 vốn sai khi cong ① thoat som, va no da huy mot luot chay 35 phut GPU du
+    #   khong con so diem nao trong do sai. Mot phep kiem khong duoc pha huy ket qua ma
+    #   no dang kiem.
+    nhom2 = H.NhomDuongOng("copula", "goc", cot, n_seed=1)
+    nhom2.duong_ong("tho")(fit_df)          # bien the 1 thoat som (chi 1 lat)
+    f2 = nhom2.duong_ong("khoi_phat")
+    for lat in (fit_df, fit2, fit3):        # bien the 2 di het (3 lat)
+        f2(lat)
+    r2 = nhom2.kiem_chia_se(n_bien_the=2)   # ti le KHONG 1:1 — va do la dung
+    assert r2["dang_thuc_so_hoc"], r2
+    assert r2["n_base_dung_lai"] == 1 and r2["n_goi_fit"] == 4, r2
+    assert not r2["nghi_ngo_khong_chia_se"], "thoat som KHONG phai dau hieu hong"
 
     nhom.xoa_cache()
     assert not nhom._cache

@@ -3,3 +3,4 @@
 {"thoi_diem": "2026-08-07T14:19:41", "hash": "e250a63ee7b93b4b556f79b7102c86f8e812691f2c4f5bc8fa8469f3d4a5366c", "hash_truoc": "97eac675f7c15719b50a69502369c97760df7ab3c64bf8ac150235ff2441de9f", "loai": "p8b_tham_do", "python": "3.10.19"}
 {"thoi_diem": "2026-08-07T15:12:50", "hash": "0e4986dedd606ca1367a2b678c71808dee1b5a10607ec195eb3260397189e428", "hash_truoc": "e250a63ee7b93b4b556f79b7102c86f8e812691f2c4f5bc8fa8469f3d4a5366c", "loai": "p8b_tham_do", "python": "3.10.19"}
 {"thoi_diem": "2026-08-11T10:15:39", "hash": "5ae9859ac4f4ef00e7949950bf71d0ae80fecfd3611bc3d313bb2fed5e5f2ac2", "hash_truoc": "0e4986dedd606ca1367a2b678c71808dee1b5a10607ec195eb3260397189e428", "loai": "p8c_he_qua_gd3", "python": "3.10.19"}
+{"thoi_diem": "2026-08-11T10:51:35", "hash": "ab09cbb1721ba623a16421eec619230c687b3e4537c170713a67ccbe3c782dcd", "hash_truoc": "5ae9859ac4f4ef00e7949950bf71d0ae80fecfd3611bc3d313bb2fed5e5f2ac2", "loai": "p8d_doi_hat_giong", "python": "3.10.19"}

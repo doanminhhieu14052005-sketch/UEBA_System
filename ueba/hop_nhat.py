@@ -438,6 +438,7 @@ class NhomDuongOng:
         self.mo_hinh, self.ma_tran = mo_hinh, ma_tran
         self.cot_store, self.n_seed = list(cot_store), n_seed
         self._cache: dict[str, tuple] = {}
+        self.n_goi_fit = 0            # so lan `_base` duoc GOI (miss + hit)
         self.n_base_fit_moi = 0
         self.n_base_dung_lai = 0
         self.n_detector_fit_moi = 0
@@ -453,6 +454,7 @@ class NhomDuongOng:
         # ⚠️ KHOA CACHE phai bam CA NOI DUNG dac trung, khong chi `(user, day)` — xem
         #    docstring `hash_lat_du_lieu`. Dung `hash_hang` o day la mot loi im lang.
         khoa = hash_lat_du_lieu(df_fit, self.cot_store)
+        self.n_goi_fit += 1
         if khoa in self._cache:
             self.n_base_dung_lai += 1
             self.n_detector_fit_tiet_kiem += self.n_seed
@@ -509,31 +511,44 @@ class NhomDuongOng:
     # ------------------------------------------------------------------ kiem tra
     def bo_dem(self) -> dict:
         return {"mo_hinh": self.mo_hinh, "ma_tran": self.ma_tran, "n_seed": self.n_seed,
-                "n_lat_du_lieu": len(self._cache),
+                "n_lat_du_lieu": len(self._cache), "n_goi_fit": self.n_goi_fit,
                 "n_base_fit_moi": self.n_base_fit_moi,
                 "n_base_dung_lai": self.n_base_dung_lai,
                 "n_detector_fit_moi": self.n_detector_fit_moi,
                 "n_detector_fit_tiet_kiem": self.n_detector_fit_tiet_kiem,
                 "bien_the_da_chay": sorted(self.bien_the_da_chay)}
 
-    def kiem_chia_se(self, n_bien_the: int = 2) -> None:
-        """`assert` **tren chinh nhom nay** — tong toan cuc che duoc nhom khong chia se.
+    def kiem_chia_se(self, n_bien_the: int = 2) -> dict:
+        """Doi chieu bo dem voi thuc te. **KHONG raise** — tra ve ket qua de ghi vao artefact.
 
-        Voi `n_bien_the` bien the chay tren cung tap lat du lieu, moi lat phai duoc fit
-        DUNG mot lan va dung lai `n_bien_the - 1` lan.
+        ⚠️ ⚠️ BAN TRUOC CUA HAM NAY DA HUY MOT LUOT CHAY 35 PHUT. No `assert`
+        `n_base_dung_lai == n_base_fit_moi * (n_bien_the - 1)`, tuc gia dinh **moi bien the
+        chay cung so lat fit**. Gia dinh do SAI: cong ① thoat som — mot bien the truot 4A
+        chi fit 1 lat, bien the kia di het 4B/4C nen fit 5 lat. Ti le khong con 1:1, `assert`
+        no, va `_ghi()` nam SAU no nen artefact khong duoc viet.
+
+        ★ Bai hoc, quan trong hon ban sua: **mot phep kiem khong duoc pha huy ket qua ma no
+        dang kiem.** Ghi truoc, kiem sau; va kiem thi BAO CAO chu dung nem — tru khi cai no
+        phat hien lam ket qua tro nen vo nghia (khong phai truong hop nay: bo dem lech chi
+        anh huong con so CHI PHI, khong anh huong diem so).
+
+        ⚠️ Loi bat bien THAT — "khong lat nao bi fit hai lan" — duoc khoa boi
+        `test_nhom_duong_ong_dung_chung_mot_lan_fit`, noi so lat va so bien the deu do duoc.
+        O runtime ta chi doi chieu dang thuc so hoc va BAO CAO ti le dung lai.
         """
-        if not self.bien_the_da_chay:
-            return                                   # nhom chua chay lan nao
-        assert len(self.bien_the_da_chay) == n_bien_the, (
-            f"{self.mo_hinh}/{self.ma_tran}: chi {sorted(self.bien_the_da_chay)} da chay — "
-            f"phep kiem chia se khong co y nghia neu khong du {n_bien_the} bien the")
-        mong = self.n_base_fit_moi * (n_bien_the - 1)
-        assert self.n_base_dung_lai == mong, (
-            f"{self.mo_hinh}/{self.ma_tran}: {self.n_base_fit_moi} lat fit moi nhung "
-            f"{self.n_base_dung_lai} lan dung lai (mong {mong}) — hai bien the KHONG dung "
-            f"chung fit, trai cam ket cua dang ky")
-        assert self.n_detector_fit_moi == self.n_base_fit_moi * self.n_seed
-        assert self.n_detector_fit_tiet_kiem == mong * self.n_seed
+        r = self.bo_dem()
+        r["n_bien_the_da_chay"] = len(self.bien_the_da_chay)
+        r["dang_thuc_so_hoc"] = (
+            self.n_goi_fit == self.n_base_fit_moi + self.n_base_dung_lai
+            and self.n_base_fit_moi == len(self._cache))
+        r["ty_le_dung_lai"] = (self.n_base_dung_lai / self.n_goi_fit
+                               if self.n_goi_fit else None)
+        # ⚠️ Neu >= 2 bien the cung di HET giao thuc ma khong lat nao dung lai thi chia se
+        #    da hong that. Con neu mot bien the thoat som thi ti le thap la BINH THUONG.
+        r["nghi_ngo_khong_chia_se"] = bool(
+            len(self.bien_the_da_chay) >= n_bien_the and self.n_base_dung_lai == 0
+            and self.n_goi_fit > 1)
+        return r
 
     def xoa_cache(self) -> None:
         """Goi SAU khi chay xong mot nhom — cache giu ca `Xf` nen khong duoc de tich."""
@@ -591,8 +606,22 @@ def cong_hop_le_ung_vien(u: UngVien, df_som: pd.DataFrame, df_muon: pd.DataFrame
     ra: dict = {"ma": u.ma, "n_probe": len(df_probe), "n_history": len(df_history)}
 
     # ── 4A: re — tai lap, khong suy bien, khong don canh bao ──────────────
-    d1 = u.tao_duong_ong(fit)(df_history, df_probe)
-    d2 = u.tao_duong_ong(fit)(df_history, df_probe)
+    # ⚠️ Mot so thuat toan KHONG THE tham gia giao thuc nay vi cau tao, khong vi diem:
+    #    LOF transductive chi cham duoc CHINH tap da fit, ma cong ① fit tren FIT roi cham
+    #    PROBE — hai tap ROI NHAU theo thiet ke. Truoc day no nem `AssertionError` va lam
+    #    SAP ca luot chay o ung vien thu ba; ca 53 ung vien sau do khong duoc do.
+    #    Ghi thanh mot dong TRUOT CO LY DO thi vua khong mat luot chay, vua khong am tham
+    #    bo bot ung vien khoi bang.
+    try:
+        d1 = u.tao_duong_ong(fit)(df_history, df_probe)
+        d2 = u.tao_duong_ong(fit)(df_history, df_probe)
+    except AssertionError as e:
+        ra.update({"qua_4A": False, "dat": False, "loai_cau_truc": True,
+                   "ly_do_loai": f"{type(e).__name__}: {str(e)[:200]}",
+                   "tai_lap": None, "co_nan": None, "khong_suy_bien": None,
+                   "khong_don_canh_bao": None, "top5_ty_le": None,
+                   "ty_le_phan_biet": None})
+        return ra
     ra["tai_lap"] = bool(np.array_equal(d1, d2))
     ra["co_nan"] = bool(~np.isfinite(d1).all())
     n_pb = int(np.unique(np.round(d1, 12)).size)

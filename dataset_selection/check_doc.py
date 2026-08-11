@@ -1009,6 +1009,19 @@ def checks_ensemble(E: dict) -> list[tuple[str, str]]:
     for ten, r in dl.items():
         c.append((f"EP delta p@k [{ten}]", f"{r['p_at_k'] * 100:+.2f}".replace(".", ",")))
 
+    # ── GD4: sang doi tac khong nhan (§6.12) ────────────────────────────
+    td = E.get("tham_do") or {}
+    if td.get("n_qua_cong_1") is not None:
+        c += [("EP gd4 qua cong", str(td["n_qua_cong_1"])),
+              ("EP gd4 loai cau truc", str(td["n_loai_cau_truc"]))]
+        gg = td.get("greedy") or {}
+        for ten in ("X1", "X2"):
+            if gg.get(ten):
+                r = (td["ung_vien"][gg[ten]] or {}).get("cong_1") or {}
+                c += [(f"EP gd4 {ten} rho", so(r["spearman_bootstrap"], 4)),
+                      (f"EP gd4 {ten} jaccard", so(r["jaccard_thoi_gian"], 4)),
+                      (f"EP gd4 {ten} top5", so(r["top5_ty_le"], 4))]
+
     rr = E.get("rui_ro") or {}
     if "tran_ngay" in rr:                     # schema luot 2 tro di
         c.append(("EP tran ngay", str(rr["tran_ngay"])))

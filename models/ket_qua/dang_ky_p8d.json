@@ -1,0 +1,79 @@
+{
+ "ly_do": "Hat giong cua greedy GD4 truot cong ① tang 4A. Doi sang bien the `khoi_phat`. Can cu KHONG NHAN. Noi tiep p8c, KHONG sua nguoc.",
+ "hat_giong_cu": "copula/goc/ca_nhan/tho/c1",
+ "hat_giong_moi": "copula/goc/ca_nhan/khoi_phat/c1",
+ "chi_doi_mot_truc": "bien_doi_diem: tho → khoi_phat (4 truc con lai giu nguyen)",
+ "can_cu": {
+  "khong_nhan": true,
+  "nguon": "models/ket_qua/chan_doan/gd4_top5_4A.csv — 4A tren 48 ung vien chay duoc, tien trinh nap qua `nap_khong_nhan`",
+  "lat_do": {
+   "fit": 99802,
+   "history": 12311,
+   "probe": 32303,
+   "k_B5": 275
+  },
+  "hat_giong_cu_truot": {
+   "muc": "khong_don_canh_bao (top5_ty_le)",
+   "gia_tri": 0.28,
+   "nguong": 0.25,
+   "tai_lap": true,
+   "co_nan": false,
+   "ty_le_phan_biet": 0.2738,
+   "ghi_chu": "chi truot DUNG mot muc; ba muc con lai cua 4A deu qua"
+  },
+  "hat_giong_moi_dat": {
+   "top5_ty_le": 0.2036,
+   "nguong": 0.25
+  },
+  "nguong_khong_sai_hieu_chuan": {
+   "n_qua_tren_tong": [
+    30,
+    48
+   ],
+   "trung_vi": 0.2055,
+   "hat_giong_cu_xep_thu": [
+    34,
+    48
+   ],
+   "ket_luan": "nguong 0,25 nam TREN trung vi va 62,5% ung vien qua duoc, nen no khong sai hieu chuan cho lat probe nay. Hat giong cu nam o nua te hon — no truot THAT."
+  },
+  "mau_hinh_he_thong": {
+   "khoi_phat": {
+    "trung_vi_top5": 0.1418,
+    "qua": [
+     24,
+     24
+    ]
+   },
+   "tho": {
+    "trung_vi_top5": 0.34,
+    "qua": [
+     6,
+     24
+    ]
+   },
+   "co_che": "`diem_khoi_phat` chuan hoa moi user so voi trung vi truot cua CHINH HO, nen mot nguoi von luon cao thoi khong con chiem bang. Phan tan canh bao la he qua CAU TAO, khong phai may man."
+  }
+ },
+ "dieu_KHONG_duoc_ket_luan": [
+  "KHONG duoc noi `khoi_phat` phat hien TOT HON — phep do nay khong nhin nhan.",
+  "KHONG duoc noi buoc 6 chon sai — buoc 6 chon theo p@k/onset CO NHAN, day la mot truc khac va mot cong khac.",
+  "KHONG duoc coi viec doi hat giong la da xu ly xong viec cau hinh san xuat truot cong on dinh. Do van la mot ket luan ve buoc 6, phai bao cao mentor."
+ ],
+ "lof_loai_cau_truc": {
+  "n_cau_hinh": 8,
+  "ly_do": "LOF (transductive) chi cham duoc CHINH tap da fit. Giao thuc cong ① la fit tren FIT roi cham PROBE — hai tap ROI NHAU theo thiet ke. LOF khong the tham gia, va do la tinh chat cua thuat toan chu khong phai ket qua cua no.",
+  "he_qua_so_dem": "56 cau hinh logic → 48 chay duoc (44 → 40 cau hinh fit)",
+  "ghi_chu": "Dang ky p8b dem 56 khi gia dinh ca 7 mo hinh deu chay duoc giao thuc nay. Do la mot gia dinh SAI ma khong ai kiem truoc khi chay."
+ },
+ "khong_doi": [
+  "ung_vien_chinh = copula + X1 (khoa o §1.2)",
+  "thu_tu_chon X1/X2 (§1.6) — J_k@5 → worst-case J_k → rho → chu cai",
+  "4 nguong cua cong ① (0,90 · 0,30 · 0,01 · 0,25)",
+  "GD5 cham bang OOF, nen copula_OOF (p8c muc 3)",
+  "GD4 KHONG doc nhan",
+  "neu_khong_vuot — giu copula don + top-N/ngay, dong P8"
+ ],
+ "dang_ky_p8c_goc": "5ae9859ac4f4ef00e7949950bf71d0ae80fecfd3611bc3d313bb2fed5e5f2ac2",
+ "hash_dang_ky": "ab09cbb1721ba623a16421eec619230c687b3e4537c170713a67ccbe3c782dcd"
+}

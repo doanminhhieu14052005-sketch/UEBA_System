@@ -525,15 +525,82 @@ Trên 410 ngày lịch: trung bình **3,0** cảnh báo/ngày, nhưng P99 = **12
 
 ---
 
+### 6.12 — GĐ4: sàng đối tác **không nhãn**, và hạt giống phải đổi
+
+> ⚠️ Toàn bộ mục này **không nhìn nhãn**: tiến trình nạp qua `nap_khong_nhan` (`khoa_risk_set.parquet` + feature store), và `tap_trung_khong_nhan` `assert` không có `y_event`/`la_insider`/`kich_ban`.
+
+#### 🔴 Hạt giống đã đăng ký **trượt cổng ①**
+
+Lượt chạy đầu dừng ngay ở ứng viên thứ nhất: `copula/goc/ca_nhan/tho/c1` — **cấu hình sản xuất chốt ở bước 6** — trượt tầng 4A. Không phải NaN, không phải suy biến, không phải bất định. Nó trượt đúng một mục: **tập trung cảnh báo**.
+
+| | giá trị | ngưỡng | |
+|---|---:|---:|---|
+| `tai_lap` | True | — | ✅ |
+| `co_nan` | False | — | ✅ |
+| `ty_le_phan_biet` | 0,2738 | ≥ 0,01 | ✅ |
+| **`top5_ty_le`** | **0,2800** | ≤ 0,25 | ❌ |
+
+**Ngưỡng không sai hiệu chuẩn.** Đo `top5` của cả 48 ứng viên chạy được: trung vị **0,2055**, **30/48** qua. Hạt giống xếp thứ **34/48** từ thấp lên — nó ở nửa tệ hơn.
+
+**Và có một mẫu hình hệ thống:**
+
+| `bien_doi_diem` | trung vị `top5` | qua ngưỡng |
+|---|---:|---:|
+| **`khoi_phat`** | **0,1418** | **24/24** |
+| `tho` | 0,3400 | 6/24 |
+
+> ★ `diem_khoi_phat` **phân tán cảnh báo theo cấu tạo** — nó chuẩn hoá mỗi user so với trung vị trượt của **chính họ**, nên một người vốn luôn cao thôi không còn chiếm bảng. Đây là bằng chứng thứ ba về cùng một trục, ba giao thức độc lập: §6.10 *(có nhãn, OOF)* · `FEATURE-PLAN` §13.6 *(cặp đặc trưng × mô hình)* · và đây *(score transform, hoàn toàn không nhãn)*.
+
+⚠️ Phép đo này **không nói gì về chất lượng phát hiện** — nó không nhìn nhãn.
+
+⇒ `dang_ky_p8d.json` đổi hạt giống sang `copula/goc/ca_nhan/khoi_phat/c1` *(chỉ đổi một trục)*, băm **trước** khi chạy lại. ⚠️ **Đổi hạt giống KHÔNG xoá phát hiện**: cấu hình sản xuất không qua nổi cổng ổn định không-nhãn của chính dự án, và đó là một kết luận về **bước 6** phải báo mentor.
+
+#### Kết quả cổng ①
+
+| | số ứng viên |
+|---|---:|
+| ✅ **qua cổng** | **27**/56 |
+| ✗ trượt 4A *(tập trung / suy biến)* | 18 |
+| ✗ trượt 4B *(bootstrap)* | 3 |
+| ⊘ **loại vì CẤU TRÚC** *(`lof`)* | 8 |
+
+⚠️ **`lof` không loại vì điểm — nó loại vì thuật toán.** LOF transductive chỉ chấm được **chính tập đã fit**, trong khi cổng ① fit trên FIT rồi chấm PROBE, hai tập **rời nhau theo thiết kế**. Đăng ký p8b đếm 56 khi giả định cả 7 mô hình đều chạy được giao thức này — một **giả định sai chưa ai kiểm trước khi chạy**. Thực tế: **48** chạy được.
+
+**Trong 27 ứng viên qua cổng:** `khoi_phat` 22 · `tho` 5  |  `rank` 16 · `goc` 11  |  `day_du` 14 · `ca_nhan` 13
+
+#### Shortlist
+
+| | `candidate_id` | họ | `ρ` bootstrap | Jaccard thời gian | `top5` |
+|---|---|---|---:|---:|---:|
+| **X1** *(chính)* | `hbos/rank/day_du/khoi_phat/c1` | `cdf` | 0,9859 | 0,7477 | 0,2042 |
+| `X2` *(sensitivity)* | `knn/rank/day_du/khoi_phat/c1` | `khoang_cach` | 0,9499 | 0,6322 | 0,1021 |
+
+`X2` thuộc **họ thuật toán khác** `X1` — đúng ràng buộc §1.6. Cả hai đều `khoi_phat`, đều `rank/day_du`.
+
+⚠️ **Greedy chọn theo ĐỘ KHÁC BIỆT, không theo chất lượng.** `X1` chưa được chấm bằng bất kỳ chỉ số có nhãn nào — đó là việc của GĐ5.
+
+#### 🔴 Vấn đề mở: cổng ① chưa tái lập được giữa hai tiến trình
+
+Hai lượt chạy GĐ4 trên **cùng mã, cùng dữ liệu** khác nhau **đúng 2/56** — cả hai đều `iforest/goc/ca_nhan` (`tho` và `khoi_phat`), lượt đầu **DAT**, lượt sau **trượt 4B** (`ρ` = 0,8963 và 0,7878 so với ngưỡng 0,90).
+
+Đo riêng cùng cấu hình đó **6 lần liên tiếp qua 2 tiến trình**: `ρ` = **0,998100997** ở cả 6, `md5` của cả hai vector điểm giống hệt. Con số đứng riêng **không khớp lượt chạy đầy đủ nào** — nên có thứ gì đó trong ngữ cảnh chạy đầy đủ làm đổi kết quả, và **tôi chưa xác định được là gì**.
+
+> ⚠️ `tai_lap` của tầng 4A chỉ kiểm **trong cùng tiến trình** (`d1 == d2`). Nó xanh trong khi tái lập **giữa các tiến trình** hỏng. Cùng lớp với flake `test_p6_tuong_lai[g2]` đang **chặn P9**.
+
+★ **Kết quả chọn KHÔNG bị ảnh hưởng:** `X1`/`X2` **giống hệt** ở cả hai lượt, và hai ứng viên bập bênh đều không được chọn. Nhưng cổng không tái lập được thì mọi con số của nó chỉ đúng *cho lượt chạy đó* — phải giải quyết trước P9.
+
+---
+
 ### 6.9 — Việc còn nợ của bước 7
 
 | Nợ | Trạng thái |
 |---|---|
-| `--phep tham_do` — cổng ① + greedy | ✅ đã viết · ❌ **chưa chạy** *(≈30–35 phút GPU)* ← **việc kế tiếp** |
+| `--phep tham_do` — cổng ① + greedy | ✅ **ĐÃ CHẠY 2026-08-11** — §6.12. 27/56 qua cổng; `X1 = hbos/rank/day_du/khoi_phat/c1` · `X2 = knn/rank/day_du/khoi_phat/c1`. 🔴 Hạt giống đã đăng ký **trượt cổng**, phải đổi (`dang_ky_p8d`) |
 | `--phep phan_chung` — §6 phản chứng **trên điểm ensemble** | ✅ **ĐÃ CHẠY 2026-08-07** — kết quả ở §6.10; ensemble **tổng quát** nhưng **trượt 2/7 guardrail** về tập trung cảnh báo |
 | `--phep cheo_ma_tran` — kiểm giả thuyết §6.8 | ✅ đã viết, kèm 4 dòng ablation · ❌ chưa chạy. 🔴 **Nhánh sensitivity `copula + vae + X` đã CHẾT** theo §1.1 dòng 1 |
 | Khối `tham_do` cũ trong `ensemble.json` | 🔴 **đã cách ly** → `tham_do_LOI_THOI_truoc_khi_sua_loi_3`; do bản code có lỗi §7 mục 12 sinh ra, **phải chạy lại** |
-| `test_p6_tuong_lai[g2]` flake **1/3** ở chế độ chạy toàn bộ | ❌ chưa truy được — **chặn P9**. Dự án **chưa phải git repo**, đó là lý do không lần lại được |
+| `test_p6_tuong_lai[g2]` flake **1/3** ở chế độ chạy toàn bộ | ❌ chưa truy được — **chặn P9**. *(Dự án ĐÃ là git repo — commit `930a727`; câu "chưa phải git repo" ở bản trước là sai)* |
+| 🔴 Cổng ① **chưa tái lập giữa hai tiến trình** — 2/56 ứng viên lật kết quả | ❌ chưa xác định nguyên nhân — §6.12. `tai_lap` của 4A chỉ kiểm **trong cùng tiến trình**. **Chặn P9** |
 
 ⚠️ **Ba phép đã viết nhưng CHƯA CHẠY lần nào.** Trạng thái *"đã viết"* ở đây nghĩa là mã tồn tại và
 qua test đường ống trên dữ liệu giả — **không** nghĩa là có kết quả. Đúng loại nhầm lẫn mà §7 mục 12
