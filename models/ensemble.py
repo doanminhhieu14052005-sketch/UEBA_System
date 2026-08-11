@@ -1631,7 +1631,14 @@ def main() -> int:
     #    2026-08-11 (KeyError 56 cot, sau ung vien thu ba).
     #    ⚠️ Nap them nhom KHONG lam ro ri gi: `nap_khong_nhan` doc `khoa_risk_set.parquet`
     #    + feature store, ca hai deu khong mang nhan. Pham vi cot rong hon != nhin nhan.
-    nhom_can = (["g1", "g2", "g3", "g4", "g5"] if "tham_do" in phep else dk["nhanh"])
+    # ⚠️ ⚠️ CA `tham_do` LAN `cheo_ma_tran` deu can NAM nhom, khong chi `dk["nhanh"]`:
+    #    `tham_do` vi mot nua ung vien dung nhanh `day_du`; `cheo_ma_tran` vi `X1` do
+    #    `tham_do` chon co the thuoc nhanh `day_du` — va lan nay no THUC SU thuoc
+    #    (`hbos/rank/day_du/khoi_phat/c1`). Ban truoc chi mo cho `tham_do`, nen GD5 se no
+    #    KeyError y het cach GD4 da no.
+    #    ⚠️ Nap them nhom KHONG lam ro ri gi: pham vi cot rong hon != nhin nhan.
+    nhom_can = (["g1", "g2", "g3", "g4", "g5"]
+                if phep & {"tham_do", "cheo_ma_tran"} else dk["nhanh"])
     dev = (store.nap_khong_nhan(nhom_can, "dev") if chi_khong_nhan
            else store.nap(nhom_can, "dev"))
     cot = phan_chung.cot_cua_nhanh(dk["nhanh"])
