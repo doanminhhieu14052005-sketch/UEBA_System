@@ -1053,6 +1053,29 @@ def checks_ensemble(E: dict) -> list[tuple[str, str]]:
                       (f"EP gd4 {ten} jaccard", so(r["jaccard_thoi_gian"], 4)),
                       (f"EP gd4 {ten} top5", so(r["top5_ty_le"], 4))]
 
+    # ── GD5: thu cheo co nhan, OOF (§6.13) ──────────────────────────────
+    cm = E.get("cheo_ma_tran") or {}
+    for ten, r in (cm.get("bang") or {}).items():
+        c += [(f"EP gd5 p@k [{ten}]", pct(r["p_at_k"], 2)),
+              (f"EP gd5 onset [{ten}]", f"{r['onset_n']}/{r['onset_k']}"),
+              (f"EP gd5 incident [{ten}]", f"{r['incident'][0]}/{r['incident'][1]}"),
+              (f"EP gd5 macro [{ten}]", pct(r["macro_recall"], 2)),
+              (f"EP gd5 top5 [{ten}]", pct(r["top5_ty_le"], 2)),
+              (f"EP gd5 lift [{ten}]", so(r["lift_role"], 2))]
+    cl = cm.get("chenh_lech_cap") or {}
+    if cl:
+        c += [("EP gd5 chenh lech", so(cl["quan_sat"] * 100, 3)),
+              ("EP gd5 ci lo", so(cl["ci95"][0] * 100, 3)),
+              ("EP gd5 ci hi", so(cl["ci95"][1] * 100, 3))]
+    for ten, r in (cm.get("ablation") or {}).items():
+        c += [(f"EP gd5 abl p@k [{ten}]", pct(r["p_at_k"], 2)),
+              (f"EP gd5 abl onset [{ten}]", f"{r['onset_n']}/{r['onset_k']}"),
+              (f"EP gd5 abl lift [{ten}]", so(r["lift_role"], 2))]
+        dl = r.get("delta_so_voi_dong_tren")
+        if dl:
+            c.append((f"EP gd5 abl delta [{ten}]",
+                      f"{dl['p_at_k'] * 100:+.2f}".replace(".", ",")))
+
     rr = E.get("rui_ro") or {}
     if "tran_ngay" in rr:                     # schema luot 2 tro di
         c.append(("EP tran ngay", str(rr["tran_ngay"])))

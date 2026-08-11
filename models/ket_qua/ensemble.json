@@ -5153,5 +5153,410 @@
    "moi_nhom_dang_thuc_so_hoc": true,
    "nhom_nghi_ngo_khong_chia_se": []
   }
+ },
+ "cheo_ma_tran": {
+  "X1": "hbos/rank/day_du/khoi_phat/c1",
+  "X2": "knn/rank/day_du/khoi_phat/c1",
+  "k": 1230,
+  "n_fold": 5,
+  "hash_dang_ky_p8c": "5ae9859ac4f4ef00e7949950bf71d0ae80fecfd3611bc3d313bb2fed5e5f2ac2",
+  "nen_guardrail": "copula_OOF",
+  "bang": {
+   "copula": {
+    "p_at_k": 0.24715447154471545,
+    "onset_n": 9,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.11705668531051237,
+     0.3594013789804373
+    ],
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.6830804116518402,
+    "recall_kich_ban": {
+     "1": 0.8979591836734694,
+     "2": 0.4846153846153846,
+     "3": 0.6666666666666666
+    },
+    "top5_ty_le": 0.0943089430894309,
+    "lift_role": 1.1944459454541645,
+    "diem_md5": "93ba21d31a54"
+   },
+   "X1": {
+    "p_at_k": 0.04390243902439024,
+    "onset_n": 3,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.024589963551172864,
+     0.19009713288525165
+    ],
+    "incident": [
+     27,
+     42
+    ],
+    "macro_recall": 0.38097854526425956,
+    "recall_kich_ban": {
+     "1": 0.8775510204081632,
+     "2": 0.015384615384615385,
+     "3": 0.25
+    },
+    "top5_ty_le": 0.16910569105691056,
+    "lift_role": 1.2419204605702383,
+    "diem_md5": "f8add0ba533d"
+   },
+   "copula+X1": {
+    "p_at_k": 0.10650406504065041,
+    "onset_n": 11,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.15302485372603591,
+     0.41069019984975563
+    ],
+    "incident": [
+     40,
+     42
+    ],
+    "macro_recall": 0.4944444444444444,
+    "recall_kich_ban": {
+     "1": 1.0,
+     "2": 0.15,
+     "3": 0.3333333333333333
+    },
+    "top5_ty_le": 0.10650406504065041,
+    "lift_role": 1.1809332950958067,
+    "diem_md5": "ab71359faca7"
+   }
+  },
+  "oof": {
+   "n_fold": 5,
+   "k": 1230,
+   "fold": [
+    {
+     "fold": 0,
+     "n_user_test": 119,
+     "n_o_test": 28435,
+     "n_duong_test": 132
+    },
+    {
+     "fold": 1,
+     "n_user_test": 118,
+     "n_o_test": 29717,
+     "n_duong_test": 124
+    },
+    {
+     "fold": 2,
+     "n_user_test": 117,
+     "n_o_test": 28971,
+     "n_duong_test": 132
+    },
+    {
+     "fold": 3,
+     "n_user_test": 115,
+     "n_o_test": 29059,
+     "n_duong_test": 94
+    },
+    {
+     "fold": 4,
+     "n_user_test": 115,
+     "n_o_test": 28234,
+     "n_duong_test": 99
+    }
+   ],
+   "cung_fold": true,
+   "cung_o": true,
+   "metric": {
+    "copula": {
+     "p_at_k": 0.24715447154471545,
+     "onset_n": 9,
+     "onset_k": 42,
+     "onset_ci95": [
+      0.11705668531051237,
+      0.3594013789804373
+     ],
+     "incident": [
+      42,
+      42
+     ],
+     "macro_recall": 0.6830804116518402,
+     "recall_kich_ban": {
+      "1": 0.8979591836734694,
+      "2": 0.4846153846153846,
+      "3": 0.6666666666666666
+     },
+     "top5_ty_le": 0.0943089430894309,
+     "lift_role": 1.1944459454541645,
+     "diem_md5": "93ba21d31a54"
+    },
+    "X1": {
+     "p_at_k": 0.04390243902439024,
+     "onset_n": 3,
+     "onset_k": 42,
+     "onset_ci95": [
+      0.024589963551172864,
+      0.19009713288525165
+     ],
+     "incident": [
+      27,
+      42
+     ],
+     "macro_recall": 0.38097854526425956,
+     "recall_kich_ban": {
+      "1": 0.8775510204081632,
+      "2": 0.015384615384615385,
+      "3": 0.25
+     },
+     "top5_ty_le": 0.16910569105691056,
+     "lift_role": 1.2419204605702383,
+     "diem_md5": "f8add0ba533d"
+    },
+    "copula+X1": {
+     "p_at_k": 0.10650406504065041,
+     "onset_n": 11,
+     "onset_k": 42,
+     "onset_ci95": [
+      0.15302485372603591,
+      0.41069019984975563
+     ],
+     "incident": [
+      40,
+      42
+     ],
+     "macro_recall": 0.4944444444444444,
+     "recall_kich_ban": {
+      "1": 1.0,
+      "2": 0.15,
+      "3": 0.3333333333333333
+     },
+     "top5_ty_le": 0.10650406504065041,
+     "lift_role": 1.1809332950958067,
+     "diem_md5": "ab71359faca7"
+    }
+   }
+  },
+  "guardrail": {
+   "dat": false,
+   "truot": [
+    "p@k",
+    "incident",
+    "macro",
+    "kb2",
+    "kb3"
+   ]
+  },
+  "chenh_lech_cap": {
+   "n_lan": 1000,
+   "don_vi": "user",
+   "k": 1230,
+   "quan_sat": -0.14065040650406505,
+   "trung_binh": -0.13778093593424015,
+   "ci95": [
+    -0.191073642286287,
+    -0.08156109092791525
+   ],
+   "ty_le_lan_duong": 0.0,
+   "co_bang_chung": false
+  },
+  "y_nghia": "Vuot 7 nguong = DU DIEU KIEN TRO THANH UNG VIEN CHO P9. KHONG co nghia 'da tot hon copula'. Paired bootstrap tren chinh development khong xoa duoc selection bias — no chi do bat dinh tren tap da dung de TAO va CHON gia thuyet. Xac nhan cuoi chi den tu locked test P9 hoac r5.2/holdout moi.",
+  "nhanh_da_loai": {
+   "copula+vae+X1": "LOAI theo dang_ky_p8c muc 1 (hash 5ae9859ac4f4…). Can cu: GD3 do duoc VAE truot ['onset', 'top5', 'lift_role'] va F1 truot ['top5', 'lift_role'] tren so OOF; VAE khong lam tang phat hien (p@k +0,16 diem, onset 9/42 = 9/42) ma keo tap trung `role` len 4,88x (tran 2,00). Ap dung §1.1 dong 1 — mot quy tac viet TRUOC khi thay so."
+  },
+  "in_sample_chan_doan": {
+   "copula": {
+    "p_at_k": 0.25365853658536586,
+    "onset_n": 9,
+    "onset_k": 42,
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.6882086167800453,
+    "recall_kich_ban": {
+     "1": 0.8979591836734694,
+     "2": 0.5,
+     "3": 0.6666666666666666
+    },
+    "top5_ty_le": 0.08536585365853659,
+    "lift_role": 1.1785199995147757
+   },
+   "X1": {
+    "p_at_k": 0.04552845528455285,
+    "onset_n": 5,
+    "onset_k": 42,
+    "incident": [
+     27,
+     42
+    ],
+    "macro_recall": 0.38226059654631084,
+    "recall_kich_ban": {
+     "1": 0.8775510204081632,
+     "2": 0.019230769230769232,
+     "3": 0.25
+    },
+    "top5_ty_le": 0.17317073170731706,
+    "lift_role": 1.3250847771262808
+   },
+   "copula+X1": {
+    "p_at_k": 0.10975609756097561,
+    "onset_n": 11,
+    "onset_k": 42,
+    "incident": [
+     40,
+     42
+    ],
+    "macro_recall": 0.4908468515611373,
+    "recall_kich_ban": {
+     "1": 0.9795918367346939,
+     "2": 0.1596153846153846,
+     "3": 0.3333333333333333
+    },
+    "top5_ty_le": 0.1048780487804878,
+    "lift_role": 1.1587561440141954
+   },
+   "_ghi_chu": "CHAN DOAN — khong duoc cham guardrail. Guardrail lay tu `oof.metric`."
+  },
+  "khoang_cach_is_oof": {
+   "copula": {
+    "p_at_k": 0.006504065040650403,
+    "onset_n": 0
+   },
+   "X1": {
+    "p_at_k": 0.0016260162601626077,
+    "onset_n": 2
+   },
+   "copula+X1": {
+    "p_at_k": 0.0032520325203252015,
+    "onset_n": 0
+   }
+  },
+  "ablation": {
+   "goc/ca_nhan/tho": {
+    "p_at_k": 0.24715447154471545,
+    "onset_n": 9,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.11705668531051237,
+     0.3594013789804373
+    ],
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.6830804116518402,
+    "recall_kich_ban": {
+     "1": 0.8979591836734694,
+     "2": 0.4846153846153846,
+     "3": 0.6666666666666666
+    },
+    "top5_ty_le": 0.0943089430894309,
+    "lift_role": 1.1944459454541645,
+    "diem_md5": "93ba21d31a54",
+    "eligible_for_promotion": false,
+    "ly_do_khong_thang_cap": "dong ablation — chi giai thich cai thien den TU DAU; ung vien chinh da khoa o GD4 la `copula + X1` va KHONG duoc thay ke ca khi dong nay dep hon",
+    "candidate_id": "copula/goc/ca_nhan/tho/c1",
+    "phep_them_so_voi_dong_tren": "moc",
+    "giao_thuc": "OOF 5 fold — cung giao thuc voi dong chinh"
+   },
+   "→ rank": {
+    "p_at_k": 0.25447154471544714,
+    "onset_n": 9,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.11705668531051237,
+     0.3594013789804373
+    ],
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.6826879469736612,
+    "recall_kich_ban": {
+     "1": 0.8775510204081632,
+     "2": 0.5038461538461538,
+     "3": 0.6666666666666666
+    },
+    "top5_ty_le": 0.08373983739837398,
+    "lift_role": 1.2103718913935533,
+    "diem_md5": "aba696f1942c",
+    "eligible_for_promotion": false,
+    "ly_do_khong_thang_cap": "dong ablation — chi giai thich cai thien den TU DAU; ung vien chinh da khoa o GD4 la `copula + X1` va KHONG duoc thay ke ca khi dong nay dep hon",
+    "candidate_id": "copula/rank/ca_nhan/tho/c1",
+    "phep_them_so_voi_dong_tren": "doi ma tran",
+    "giao_thuc": "OOF 5 fold — cung giao thuc voi dong chinh",
+    "delta_so_voi_dong_tren": {
+     "p_at_k": 0.007317073170731686,
+     "macro_recall": -0.0003924646781789942,
+     "top5_ty_le": -0.010569105691056915,
+     "onset_n": 0
+    }
+   },
+   "→ + day_du": {
+    "p_at_k": 0.24065040650406505,
+    "onset_n": 8,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.09981889609856436,
+     0.33301067354996444
+    ],
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.6779522065236351,
+    "recall_kich_ban": {
+     "1": 0.8979591836734694,
+     "2": 0.46923076923076923,
+     "3": 0.6666666666666666
+    },
+    "top5_ty_le": 0.10325203252032521,
+    "lift_role": 1.1254335130501463,
+    "diem_md5": "ce331d93fea1",
+    "eligible_for_promotion": false,
+    "ly_do_khong_thang_cap": "dong ablation — chi giai thich cai thien den TU DAU; ung vien chinh da khoa o GD4 la `copula + X1` va KHONG duoc thay ke ca khi dong nay dep hon",
+    "candidate_id": "copula/rank/day_du/tho/c1",
+    "phep_them_so_voi_dong_tren": "doi nhanh dac trung",
+    "giao_thuc": "OOF 5 fold — cung giao thuc voi dong chinh",
+    "delta_so_voi_dong_tren": {
+     "p_at_k": -0.013821138211382089,
+     "macro_recall": -0.004735740450026116,
+     "top5_ty_le": 0.019512195121951223,
+     "onset_n": -1
+    }
+   },
+   "→ + khoi_phat": {
+    "p_at_k": 0.23821138211382115,
+    "onset_n": 10,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.13480820811018188,
+     0.38527835082318873
+    ],
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.7216509680795395,
+    "recall_kich_ban": {
+     "1": 0.9591836734693877,
+     "2": 0.45576923076923076,
+     "3": 0.75
+    },
+    "top5_ty_le": 0.08617886178861789,
+    "lift_role": 1.1679027022218498,
+    "diem_md5": "dc89a4dc070b",
+    "eligible_for_promotion": false,
+    "ly_do_khong_thang_cap": "dong ablation — chi giai thich cai thien den TU DAU; ung vien chinh da khoa o GD4 la `copula + X1` va KHONG duoc thay ke ca khi dong nay dep hon",
+    "candidate_id": "copula/rank/day_du/khoi_phat/c1",
+    "phep_them_so_voi_dong_tren": "doi bien doi diem",
+    "giao_thuc": "OOF 5 fold — cung giao thuc voi dong chinh",
+    "delta_so_voi_dong_tren": {
+     "p_at_k": -0.0024390243902439046,
+     "macro_recall": 0.043698761555904464,
+     "top5_ty_le": -0.01707317073170732,
+     "onset_n": 2
+    }
+   }
+  }
  }
 }

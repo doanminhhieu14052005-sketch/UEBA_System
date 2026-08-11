@@ -260,3 +260,24 @@ sau**, và **một phép kiểm không được phá huỷ kết quả mà nó �
 **200** pytest · `check_doc` **1.205/1.205** · đăng ký `p8c` + `p8d` nối vào chuỗi băm (6 mắt).
 Chi tiết: `ENSEMBLE-PLAN.md` §6.10/§6.12 + §7 mục 12–32 · `MODEL-PLAN.md` §6.11/§6.12 ·
 `FEATURE-PLAN.md` §13.6.
+
+**P8 GĐ5 (2026-08-11) — BƯỚC 7 ĐÓNG với kết luận âm, theo đúng quy tắc đăng ký trước.**
+
+`copula + X1` (`X1 = hbos/rank/day_du/khoi_phat/c1`, chọn **không nhìn nhãn** ở GĐ4) chấm bằng
+**OOF 5 fold**, nền `copula_OOF`: **trượt 5/7 guardrail**, `p@k` **10,65%** so với `copula`
+**24,72%**. Paired bootstrap **−14,065** điểm, CI95 **[−19,107 … −8,156]** — **trọn dưới 0**.
+Khác hẳn kết quả GĐ3: đó là *"không có bằng chứng cải thiện"*, đây là **bằng chứng mạnh về
+một sự suy giảm**. ⇒ `neu_khong_vuot`: **giữ `copula` đơn + top-N/ngày, sang P9.**
+
+🔴 **Bài học lớn nhất của bước 7 — không thể sàng CHẤT LƯỢNG khi không có nhãn.** §7 mục 1
+*(viết 2026-08-06)* đã cảnh báo đúng nguy cơ này và dẫn đúng `hbos` làm ví dụ; bản sửa là thêm
+**cổng ①**; rồi GĐ4 chạy cổng ① và **chọn đúng `hbos`**. Cổng ① chặn được mô hình **suy biến /
+bất ổn**, nhưng đo **yếu** thì cần **nhãn** — mà GĐ4 theo thiết kế không được nhìn. *"Khác
+`copula` nhất"* và *"tệ nhất"* thường **cùng một hướng**. `X1` qua cổng với `ρ` **0,9859**:
+**rất ổn định, và ổn định ở chỗ sai**.
+
+★ Ablation (OOF, không được thăng cấp): trục **`rank`** là thứ duy nhất mua được gì — **+0,73**
+điểm, đúng chiều giả thuyết §6.8. Muốn dùng thì phải đăng ký lại và đo trên dữ liệu chưa chạm — **P10**.
+
+**200** pytest · `check_doc` **1.241/1.241** · sáu phép của P8 đã chạy đủ.
+Chi tiết: `ENSEMBLE-PLAN.md` §6.13 + §7 mục 33.

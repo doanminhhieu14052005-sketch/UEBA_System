@@ -1,8 +1,13 @@
 # ENSEMBLE-PLAN — Tầng gộp + risk score (bước 7, P8)
 
-> **Trạng thái:** 🔨 **CHƯA XONG.** Đã chạy: P8a · P8c · P8d · **GĐ3** *(phản chứng ngoài mẫu,
-> 2026-08-07)*. **Chưa chạy: GĐ4 `tham_do` · GĐ5 `cheo_ma_tran`** — mã đã viết và qua test đường ống,
-> nhưng *"chạy được"* ≠ *"đã chạy"*. **Mục tiêu bước 7 CHƯA ĐẠT** — §6.7, §6.10. Cập nhật **2026-08-07**.
+> **Trạng thái:** ✅ **ĐÃ CHẠY HẾT** — P8a · P8c · P8d · **GĐ3** · **GĐ4** · **GĐ5** *(2026-08-11)*.
+> 🔴 **Kết luận của bước 7 là một KẾT QUẢ ÂM, và nó được đóng theo đúng quy tắc đã đăng ký trước**:
+> `copula + X1` trượt **5/7** guardrail, `p@k` **−14,07** điểm với CI95 **[−19,107 … −8,156]** nằm
+> **trọn dưới 0** ⇒ `neu_khong_vuot` ⇒ **giữ `copula` đơn + top-N/ngày, sang P9**. Xem §6.13.
+>
+> ⚠️ *"Chạy hết thí nghiệm đã đăng ký"* **≠** *"đạt mục tiêu"*. Mục tiêu *"kết hợp nhiều thuật toán
+> để phát hiện cao nhất"* **KHÔNG đạt** — và đó là một kết quả có giá trị vì nó **có kiểm định**,
+> không phải một chỗ bỏ dở.
 >
 > ⚠️ *"Đã chạy hết thí nghiệm đã đăng ký"* **≠** *"bước 7 xong"*. Bản trước của dòng này gộp hai thứ đó
 > làm một và dán nhãn ✅ — sai. Bản sau lại nói *"`--phep tham_do` không tồn tại"* sau khi nó đã được viết
@@ -591,13 +596,62 @@ Hai lượt chạy GĐ4 trên **cùng mã, cùng dữ liệu** khác nhau **đú
 
 ---
 
+### 6.13 — ★★ GĐ5: **đóng P8 với kết luận âm**, và một lỗ hổng cấu trúc của cổng không-nhãn
+
+> Ứng viên chính đã khoá ở §1.2 **trước** mọi kết quả: `copula + X1`, với `X1 = hbos/rank/day_du/khoi_phat/c1` do GĐ4 chọn **không nhìn nhãn**. Chấm bằng **OOF 5 fold**, nền `copula_OOF` *(`dang_ky_p8c` mục 3)*.
+
+| user-OOF 5 fold, `k` = 1.230 | `p@k` | onset | incident | macro | top-5 | lift `role` |
+|---|---:|---:|---:|---:|---:|---:|
+| `copula` *(nền)* | **24,72%** | 9/42 | 42/42 | 68,31% | 9,43% | 1,19 |
+| `X1` một mình | **4,39%** | 3/42 | 27/42 | 38,10% | 16,91% | 1,24 |
+| **`copula + X1`** | **10,65%** | 11/42 | 40/42 | 49,44% | 10,65% | 1,18 |
+
+> 🔴 **TRƯỢT 5/7 guardrail**: `p@k` · `incident` · `macro` · `kb2` · `kb3`.
+>
+> Paired bootstrap trên **chênh lệch**: **-14,065** điểm, CI95 **[-19,107 … -8,156]** — **toàn bộ nằm dưới 0**. Đây không phải *"không có bằng chứng cải thiện"* như §6.1; đây là **bằng chứng mạnh về một sự suy giảm**.
+
+⇒ Áp đúng điều đã đăng ký ở `neu_khong_vuot`: **giữ `copula` đơn + top-N/ngày, đóng P8 với kết luận âm, sang P9. Không mở thêm mô hình vô hạn.**
+
+#### ★★ Vì sao điều này xảy ra — và nó là lỗi **cấu trúc**, không phải xui
+
+`ENSEMBLE-PLAN` §7 **mục 1** *(viết từ 2026-08-06)* đã ghi chính xác nguy cơ này:
+
+> *"Đo độ khác biệt mà không có cổng nào chặn mô hình yếu. Không cần giả thuyết: `hbos` có thật, `p@581` = **6,02%** — **dưới** trần persona 9,33% — onset **0,00%**, incident **10/42**."*
+
+**Và GĐ4 chọn đúng `hbos`.** Cổng ① được thêm vào để sửa mục 1, nhưng nó chỉ chặn được mô hình **suy biến / bất ổn** — nó **không thể** chặn mô hình **yếu**, vì đo yếu cần **nhãn**, mà GĐ4 theo thiết kế không được nhìn nhãn.
+
+> ★★ **Không thể sàng chất lượng khi không có nhãn.** Một phép tìm kiếm đa dạng không-nhãn sẽ vui vẻ chọn một mô hình yếu, vì *"khác `copula` nhất"* và *"tệ nhất"* thường là **cùng một hướng** — mô hình càng ít bắt được tín hiệu thật thì điểm của nó càng ít tương quan với `copula`.
+>
+> Bản sửa cho mục 1 *(thêm cổng ổn định)* **không giải quyết vấn đề mục 1 nêu ra**. Nó chỉ đổi *"chọn mô hình hỏng"* thành *"chọn mô hình yếu nhưng ổn định"*.
+
+Bằng chứng trực tiếp: `X1` một mình đạt `p@k` **4,39%** — bằng khoảng **1/6** `copula`, và **dưới** cả nền 0,4003% nhân lift. Nó qua cổng ① với `ρ` bootstrap 0,9859 và Jaccard thời gian 0,7477: **rất ổn định, và ổn định ở chỗ sai**.
+
+#### Bốn dòng ablation *(chẩn đoán — `eligible_for_promotion: false`)*
+
+| `copula` + … | `p@k` | onset | lift `role` | phép thêm | Δ so với dòng trên |
+|---|---:|---:|---:|---|---|
+| goc/ca_nhan/tho | 24,72% | 9/42 | 1,19 | moc | — |
+| → rank | 25,45% | 9/42 | 1,21 | doi ma tran | `p@k` +0,73 · onset +0 |
+| → + day_du | 24,07% | 8/42 | 1,13 | doi nhanh dac trung | `p@k` -1,38 · onset -1 |
+| → + khoi_phat | 23,82% | 10/42 | 1,17 | doi bien doi diem | `p@k` -0,24 · onset +2 |
+
+★ **Trục `rank` là thứ duy nhất mua được gì**: `+0,73` điểm, đúng chiều giả thuyết §6.8 *(ma trận thứ hạng đổi LOẠI tín hiệu)*. Nhánh `day_du` **lấy đi 1,38** điểm; `khoi_phat` gần như trung tính về `p@k` nhưng **+2** ngày khởi phát.
+
+⚠️ **Bốn dòng này KHÔNG được thăng cấp** — khoá `eligible_for_promotion: false` gắn cùng dòng với con số. Thiếu nó, bảng ablation lại thành một vòng tìm cấu hình bằng nhãn, đúng điều R3 cấm. Dòng `→ rank` **hấp dẫn nhưng không phải ứng viên**; muốn dùng thì phải **đăng ký lại và đo trên dữ liệu chưa chạm** — đó là việc của P10, không phải của P8.
+
+#### Nhánh đã loại
+
+`copula + vae + X1` **không được tính** — loại theo `dang_ky_p8c` mục 1, một quy tắc viết trước khi thấy số này. Artefact ghi lý do ở `nhanh_da_loai`.
+
+---
+
 ### 6.9 — Việc còn nợ của bước 7
 
 | Nợ | Trạng thái |
 |---|---|
 | `--phep tham_do` — cổng ① + greedy | ✅ **ĐÃ CHẠY 2026-08-11** — §6.12. 27/56 qua cổng; `X1 = hbos/rank/day_du/khoi_phat/c1` · `X2 = knn/rank/day_du/khoi_phat/c1`. 🔴 Hạt giống đã đăng ký **trượt cổng**, phải đổi (`dang_ky_p8d`) |
 | `--phep phan_chung` — §6 phản chứng **trên điểm ensemble** | ✅ **ĐÃ CHẠY 2026-08-07** — kết quả ở §6.10; ensemble **tổng quát** nhưng **trượt 2/7 guardrail** về tập trung cảnh báo |
-| `--phep cheo_ma_tran` — kiểm giả thuyết §6.8 | ✅ đã viết, kèm 4 dòng ablation · ❌ chưa chạy. 🔴 **Nhánh sensitivity `copula + vae + X` đã CHẾT** theo §1.1 dòng 1 |
+| `--phep cheo_ma_tran` — kiểm giả thuyết §6.8 | ✅ **ĐÃ CHẠY 2026-08-11** — §6.13. 🔴 `copula + X1` **trượt 5/7 guardrail**, `p@k` **−14,07** điểm, CI95 **[−19,107 … −8,156]** toàn bộ dưới 0 ⇒ **ĐÓNG P8 với kết luận âm** |
 | Khối `tham_do` cũ trong `ensemble.json` | 🔴 **đã cách ly** → `tham_do_LOI_THOI_truoc_khi_sua_loi_3`; do bản code có lỗi §7 mục 12 sinh ra, **phải chạy lại** |
 | `test_p6_tuong_lai[g2]` flake **1/3** ở chế độ chạy toàn bộ | ❌ chưa truy được — **chặn P9**. *(Dự án ĐÃ là git repo — commit `930a727`; câu "chưa phải git repo" ở bản trước là sai)* |
 | 🔴 Cổng ① **chưa tái lập giữa hai tiến trình** — 2/56 ứng viên lật kết quả | ❌ chưa xác định nguyên nhân — §6.12. `tai_lap` của 4A chỉ kiểm **trong cùng tiến trình**. **Chặn P9** |
@@ -612,7 +666,14 @@ vế nữa — **hàm chạy được KHÔNG chứng minh nó đã chạy**.
 điểm. Nhưng phép đo trả về một câu trả lời **khác** cho một câu hỏi không ai hỏi: ensemble **trượt 2/7
 guardrail** về **tập trung cảnh báo**, và nguồn là `VAE`.
 
-### 6.7 — ★★ Kết luận **tạm thời**: mục tiêu bước 7 **CHƯA ĐẠT**
+### 6.7 — ★★ Kết luận **CUỐI**: mục tiêu bước 7 **KHÔNG ĐẠT**, và đã đóng đúng quy tắc
+
+> ✅ **Cập nhật 2026-08-11 — bước 7 ĐÓNG.** GĐ5 chạy xong và `copula + X1` trượt **5/7**
+> guardrail với `p@k` **−14,07** điểm *(CI95 trọn dưới 0)*. Điều khoản `neu_khong_vuot` của
+> đăng ký được kích hoạt: **giữ `copula` đơn + top-N/ngày, sang P9, không mở thêm mô hình**.
+>
+> Mọi con số dưới đây vẫn đúng; điều đổi là chữ *"tạm thời"* — nay không còn phép đo nào
+> đang chờ để lật chúng. Xem **§6.13**.
 
 > 🔴 **Nói thẳng trước khi vào bảng.** Mục tiêu bước 7 là *"kết hợp nhiều thuật toán → phát hiện cao nhất,
 > FP thấp nhất"*. **Vế thứ nhất cho kết quả RỖNG** — ensemble không hơn một mô hình đơn ở mức thống kê.
@@ -690,8 +751,9 @@ buộc ngân sách vận hành**. Hai câu khác nhau.
 | 30 | `--phep tham_do` nạp theo `dk["nhanh"]` | Một nửa ứng viên dùng nhánh `day_du` (g1..g5) nhưng bảng chỉ nạp `["g3","g5"]` ⇒ `KeyError` **56 cột**. ⚠️ Nạp thêm nhóm **không** làm rò rỉ gì: `nap_khong_nhan` đọc `khoa_risk_set.parquet` + feature store, cả hai đều không mang nhãn — **phạm vi cột rộng hơn ≠ nhìn nhãn** | 🟠 |
 | 31 | *"dự án chưa phải git repo"* *(§6.9 bản trước)* | **Sai.** Repo có sẵn, commit `930a727`, 245 tệp. Câu đó được viết từ suy đoán chứ không từ `git rev-parse`. Nó vô hại ở đây nhưng cùng khuôn với mọi mục khác của nhật ký này: **một tuyên bố không đo mà viết ra như đã đo** | 🟡 |
 | 32 | `tai_lap` của tầng 4A — *"mô hình tái lập được"* | Nó kiểm `d1 == d2` **trong cùng một tiến trình**. Hai lượt GĐ4 cùng mã cùng dữ liệu khác nhau **2/56** trong khi `tai_lap` xanh cả hai lượt. ⇒ Tái lập **giữa các tiến trình** là một tính chất khác và **chưa có phép kiểm nào đo nó**. Chưa xác định nguyên nhân — **chặn P9** | 🔴 |
+| 33 | Cổng ① — bản sửa cho §7 **mục 1** *("đo độ khác biệt mà không có cổng nào chặn mô hình yếu")* | 🔴 **Bản sửa không giải quyết vấn đề mục 1 nêu ra.** Cổng ① chặn được mô hình **suy biến / bất ổn**, nhưng đo **yếu** thì cần **nhãn** — mà GĐ4 theo thiết kế không được nhìn nhãn. Kết quả: greedy chọn đúng `hbos`, mô hình mà mục 1 đã dẫn ra làm ví dụ (`p@581` = 6,02%, dưới trần persona 9,33%). ⇒ **Không thể sàng chất lượng khi không có nhãn**; *"khác `copula` nhất"* và *"tệ nhất"* thường là **cùng một hướng**. Bản sửa chỉ đổi *"chọn mô hình hỏng"* thành *"chọn mô hình yếu nhưng ổn định"* — `X1` qua cổng với `ρ` 0,9859: **rất ổn định, và ổn định ở chỗ sai** | 🔴 |
 
-**Điều rút ra:** trong **32** mục thì **4 mục do chính bộ test hoặc chính phép đo bắt được** (8 · 9 · 10, và cổng probe chung), **15 mục do phản biện ngoài bắt được** (12–26), **6 mục do chính phép đo hoặc lượt chạy bắt được** (27–32), và **0 mục do đọc lại code một mình**. Cùng khuôn mẫu với `FEATURE-PLAN` §14 và `MODEL-PLAN` §7: lỗi nguy hiểm ở đề tài này **không làm mã gãy**.
+**Điều rút ra:** trong **33** mục thì **4 mục do chính bộ test hoặc chính phép đo bắt được** (8 · 9 · 10, và cổng probe chung), **15 mục do phản biện ngoài bắt được** (12–26), **7 mục do chính phép đo hoặc lượt chạy bắt được** (27–33), và **0 mục do đọc lại code một mình**. Cùng khuôn mẫu với `FEATURE-PLAN` §14 và `MODEL-PLAN` §7: lỗi nguy hiểm ở đề tài này **không làm mã gãy**.
 ⚠️ Và **tám** mục — 13 · 14 · 18 · 19 · 22 · 23 · 28 · 32 — là **lỗi của chính lớp phòng vệ**: một bản sửa đẻ ra mâu thuẫn mới, một `assert` đếm nhầm đại lượng, một lá cờ không cưỡng chế gì, một `or True`, bộ đếm sinh ra để thay cái `assert` đó lại mắc đúng bệnh của nó (mục 22), và **phép kiểm viết ra để thay bộ đếm đó thì huỷ mất một lượt chạy 35 phút** (mục 28). Ba đời liên tiếp của **cùng một cơ chế an toàn**, mỗi đời hỏng theo một kiểu mới. Cơ chế an toàn hỏng **nguy hiểm hơn** không có cơ chế, vì nó tạo niềm tin giả.
 
 
