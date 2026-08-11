@@ -792,6 +792,7 @@ buộc ngân sách vận hành**. Hai câu khác nhau.
 | `ueba/phan_chung.py` → `oof_ensemble` | trả **ba** vector `copula`/`vae`/`F1` trên **cùng fold, cùng ô** — nền của guardrail |
 | `ueba/store.py` → `khoa_risk_set.parquet` | khoá risk set **không nhãn** (`user`·`day`·`tenure`·`tap`), dựng **một lần ở tiến trình riêng**; bam của nó vào mọi artefact |
 | `models/ket_qua/dang_ky_p8b.json` | đăng ký GĐ4–GĐ5: 6 quyết định khoá bằng số, nối vào chuỗi băm |
+| `models/bao_cao_gd45.py` → `docs/KET-QUA-GD4-GD5.md` | ★ **output + đánh giá GĐ4/GĐ5 để đọc và quyết định** — tệp `.md` được **sinh tự động** từ `ensemble.json` + ba tệp đăng ký, không con số nào gõ tay. Mạnh hơn `check_doc` *(canh SAU khi gõ)* vì ở đây **không có bước gõ nào để sai** |
 | `tests/test_p8_duong_ong.py` | ★ **test đường ống**: điều phối → schema artefact → xuất xứ → hợp đồng nền OOF. Tồn tại vì test **đơn vị** không chứng minh được hàm **được gọi** |
 
 ```bash
