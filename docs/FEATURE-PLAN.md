@@ -9,8 +9,8 @@
 > ⚠️ ★★ **HAI PHẢN HỒI NGƯỢC TỪ TẦNG MÔ HÌNH — đọc §13.5 và §13.6 trước khi tin bất kỳ cổng nào ở đây.**
 > §13.5 *(từ P7)*: nhóm 1 **sạch theo mọi cổng đơn biến** mà vẫn làm mô hình tệ đi ở cả ba chỉ số —
 > persona chỉ lộ ra trong **tổ hợp**.
-> §13.6 *(từ P8 GĐ3)*: trên **đúng cùng 42 cột**, `copula` cho tập trung `role` **1,19×** còn `VAE` cho
-> **5,55×**. ⇒ **Câu hỏi *"tập đặc trưng này có rò rỉ persona không"* thiếu một vế cho tới khi nêu rõ
+> §13.6 *(từ P8 GĐ3 + GĐ4)*: trên **đúng cùng 42 cột**, `copula` cho tập trung `role` **1,19×** còn
+> `VAE` cho **5,55×**; và trên 48 cấu hình, `khoi_phat` qua **24/24** còn `tho` chỉ **6/24**. ⇒ **Câu hỏi *"tập đặc trưng này có rò rỉ persona không"* thiếu một vế cho tới khi nêu rõ
 > MÔ HÌNH NÀO đọc nó.** Không cổng nào trong tài liệu này phát hiện được điều đó, vì không cổng nào biết
 > mô hình.
 >
@@ -1442,6 +1442,28 @@ Ba mô hình dưới đây chạy trên **đúng cùng một tập đặc trưng
 ⚠️ **Không** nói tín hiệu là giả. Phản chứng ① trên chính điểm OOF: **78,44%** tín hiệu **không** giải thích được bằng persona. Cả hai điều cùng đúng — có tín hiệu thật, **và** có tập trung persona vượt trần.
 
 ⚠️ **Không** phải căn cứ để bỏ g3/g5 hay đổi manifest. Manifest ghi *đã dựng gì*; đây là phát hiện ở tầng **mô hình**, và hệ quả của nó đã được đăng ký trước: bỏ nhánh `copula + vae + X` ở GĐ5. Xem [`ENSEMBLE-PLAN.md`](ENSEMBLE-PLAN.md) §6.10.
+
+#### Cập nhật 2026-08-11 — bằng chứng thứ ba, và nó **không nhìn nhãn**
+
+P8 GĐ4 cho **48 cấu hình** đi qua một cổng ổn định **hoàn toàn không dùng nhãn**, và đo
+`top5_ty_le` của từng cấu hình. Kết quả tách theo **cách biến đổi điểm**:
+
+| `bien_doi_diem` | trung vị `top5` | qua ngưỡng ≤ 0,25 |
+|---|---:|---:|
+| **`khoi_phat`** | **0,1418** | **24/24** |
+| `tho` | 0,3400 | 6/24 |
+
+> ★★ §13.6 nói rò rỉ persona là thuộc tính của cặp **(đặc trưng × mô hình)**. Con số này
+> thêm một chiều thứ ba: **cách biến đổi điểm**. `diem_khoi_phat` chuẩn hoá mỗi user so với
+> trung vị trượt của **chính họ**, nên một người vốn luôn cao thôi không còn chiếm bảng —
+> **phân tán cảnh báo là hệ quả CẤU TẠO của phép biến đổi**, không phải may mắn.
+>
+> ⇒ Câu hỏi đầy đủ không phải *"tập đặc trưng này có rò rỉ persona không"* mà là
+> *"**(đặc trưng, mô hình, biến đổi điểm)** này có rò rỉ persona không"*. Ba vế, và bước 5
+> chỉ nắm được vế đầu.
+
+⚠️ Phép đo này **không nhìn nhãn** nên nó **không** nói `khoi_phat` phát hiện tốt hơn.
+Chi tiết: [`MODEL-PLAN.md`](MODEL-PLAN.md) §6.12 · [`ENSEMBLE-PLAN.md`](ENSEMBLE-PLAN.md) §6.12.
 
 > **Bài học cho thiết kế đặc trưng, tổng quát hơn con số:** §13.5 nói *"xong bước 5" không có nghĩa "thiết kế đặc trưng đã đúng"*. §13.6 nói thêm: nó **cũng không thể** đúng một cách độc lập — một tập đặc trưng chỉ sạch **đối với một mô hình cụ thể**, và câu hỏi *"đặc trưng này có rò rỉ không"* thiếu một vế cho tới khi nêu rõ **mô hình nào đọc nó**.
 

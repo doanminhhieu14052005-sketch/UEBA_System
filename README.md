@@ -231,3 +231,32 @@ lượng nên xanh vĩnh viễn · một lá cờ *"chỉ để chẩn đoán"* 
 một `assert … or True` · một bản sửa đẻ ra mâu thuẫn mới với đăng ký. Cơ chế an toàn hỏng **nguy hiểm hơn**
 không có cơ chế. Khối `tham_do` cũ trong `ensemble.json` do bản code có lỗi sinh ra ⇒ **đã cách ly**, phải
 chạy lại. **192** pytest · `check_doc` **1.089/1.089**. Chi tiết: `docs/ENSEMBLE-PLAN.md` §7 mục 12–21.
+
+**P8 GĐ3 + GĐ4 (2026-08-11) — hai phép đo, hai phát hiện, và ba lỗi của lớp phòng vệ.**
+
+**GĐ3** *(phản chứng ngoài mẫu, 5 fold user-OOF)*: ensemble **tổng quát** — khoảng cách
+in-sample ↔ OOF chỉ **+0,98** điểm — nhưng **không mua được gì** (`F1` hơn `copula` **+0,16**
+điểm, onset 9/42 = 9/42) và **trượt 2/7 guardrail** về tập trung cảnh báo (lift `role`
+**4,88×**, trần 2,00). Nguồn là `VAE`. ⇒ Nhánh `copula + vae + X` **chết** theo một quy tắc
+đăng ký **trước** khi thấy số.
+
+**GĐ4** *(sàng không nhãn)*: 27/56 qua cổng ①; `X1 = hbos/rank/day_du/khoi_phat/c1`,
+`X2 = knn/rank/day_du/khoi_phat/c1`. 🔴 Nhưng **hạt giống — chính là cấu hình sản xuất chốt ở
+bước 6 — TRƯỢT cổng**: `top5` **0,2800** > trần **0,25**. Ngưỡng đã kiểm là không sai hiệu
+chuẩn (30/48 qua, trung vị 0,2055, hạt giống xếp 34/48). Mẫu hình: `khoi_phat` qua **24/24**,
+`tho` **6/24** — `diem_khoi_phat` phân tán cảnh báo theo **cấu tạo**.
+
+★ **Tập trung cảnh báo nay đã ba lần hạ một cấu hình, ở ba giao thức độc lập** — OOF có nhãn ·
+cùng-cột-khác-mô-hình · và cổng **không nhãn**. Không chỉ số nào khác trong dự án có thành tích đó.
+
+🔴 **Ba lỗi của lớp phòng vệ, đều tự gây:** `kiem_chia_se` `assert` một tỉ lệ vốn sai khi cổng
+thoát sớm và **huỷ mất 35 phút GPU** vì `_ghi()` nằm sau nó · `lof` ném lỗi làm **sập lượt chạy**
+ở ứng viên thứ ba · `--phep tham_do` nạp thiếu ba nhóm đặc trưng. Quy tắc mới: **ghi trước, kiểm
+sau**, và **một phép kiểm không được phá huỷ kết quả mà nó đang kiểm**.
+
+⚠️ **Vấn đề mở chặn P9:** cổng ① **chưa tái lập được giữa hai tiến trình** — hai lượt khác nhau
+2/56 trong khi `tai_lap` (chỉ kiểm trong cùng tiến trình) xanh cả hai.
+
+**200** pytest · `check_doc` **1.205/1.205** · đăng ký `p8c` + `p8d` nối vào chuỗi băm (6 mắt).
+Chi tiết: `ENSEMBLE-PLAN.md` §6.10/§6.12 + §7 mục 12–32 · `MODEL-PLAN.md` §6.11/§6.12 ·
+`FEATURE-PLAN.md` §13.6.

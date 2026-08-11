@@ -4,6 +4,11 @@
 > **vòng soát rò rỉ dữ liệu XONG** (§7 mục 21–26, §8) · **P8 GĐ3 XONG** (§6.11) · GĐ4–GĐ5 chưa chạy.
 > Cập nhật **2026-08-07**.
 >
+> ⚠️ 🔴 **§5.1 — cấu hình đã chốt TRƯỢT cổng ổn định không-nhãn của chính dự án** (§6.12,
+> P8 GĐ4): `top5_ty_le` **0,2800** so với trần **0,25**. Ngưỡng đã kiểm là không sai hiệu
+> chuẩn (30/48 ứng viên qua, trung vị 0,2055). Đây **không** phải bằng chứng §5.1 chọn sai
+> — khác trục, khác cổng, khác `k` — nhưng nó **phải được báo cáo**.
+>
 > ⚠️ 🔴 **§6.8 đã bị bác một phần** — xem **§6.11** trước khi trích bất kỳ con số ensemble nào của §6.8.
 > Khuyến nghị *"ensemble đáng làm"* dựa trên số **in-sample**; ngoài mẫu, `+5,85` điểm co lại còn
 > **+0,16** và cái giá rơi vào **tập trung cảnh báo** (lift `role` **4,88×**, trần **2,00**) chứ không
@@ -931,6 +936,56 @@ sách OOF, một là `S_tich_luy` R3 so với hàng tức thời ở cùng số 
 
 ---
 
+### 6.12 — 🔴 P8 GĐ4: cấu hình đã chốt **trượt cổng ổn định không-nhãn của chính dự án**
+
+§5.1 chốt `copula` Gauss · nhánh `ca_nhan` · contamination ① · điểm `tho`. GĐ4 của bước 7 cho cấu hình đó đi qua **cổng ① — hợp lệ & ổn định, hoàn toàn không nhãn** — và nó **trượt**.
+
+| tầng 4A | giá trị | ngưỡng | |
+|---|---:|---:|---|
+| `tai_lap` | True | — | ✅ |
+| `co_nan` | False | — | ✅ |
+| `ty_le_phan_biet` | 0,2738 | ≥ 0,01 | ✅ |
+| **`top5_ty_le`** *(tập trung cảnh báo)* | **0,2800** | ≤ 0,2500 | ❌ |
+
+Nó trượt **đúng một mục**; ba mục còn lại đều qua.
+
+#### Ngưỡng không sai hiệu chuẩn — đã kiểm
+
+Đo `top5` của **cả 48 ứng viên** chạy được: trung vị **0,2055**, **30/48** qua ngưỡng. Cấu hình đã chốt xếp thứ **34/48** từ thấp lên — nó nằm ở **nửa tệ hơn**.
+
+#### Và một mẫu hình hệ thống trên trục `bien_doi_diem`
+
+| | trung vị `top5` | qua ngưỡng |
+|---|---:|---:|
+| **`khoi_phat`** | **0,1418** | **24/24** |
+| `tho` | 0,3400 | 6/24 |
+
+> ★ `diem_khoi_phat` chuẩn hoá mỗi user so với trung vị trượt của **chính họ**, nên một người vốn luôn cao thôi không còn chiếm bảng. **Phân tán cảnh báo là hệ quả CẤU TẠO.**
+
+#### Ba điều mục này KHÔNG nói
+
+⚠️ **Không** nói `khoi_phat` phát hiện tốt hơn — phép đo này **không nhìn nhãn**, nên nó không có ý kiến gì về `p@k` hay onset.
+
+⚠️ **Không** nói §5.1 chọn sai. §5.1 chọn theo `p@k`/onset **có nhãn**, ở `k = 581`, trên toàn dev. GĐ4 đo **tập trung cảnh báo** ở `k = 275` trên một lát probe 2,4 tháng. **Khác trục, khác cổng, khác `k`** — hai kết quả không mâu thuẫn nhau.
+
+⚠️ **Không** được coi việc đổi hạt giống *(`dang_ky_p8d`, băm trước khi chạy lại)* là đã xử lý xong. Nó làm GĐ4 chạy tiếp được; nó **không xoá** việc cấu hình sản xuất không qua nổi cổng ổn định.
+
+#### Nhưng nó nói một điều, và điều đó nhất quán với §6.11
+
+Đây là lần thứ **ba** trong bước 7 mà **tập trung cảnh báo** là thứ hạ một cấu hình, và lần này là ở một **giao thức hoàn toàn không nhãn**:
+
+| | phép đo | nhìn nhãn | kết quả |
+|---|---|---|---|
+| §6.11 | 7 guardrail trên OOF | có | `F1` trượt `top5` + `lift_role`; nguồn là `VAE` |
+| `FEATURE-PLAN` §13.6 | cùng 42 cột, ba mô hình | có | `copula` 1,19× · `VAE` 5,55× |
+| **§6.12** | cổng ① tầng 4A | **không** | `tho` 6/24 qua · `khoi_phat` 24/24 |
+
+> ★★ Ba giao thức độc lập, cùng chỉ vào một trục. `MODEL-PLAN` §3.1 nói *"không được báo `precision@k` một mình"* vì lý do lý thuyết; **tập trung cảnh báo** nay là chỉ số đã ba lần bắt được thứ mà `p@k` không thấy.
+
+⇒ Chi tiết và shortlist: [`ENSEMBLE-PLAN.md`](ENSEMBLE-PLAN.md) §6.12.
+
+---
+
 ## §7 — Nhật ký đính chính
 
 Mọi mục dưới đây là chỗ **phép đo lật lại tuyên bố của chính báo cáo này**. Ghi lại vì trong dự án này,
@@ -984,6 +1039,8 @@ lịch sử của một kết luận sai cũng là dữ liệu.
 | 31 | *"cờ `ablation_chi_de_chan_doan = True` khoá bảng ablation"* | Cờ được đặt trong khi **không dòng ablation nào được tính**. Một lá cờ báo *"tôi không làm sai"* không chặn được gì — nó chỉ làm người đọc tin rằng có một bảng đã được kiểm soát. ⇒ Quy tắc: khoá phải nằm **cùng dòng với con số nó khoá** (`eligible_for_promotion` gắn vào từng dòng), không nằm ở một trường riêng cạnh đó | 🟠 |
 | 32 | §6.8 *"ensemble **đáng làm**"* | **Kết luận rút từ HIỆU của hai số in-sample.** Cả `copula` lẫn `VAE` đều lệch lên so với ngoài mẫu, nhưng **lệch không bằng nhau** (`VAE` +2,76 · `copula` +0,65), nên hiệu `+5,85` là một đại lượng **không có nghĩa** — ngoài mẫu nó còn **+0,16**. ⚠️ Không phép kiểm nào ở §6 bắt được, vì **tất cả đều đo từng mô hình một**; cần một phép đo **cùng fold cùng ô cho cả ba**. ⇒ §6.11 | 🔴 |
 | 33 | §6.8 *"phải theo dõi **onset** như một ràng buộc"* | **Đúng về nguyên tắc, sai về trục.** Ngoài mẫu onset **không mất gì** (9/42 ↔ 9/42). Cái mất là **tập trung cảnh báo** — lift `role` **4,88×** so với trần **2,00** — một trục §6.8 không nhắc tới lần nào. ⇒ Quy tắc: khi khai báo *"phải theo dõi một ràng buộc"*, phải liệt kê **đủ bốn tầng** của §3.1 chứ không chọn ra một tầng theo trực giác | 🟠 |
+| 34 | §5.1 *"chốt `copula`/`ca_nhan`/`tho`"* — ngầm hiểu là cấu hình đã qua mọi phép kiểm | **Chưa từng có phép kiểm ổn định KHÔNG NHÃN nào chạy trên nó** cho tới P8 GĐ4, và khi chạy thì nó **trượt** (`top5` 0,2800 > 0,25). ⇒ Bước 6 chọn bằng bốn tầng metric **có nhãn**; nó không có khái niệm về ổn định bootstrap / ổn định thời gian / tập trung ở ngân sách nhỏ. Hai bộ tiêu chí, và chỉ một bộ từng được áp | 🔴 |
+| 35 | *"tập trung cảnh báo là chỉ số phụ"* | Nó đã **ba lần** hạ một cấu hình, ở **ba giao thức độc lập** — §6.11 (OOF có nhãn) · `FEATURE-PLAN` §13.6 (cùng cột, khác mô hình) · §6.12 (cổng ① **không nhãn**). Không chỉ số nào khác trong dự án có thành tích đó. ⇒ Nâng lên ngang hàng với `p@k` và onset trong mọi bảng báo cáo từ P9 | 🟠 |
 | 26 | *"**onset suy giảm** 15,38 → 11,76 → 0,00% — ràng buộc chính của P8"* | **Phần lớn là hiện vật đo lường.** `precision_ngay_khoi_phat` tự suy nhãn trên **lát cắt**, sinh ra nhãn khởi phát **giả** cho insider đã tấn công từ trước mốc — **4/26 · 2/17 · 5/10** (mốc cuối một nửa). Nhãn toàn cục cho **13,64 → 13,33 → 0,00%**, hai mốc đầu bằng nhau; CI95 Wilson **chồng nhau hoàn toàn**; ba tập **lồng nhau** và 2/3 ca bắt được ở mốc 1 bị **cắt vào phần train**. Phép kiểm phân tách: cùng 5 ngày khởi phát muộn → **0/5 ở cả ba mô hình**. Câu đúng là câu khác: *"onset của insider khởi phát **muộn** kém hơn"*, và cần mẫu lớn hơn (§6.4) | 🔴 |
 | 25 | *"nhóm 4 nằm **ngoài** mọi cổng chống rò rỉ thời gian vì được miễn trừ"* | **Chính tôi đọc sai, ở vòng soát này.** Docstring của `kiem_khong_dung_tuong_lai` viết vậy, nhưng **mọi chỗ gọi đều truyền danh sách miễn trừ rỗng** và g4 **qua được** phép kiểm — xáo ngày `> t` không đổi được thống kê peer của ngày `< t`. Suýt nữa tôi nối trường manifest mới vào làm danh sách miễn trừ mặc định, việc đó sẽ làm `test_nhom_4_...` **rỗng ruột mà vẫn xanh**. Khoảng trống thật chỉ là **khai báo**: tính chất "đọc dữ liệu người khác" không được ghi ở đâu. Đã thêm trường `dung_du_lieu_nguoi_khac` + phép kiểm **chéo user** đối xứng, đối chiếu **hai chiều** (g3/g5 khai `không` → không đổi ✓ · g4 khai `có` → có đổi ✓) | 🟠 |
 

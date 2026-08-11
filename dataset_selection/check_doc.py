@@ -502,14 +502,27 @@ def _checks_p8_doi_voi_dac_trung(E: dict) -> list[tuple[str, str]]:
 
 
 def checks_feature(D: dict, B: dict, W: dict, A: dict | None = None,
-                   S: dict | None = None, E: dict | None = None) -> list[tuple[str, str]]:
-    """D=feature_design B=step4_baseline W=weakness A=audit_r2 S=store_summary E=ensemble."""
+                   S: dict | None = None, E: dict | None = None,
+                   P8D: dict | None = None) -> list[tuple[str, str]]:
+    """D=feature_design B=step4_baseline W=weakness A=audit_r2 S=store_summary
+    E=ensemble P8D=dang_ky_p8d.
+
+    ⚠️ Ten tham so phai KHOP THU TU cua danh sach JSON o `KIEM` — chung duoc truyen theo
+    VI TRI. Doi ten `D` thanh mot nghia khac se lam ca than ham doc nham nguon, va khong
+    gi bao vi kieu du lieu deu la `dict`.
+    """
     c: list[tuple[str, str]] = []
 
     if S:
         c += _checks_store(S)
     if E:
         c += _checks_p8_doi_voi_dac_trung(E)
+    if P8D:
+        # §13.6 cap nhat: chieu THU BA — cach bien doi diem (P8 GD4, KHONG nhan)
+        mh = P8D["can_cu"]["mau_hinh_he_thong"]
+        for ten in ("khoi_phat", "tho"):
+            c += [(f"FP §13.6 trung vi top5 [{ten}]", so(mh[ten]["trung_vi_top5"], 4)),
+                  (f"FP §13.6 qua [{ten}]", f"{mh[ten]['qua'][0]}/{mh[ten]['qua'][1]}")]
 
     if A:
         c += [("R2 so cot quet", str(A["n_cot_da_quet"])),
@@ -749,7 +762,23 @@ def _checks_p8_doi_voi_mo_hinh(E: dict) -> list[tuple[str, str]]:
     return c
 
 
-def checks_model(M: dict, E: dict | None = None) -> list[tuple[str, str]]:
+def _checks_p8d_hat_giong(D: dict) -> list[tuple[str, str]]:
+    """§6.12 — cau hinh da chot truot cong ① khong-nhan. So lay tu `dang_ky_p8d.json`."""
+    cc = D["can_cu"]
+    t, nk, mh = cc["hat_giong_cu_truot"], cc["nguong_khong_sai_hieu_chuan"], cc["mau_hinh_he_thong"]
+    c = [("MP §6.12 hat giong cu top5", so(t["gia_tri"], 4)),
+         ("MP §6.12 nguong top5", so(t["nguong"], 4)),
+         ("MP §6.12 phan biet", so(t["ty_le_phan_biet"], 4)),
+         ("MP §6.12 trung vi", so(nk["trung_vi"], 4)),
+         ("MP §6.12 xep thu", f"{nk['hat_giong_cu_xep_thu'][0]}/{nk['hat_giong_cu_xep_thu'][1]}"),
+         ("MP §6.12 n qua", f"{nk['n_qua_tren_tong'][0]}/{nk['n_qua_tren_tong'][1]}")]
+    for ten in ("khoi_phat", "tho"):
+        c += [(f"MP §6.12 trung vi [{ten}]", so(mh[ten]["trung_vi_top5"], 4)),
+              (f"MP §6.12 qua [{ten}]", f"{mh[ten]['qua'][0]}/{mh[ten]['qua'][1]}")]
+    return c
+
+
+def checks_model(M: dict, E: dict | None = None, D: dict | None = None) -> list[tuple[str, str]]:
     """§P7 — canh so trong MODEL-PLAN.md voi `model_summary.json` (+ `ensemble.json` §6.11).
 
     ⚠️ CHI canh cau hinh CHINH (contamination 1, nhanh `day_du`, diem `tho`, ma tran `goc`)
@@ -760,6 +789,8 @@ def checks_model(M: dict, E: dict | None = None) -> list[tuple[str, str]]:
     c: list[tuple[str, str]] = []
     if E:
         c += _checks_p8_doi_voi_mo_hinh(E)
+    if D:
+        c += _checks_p8d_hat_giong(D)
     m = M["moc"]
     c += [("MP k dev", vn(m["k_dev"])),
           ("MP nguong dev", pct(m["nguong_dev"], 2)),
@@ -1067,7 +1098,8 @@ CAP = [
                                 HERE / "weakness_summary.json",
                                 ROOT / "phase2-ueba" / "features" / "audit_r2.json",
                                 ROOT / "phase2-ueba" / "features" / "store_summary.json",
-                                ROOT / "phase2-ueba" / "models" / "ket_qua" / "ensemble.json"],
+                                ROOT / "phase2-ueba" / "models" / "ket_qua" / "ensemble.json",
+                                ROOT / "phase2-ueba" / "models" / "ket_qua" / "dang_ky_p8d.json"],
      checks_feature),
     (DOCS / "PROBLEM-DEFINITION.md", [HERE / "problem_def.json",
                                       HERE / "weakness_summary.json"], checks_problem),
@@ -1075,7 +1107,8 @@ CAP = [
     #    TANG MO HINH (no bac mot phan §6.8), nen so cua no phai bi canh o day.
     (DOCS / "MODEL-PLAN.md", [ROOT / "phase2-ueba" / "models" / "ket_qua"
                               / "model_summary.json",
-                              ROOT / "phase2-ueba" / "models" / "ket_qua" / "ensemble.json"],
+                              ROOT / "phase2-ueba" / "models" / "ket_qua" / "ensemble.json",
+                              ROOT / "phase2-ueba" / "models" / "ket_qua" / "dang_ky_p8d.json"],
      checks_model),
     (DOCS / "ENSEMBLE-PLAN.md", [ROOT / "phase2-ueba" / "models" / "ket_qua"
                                  / "ensemble.json"], checks_ensemble),
