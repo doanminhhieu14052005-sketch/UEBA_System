@@ -809,6 +809,8 @@ buộc ngân sách vận hành**. Hai câu khác nhau.
 | `models/bao_cao_gd45.py` → `docs/KET-QUA-GD4-GD5.md` | ★ **output + đánh giá GĐ4/GĐ5 để đọc và quyết định** — tệp `.md` được **sinh tự động** từ `ensemble.json` + ba tệp đăng ký, không con số nào gõ tay. Mạnh hơn `check_doc` *(canh SAU khi gõ)* vì ở đây **không có bước gõ nào để sai** |
 | `models/dinh_bang.py` → `models/ket_qua/dinh_bang.json` | 🔴 **CHẨN ĐOÁN, KHÔNG đăng ký** — đường `p@k` theo `k` cho `copula`/`vae`/`copula+vae`, paired bootstrap theo user ở **9 mốc `k`**. Quét nhiều `k` là **phơi nhiễm so sánh bội**, nên artefact tự mang cờ `loai: chan_doan_KHONG_dang_ky`. `k` của hợp đồng **không đổi** |
 | `models/bao_cao_dinh_bang.py` → `docs/DINH-BANG-VA-GOP.md` | ★ **sinh tự động** từ `dinh_bang.json` — trả lời *"đầu bảng ai tốt hơn"*, và **§2.1 phát hiện `vae`/`F1` dồn cảnh báo vào `ITAdmin`** trong khi `copula` dồn theo tỉ trọng dân số |
+| `models/tang12_max.py` → `models/ket_qua/tang12_max.json` | 🔨 **P8-v2 Tầng 1.2** — `max_percentile` dưới **chính sách vận hành** *(top-N/ngày)*, kèm paired bootstrap **áp lại chính sách trong từng lượt tái lấy mẫu** *(`bootstrap_cap_theo_user` lấy top-`k` **toàn cục**, không dùng được ở đây)*, TTFA, quy TP thêm về insider, bốn làn |
+| **`models/bao_cao_p8v2.py` → [`docs/P8-V2.md`](P8-V2.md)** | ★★ **Tập kết quả RIÊNG của P8-v2**, sinh tự động. Hồ sơ bước 7 **đã đóng** nằm ở tệp này và `KET-QUA-GD4-GD5.md`; **P8-V2.md chỉ chứa việc mở lại**. `dang_ky_p8e.json` **chưa ghi** ⇒ chưa ứng viên nào đủ tư cách thăng cấp |
 | `tests/test_p8_duong_ong.py` | ★ **test đường ống**: điều phối → schema artefact → xuất xứ → hợp đồng nền OOF. Tồn tại vì test **đơn vị** không chứng minh được hàm **được gọi** |
 
 ```bash

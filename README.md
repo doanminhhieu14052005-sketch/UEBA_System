@@ -348,3 +348,19 @@ của trục `goc|rank`. Cấu hình sản xuất chạy ma trận **gốc** vì
 
 **201** pytest · `check_doc` **1.257/1.257** *(nối `dinh_bang.json` + `truc_rank.json` vào cổng)*.
 Chi tiết: `ENSEMBLE-PLAN.md` §7 mục **34–40** · `docs/DINH-BANG-VA-GOP.md`.
+
+---
+
+🔨 **P8-v2 (mở 2026-08-12) — ĐANG CHẠY. Kết quả nằm RIÊNG ở [`docs/P8-V2.md`](docs/P8-V2.md)**,
+sinh tự động, không con số nào gõ tay. Hồ sơ bước 7 **đã đóng** vẫn ở `ENSEMBLE-PLAN.md` +
+`KET-QUA-GD4-GD5.md`; tệp mới **chỉ** chứa việc mở lại.
+
+⚠️ **`dang_ky_p8e.json` chưa ghi** ⇒ chưa ứng viên nào đủ tư cách thăng cấp, và **mọi số trong
+đó đã bị nhìn** nên phải được khai khi đăng ký. Tóm tắt trạng thái:
+
+- ✅ **Tầng 0** — bốn khuyết tật đã sửa. 🔴 Trong đó `+3,01` điểm của tầng risk score **đổi dấu**
+  trên cấu hình thực sự giữ lại *(`ENSEMBLE-PLAN` §7 mục 41)*.
+- ✅ **Tầng 1.2** — `max_percentile` **sống** dưới chính sách vận hành *(top-N/ngày)*: `+4,31`
+  điểm, CI95 loại 0. 🔴 Nhưng **0 insider mới, 0 incident mới**, và **100%** phần tăng là
+  **thêm ngày** của incident `copula` đã bắt — 83/86 là **kb2**. TTFA không cải thiện.
+- ⏳ Backtest 4 chân trời · đăng ký `p8e` · Tầng 2–3.
