@@ -294,10 +294,13 @@ Câu hỏi từ user: *"trong SOC thực tế analyst luôn ưu tiên đầu b�
   **thua 16,00 điểm** ⇒ `+5,85` là **một điểm trên đường dao động**, không phải một lợi thế.
 - ⚠️ Nhưng trực giác chỉ đúng **đối tượng khác**: `vae` **một mình** hơn `copula` ở **5/9** mốc,
   **không đổi dấu lần nào**. Nó vẫn trượt **3/7** rào — tệ hơn cả ensemble (2/7).
-- ★ **Cơ chế**: `F1` là **cổng AND** *(trung bình điều hoà chỉ cao khi cả hai cùng cao)*. Ở
-  `k`=1.230 nó loại **282** ô mà `vae` xếp top-`k`, **90 trong đó là dương** — dập đúng phần
-  `vae` tìm riêng, giữ lại vùng hai mô hình đồng ý, mà vùng đó lại là vùng **dồn cảnh báo**.
-  ⇒ thừa hưởng điểm yếu, không thừa hưởng điểm mạnh.
+- ★ **Cơ chế**: `F1` = **`mean_percentile`** — trung bình **CỘNG**, không phải điều hoà, và
+  **không** phải cổng AND *(cách gọi sai của bản trước, `ENSEMBLE-PLAN` §7 mục 35)*. Nó **pha
+  loãng tín hiệu đơn phương của CẢ HAI phía**: ở `k`=1.230 giữ **51/93** ô dương riêng của
+  `copula` và **40/130** riêng của `vae` ⇒ net so với `copula` chỉ **+2** TP.
+- 🔴 **Nhóm thứ tư**: một ô không thuộc top-`k` của mô hình nào vẫn có thể được ensemble nâng
+  vào. `mean` tiêu **39** suất ở đó *(precision 10,3%)*, `min` tiêu **113** suất *(7,1% — dưới
+  nền `copula`)*, `max` tiêu **0**. Bảng chỉ đếm TP không thấy chi phí này.
 - 🔴 **Phát hiện mới**: `vae`/`F1` dồn vào **`ITAdmin`** *(lift 6,52× ở `k`=100)*, `copula` dồn
   vào `ProductionLineWorker` với lift ≈**1,05×** *(bằng tỉ trọng dân số)*. Ghép với điều 2 —
   đó là **đoán persona**.

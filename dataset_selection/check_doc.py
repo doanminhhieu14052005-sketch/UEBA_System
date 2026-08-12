@@ -1117,9 +1117,26 @@ def checks_ensemble(E: dict, DB: dict | None = None,
         for k in ("25", "581"):
             x = DB["bootstrap_cap"][k]["F1"]["chenh_p_at_k"] * 100
             c.append((f"EP db chenh F1 [k={k}]", so(abs(x), 2)))
-        cl = DB["chong_lan_top_k"]
-        c += [("EP db AND vae bi loai", str(cl["vae_rieng_khong_vao_F1"])),
-              ("EP db AND trong do duong", str(cl["trong_do_la_duong"]))]
+        # ⚠️ Bo hai phep canh `chong_lan_top_k` (282 / 90): §7 muc 35 da duoc viet lai theo
+        #    khung BON LAN, khong con phat bieu bang hai con so do. Chung van nam trong JSON
+        #    de truy xuat. Canh cai tai lieu THAT SU noi, khong canh cai da het duoc dung.
+        tt = DB.get("toan_tu") or {}
+        for ten in ("mean_percentile", "min_percentile", "max_percentile"):
+            m = (tt.get("muc") or {}).get(ten)
+            if not m:
+                continue
+            c.append((f"EP db excess [{ten}]", so(m["persona_excess"]["excess_modal"], 2)))
+            bl = m.get("bon_lan") or {}
+            kb = bl.get("khong_ben_nao")
+            if kb:
+                c.append((f"EP db lan4 alert [{ten}]", str(kb["alert"])))
+                if kb["precision"] is not None:
+                    c.append((f"EP db lan4 prec [{ten}]", pct(kb["precision"], 1)))
+        ct = (DB.get("contamination") or {}).get("toan_dev")
+        if ct:
+            c += [("EP db contam thuc the", pct(ct["1_thuc_the"], 2)),
+                  ("EP db contam nhan ngay", pct(ct["2_nhan_ngay"], 3)),
+                  ("EP db contam o insider", pct(ct["3_o_thuoc_insider"], 2))]
         # muc 38: lift theo role o k=100 — bang chung `ITAdmin`
         for t in ("copula", "vae"):
             d = DB["duong"]["100"][t]

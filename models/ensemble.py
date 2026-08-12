@@ -876,13 +876,33 @@ def _do_hang_doi(dev, hd, kp, k_onset) -> dict:
 
 
 # ------------------------------------------------------------------ P8d
-def chay_rui_ro(dev, cot, dk) -> None:
-    print("\n  P8d — HAI DIEM DAU RA + hang doi duoi TRAN NGAY", flush=True)
+def chay_rui_ro(dev, cot, dk, nen_diem: str = "ensemble_F1") -> None:
+    """Tang rui ro. `nen_diem` chon DIEM NEN ma tang nay chay TREN.
+
+    ⚠️ ⚠️ TAI SAO THAM SO NAY TON TAI. Ban dau ham nay LUON chay tren `s_tt` = ensemble F1.
+       Nhung GD5 da LOAI ensemble; cau hinh giu lai la `copula` don. Nghia la `+3,01` diem,
+       ket luan *"cooldown co hai"*, va lua chon top-N/ngay DEU dung tren mot diem so
+       KHONG CON TON TAI. Do khong phai mot so lac quan — do la mot so cua thi nghiem khac.
+
+    ⚠️ Va viec doi nen KHONG phai "chon lai cau hinh theo ket qua": diem nen duoc quyet
+       boi ket qua GD5 da dang ky truoc, khong boi con so cua chinh tang rui ro.
+
+    ⚠️ Con mot buoc nua CHUA lam (P8-v2 §7): neu chinh sach thang cuoi cung la
+       `max(copula, vae)` thi tang rui ro phai duoc dung tu CHINH diem do, khong phai tu
+       `copula`. Do la ly do ham nay nhan tham so thay vi hardcode lan thu hai.
+    """
+    print(f"\n  P8d — HAI DIEM DAU RA + hang doi duoi TRAN NGAY   [nen = {nen_diem}]",
+          flush=True)
     S = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     if "chinh" not in S:
         raise SystemExit("⛔ chay `--phep chinh` truoc — P8d dung diem cua cau hinh chinh")
     t0 = time.time()
-    p_cop, _p_vae, s_tt = _diem_toan_dev(dev, cot, dk)
+    p_cop, p_vae, s_ens = _diem_toan_dev(dev, cot, dk)
+    NEN = {"ensemble_F1": s_ens, "copula": p_cop, "vae": p_vae,
+           "max_percentile": np.maximum(p_cop, p_vae)}
+    if nen_diem not in NEN:
+        raise SystemExit(f"⛔ nen_diem khong hop le: {nen_diem} (co: {sorted(NEN)})")
+    s_tt = NEN[nen_diem]
 
     rr = dk["rui_ro"]
     q = float(np.quantile(s_tt, rr["phan_vi_q"]))
@@ -899,7 +919,8 @@ def chay_rui_ro(dev, cot, dk) -> None:
     for _, g in dev.assign(_i=np.arange(len(dev)), _s=s_tt).groupby("day", sort=True):
         chi_tt += g.nlargest(tran, "_s")["_i"].tolist()
     chi_tt = np.asarray(sorted(chi_tt))
-    ra = {"q": q, "cau_hinh": rr, "tran_ngay": tran, "k_onset": k_on,
+    ra = {"nen_diem": nen_diem, "nen_diem_md5": dau_van_tay(s_tt),
+          "q": q, "cau_hinh": rr, "tran_ngay": tran, "k_onset": k_on,
           "doi_chung_chi_tuc_thoi": _do_hang_doi(dev, chi_tt, kp, k_on), "dang": {}}
     d0 = ra["doi_chung_chi_tuc_thoi"]
     print(f"     ⭐ DOI CHUNG chi hang tuc thoi (tran {tran}/ngay): {d0['n_canh_bao']:,} canh bao"
@@ -924,7 +945,9 @@ def chay_rui_ro(dev, cot, dk) -> None:
               f"  | tich_luy: p {tl['precision']*100:.2f}%"
               f" onset {tl['onset_recall_n']} incident {tl['incident'][0]}"
               f" kb2 {tl['recall_kich_ban'].get(2, float('nan'))*100:.1f}%", flush=True)
-    _ghi("rui_ro", ra)
+    # ⚠️ Ghi vao KHOA RIENG theo nen, khong de ban `copula` ghi de ban `ensemble_F1`:
+    #    hai ban do la HAI thi nghiem khac nhau, khong phai hai lan chay cua mot thi nghiem.
+    _ghi("rui_ro" if nen_diem == "ensemble_F1" else f"rui_ro__{nen_diem}", ra)
     print(f"\n  ⚠️ `onset_recall_n` la RECALL (trong so canh bao phat ra, phu duoc may ngay"
           f" khoi phat) — KHONG so duoc voi `onset` cua `--phep chinh`, cai do la"
           f" precision@42.")
@@ -1578,6 +1601,11 @@ def main() -> int:
     ap.add_argument("--phep", default=None,
                     help=f"mot hoac nhieu trong {sorted(PHEP)}; "
                          "`all_co_nhan` = moi phep TRU tham_do")
+    # ⚠️ Mac dinh GIU `ensemble_F1` de khong lang le doi y nghia cua artefact cu. Ban
+    #    `copula` phai duoc goi RO RANG va ghi vao khoa rieng `rui_ro__copula`.
+    ap.add_argument("--nen-diem", default="ensemble_F1",
+                    choices=["ensemble_F1", "copula", "vae", "max_percentile"],
+                    help="diem NEN ma tang rui ro chay tren (chi anh huong --phep rui_ro)")
     a = ap.parse_args()
 
     if a.dang_ky:
@@ -1649,7 +1677,10 @@ def main() -> int:
           f" · dang ky {dk['hash_dang_ky'][:16]}…")
 
     for ten in sorted(phep, key=lambda x: THU_TU.index(x)):
-        PHEP[ten](dev, cot, dk)
+        if ten == "rui_ro":
+            PHEP[ten](dev, cot, dk, nen_diem=a.nen_diem)
+        else:
+            PHEP[ten](dev, cot, dk)
     print(f"\n  da ghi {OUT.name}\n")
     return 0
 

@@ -116,20 +116,82 @@ Nếu *"ưu tiên đầu bảng"* là nguyên tắc vận hành thì kết luậ
 ⚠️ Và lưu ý `lift_role` **tự nó cũng phụ thuộc `k`**: ở một số mốc cả ba mô hình cùng cho một con số. Nên rào tập trung đọc ở **một** `k` không mô tả hết hành vi — một điểm yếu của chính guardrail, cần ghi vào §7.
 
 
-## 3. Vì sao `F1` thừa hưởng **điểm yếu** mà không thừa hưởng **điểm mạnh**
+## 3. Năm toán tử hợp nhất — `k` = 1.230
 
 
-Trung bình điều hoà chỉ cao khi **cả hai** phân vị cùng cao — nó là một **cổng AND**. Ở `k` = 1.230:
+> 🔴 **`F1` là `mean_percentile` — trung bình CỘNG phân vị.** Không phải trung bình điều hoà, và **không** phải cổng AND. Bản trước của tệp này gọi sai cả hai. `max_percentile` = `F2`.
 
 
-| | số ô |
-|---|---:|
-| `vae` xếp vào top-`k` nhưng **bị `F1` loại** | **282** |
-| — trong đó là ô **dương** | **90** |
-| `copula` xếp vào top-`k` nhưng bị `F1` loại | 223 |
-| cả ba cùng chọn | 764 |
+> ⚠️ `max_percentile` **đã đăng ký trước** làm giả thuyết `P10'` ngày 2026-08-06. `min_percentile` và `product` thì **không** — chúng là **chẩn đoán**, `eligible_for_promotion: false`.
 
-Cổng AND **dập mất 90 ô dương mà chỉ `vae` tìm ra** — đúng phần thế mạnh — và giữ lại vùng hai mô hình đồng ý, mà vùng đó lại là vùng dồn cảnh báo. Đây là cơ chế của kết quả ở §2.
+
+| toán tử | `p@k` | onset | `top5` | `lift_role` | **`persona_excess`** | role modal | thăng cấp |
+|---|---:|---:|---:|---:|---:|---|:--|
+| `copula` | 24,72% | 9/42 | 9,43% | 1,19× | **1,08×** | Salesman | ✅ |
+| `vae` | 27,72% | 5/42 | 14,80% | 5,55× | **2,48×** | ITAdmin | ✅ |
+| `mean_percentile` | 24,88% | 9/42 | 12,36% | 4,88× | **2,17×** | ITAdmin | ✅ |
+| `max_percentile` | 29,43% | 9/42 | 10,49% | 1,22× | **1,10×** | Salesman | ✅ |
+| `min_percentile` | 23,58% | 8/42 | 14,23% | 5,39× | **2,40×** | ITAdmin | ⊘ chẩn đoán |
+| `product` | 24,80% | 9/42 | 12,44% | 4,90× | **2,18×** | ITAdmin | ⊘ chẩn đoán |
+
+### 3.1 Bốn làn — `alert` · `TP` · `FP` · `precision`
+
+
+> 🔴 Làn thứ tư *(`khong_ben_nao`)* **thiếu ở bản trước**. Số học tự bày: `mean` có 306 TP nhưng ba làn chỉ cộng được 302. Bốn ô dương kia nằm ở một làn mà **không mô hình nào xếp vào top-`k`** — ensemble tự nâng lên.
+
+
+| toán tử | làn | alert | TP | FP | precision | TP theo kịch bản |
+|---|---|---:|---:|---:|---:|---|
+| `mean_percentile` | copula_only | 243 | 51 | 192 | **21,0%** | kb2 51 |
+| `mean_percentile` | challenger_only | 184 | 40 | 144 | **21,7%** | kb1 1 · kb2 39 |
+| `mean_percentile` | ca_hai | 764 | 211 | 553 | **27,6%** | kb1 44 · kb2 160 · kb3 7 |
+| `mean_percentile` | khong_ben_nao | 39 | 4 | 35 | **10,3%** | kb2 4 |
+| `max_percentile` | copula_only | 287 | 66 | 221 | **23,0%** | kb2 66 |
+| `max_percentile` | challenger_only | 228 | 90 | 138 | **39,5%** | kb1 1 · kb2 89 |
+| `max_percentile` | ca_hai | 715 | 206 | 509 | **28,8%** | kb1 44 · kb2 155 · kb3 7 |
+| `max_percentile` | khong_ben_nao | 0 | 0 | 0 | — | — |
+| `min_percentile` | copula_only | 203 | 41 | 162 | **20,2%** | kb2 41 |
+| `min_percentile` | challenger_only | 150 | 30 | 120 | **20,0%** | kb1 1 · kb2 29 |
+| `min_percentile` | ca_hai | 764 | 211 | 553 | **27,6%** | kb1 44 · kb2 160 · kb3 7 |
+| `min_percentile` | khong_ben_nao | 113 | 8 | 105 | **7,1%** | kb2 8 |
+| `product` | copula_only | 243 | 51 | 192 | **21,0%** | kb2 51 |
+| `product` | challenger_only | 183 | 39 | 144 | **21,3%** | kb1 1 · kb2 38 |
+| `product` | ca_hai | 764 | 211 | 553 | **27,6%** | kb1 44 · kb2 160 · kb3 7 |
+| `product` | khong_ben_nao | 40 | 4 | 36 | **10,0%** | kb2 4 |
+
+1. 🔴 **Làn `khong_ben_nao` là cống thoát precision.** `min` tiêu **113/1.230 suất** ở precision **7,1%** — **dưới** nền `copula` 24,72%. `mean` tiêu 39 suất ở 10,3%. `max` tiêu **0**.
+2. ★ Làn `challenger_only` của `max` đạt precision **39,5%** — cao nhất mọi làn của mọi toán tử. Đúng làn mà `mean` đang giết *(giữ 40 thay vì 90 ô dương)*.
+3. ★ Làn `copula_only` của cả ba toán tử là **100% kb2**; kb1 và kb3 **chỉ** xuất hiện ở làn đồng thuận ⇒ **tính bổ trợ nằm trọn ở kb2** — kịch bản chiếm 89,1% ô dương.
+
+
+### 3.2 `persona_excess` — mẫu số đúng là **tỉ lệ tấn công**, không phải dân số
+
+
+| role | tỉ trọng dev | ô dương | **attack lift** | insider | kịch bản |
+|---|---:|---:|---:|---:|---|
+| AdministrativeStaff | 0,1% | 26 | **52,12×** | 1 | kb2×1 |
+| HardwareEngineer | 1,0% | 29 | **4,78×** | 1 | kb2×1 |
+| TestEngineer | 1,9% | 29 | **2,63×** | 2 | kb1×1 · kb2×1 |
+| SystemsEngineer | 1,9% | 28 | **2,50×** | 1 | kb2×1 |
+| ITAdmin | 3,8% | 50 | **2,24×** | 8 | kb1×1 · kb2×1 · kb3×6 |
+| ComputerScientist | 3,3% | 34 | **1,76×** | 2 | kb1×1 · kb2×1 |
+
+`lift_role` hiện tại chia cho **tỉ trọng dân số**. Nhưng tấn công **thật sự** dồn vào vài role — `ITAdmin` có attack lift **2,24×** và chứa **toàn bộ 6 insider kb3**. Nên `vae` bị ghi 5,55× so với trần 2,0× là **so sai mẫu số**; con số đúng là `persona_excess` = **2,48×**.
+
+
+Điều kiện hỗ trợ để một role vào **rào**: **≥ 20** ô dương **và** **≥ 1,0%** ô dev. Role có **0** ô dương → mẫu số bằng 0 → `excess` **không xác định**, tách thành đại lượng chỉ-báo-cáo. **Không làm trơn** — làm trơn sẽ che đúng cái đuôi cần thấy.
+
+
+### 3.3 Contamination — **ba** con số, không phải một
+
+
+| | | |
+|---|---:|---|
+| ① thực thể | **7,19%** | insider trên user |
+| ② **nhãn ngày** | **0,402%** | *cái objective one-class thật sự nhìn* |
+| ③ ô thuộc insider | **4,31%** | kể cả ngày lành *(3,91% là ngày chưa tấn công)* |
+
+🔴 Nói *"dataset 7% insider"* để lập luận về rủi ro của một mô hình one-class là **sai ~18×**. (1) thuc the va (2) nhan ngay KHAC NHAU ~18 lan. Objective one-class nhin (2). Rui ro cua (3) la khac: hypersphere hoc PERSONA insider nhu binh thuong -> GIAM phat hien, khong phai tang FP.
 
 
 ## 3b. Trục `goc | rank` — nó làm gì cho `copula`, và làm gì cho `vae`
@@ -173,7 +235,7 @@ Cổng AND **dập mất 90 ô dương mà chỉ `vae` tìm ra** — đúng ph�
 | **`copula`** | onset **9/42**, phân tán (lift 1,19×) | `p@k` đầu bảng thấp |
 | **`vae`** | `p@k` đầu bảng, phủ **30/42** insider ngay ở `k`=100 | onset **5/42**, dồn (lift 5,55×) |
 
-1. **Hai hàng đợi thay vì gộp điểm** — `hop_nhat.hang_doi_theo_ngay` đã làm đúng việc này cho tức thời/tích luỹ. `copula` gánh onset, `vae` gánh độ phủ, mỗi bên một phần ngân sách. Không gộp thì không có cổng AND để dập. **Rẻ nhất, dùng lại máy móc đã có.**
+1. **Hai hàng đợi thay vì gộp điểm** — `hop_nhat.hang_doi_theo_ngay` đã làm đúng việc này cho tức thời/tích luỹ. `copula` gánh onset, `vae` gánh độ phủ, mỗi bên một phần ngân sách. Không gộp thì không có phép trung bình nào pha loãng. **Rẻ nhất, dùng lại máy móc đã có.**
 2. **Gộp có trần theo user/role** — chặn phần dồn của `vae` tại chỗ, thay vì để nó vào rồi hy vọng `copula` pha loãng.
 3. **Phép gộp khác** (`F2`/`F3`/max/rank-average). ⚠️ `F2` và `F3` đang nằm trong `sensitivity_khong_duoc_thay_chinh` của `dang_ky_p8.json` — chỉ được chạy làm độ nhạy, **không được thăng cấp** nếu không đăng ký lại.
 

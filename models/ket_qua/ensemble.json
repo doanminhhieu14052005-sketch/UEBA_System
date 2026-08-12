@@ -5558,5 +5558,483 @@
     }
    }
   }
+ },
+ "rui_ro__copula": {
+  "nen_diem": "copula",
+  "nen_diem_md5": "73e5109aa5ef",
+  "q": 0.899997230223798,
+  "cau_hinh": {
+   "dang": "R3",
+   "W": 7,
+   "gamma": 0.8,
+   "phan_vi_q": 0.9
+  },
+  "tran_ngay": 3,
+  "k_onset": 42,
+  "doi_chung_chi_tuc_thoi": {
+   "n_canh_bao": 1229,
+   "precision": 0.20097640358014646,
+   "onset_recall_n": 36,
+   "onset_recall_k": 42,
+   "incident": [
+    42,
+    42
+   ],
+   "recall_kich_ban": {
+    "1": 0.8979591836734694,
+    "2": 0.375,
+    "3": 0.6666666666666666
+   },
+   "macro_recall": 0.6465419501133787
+  },
+  "dang": {
+   "R3": {
+    "n_canh_bao": 1229,
+    "precision": 0.19609438567941415,
+    "onset_recall_n": 31,
+    "onset_recall_k": 42,
+    "incident": [
+     42,
+     42
+    ],
+    "recall_kich_ban": {
+     "1": 0.8367346938775511,
+     "2": 0.36538461538461536,
+     "3": 0.8333333333333334
+    },
+    "macro_recall": 0.6784842141984999,
+    "alert_moi_ngay": 2.997560975609756,
+    "max": 3,
+    "theo_hang": {
+     "tuc_thoi": {
+      "n_canh_bao": 615,
+      "precision": 0.23577235772357724,
+      "onset_recall_n": 31,
+      "onset_recall_k": 42,
+      "incident": [
+       42,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.6938775510204082,
+       "2": 0.2,
+       "3": 0.5833333333333334
+      },
+      "macro_recall": 0.4924036281179139
+     },
+     "tich_luy": {
+      "n_canh_bao": 614,
+      "precision": 0.1563517915309446,
+      "onset_recall_n": 0,
+      "onset_recall_k": 42,
+      "incident": [
+       24,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.14285714285714285,
+       "2": 0.16538461538461538,
+       "3": 0.25
+      },
+      "macro_recall": 0.18608058608058609
+     }
+    }
+   },
+   "R1": {
+    "n_canh_bao": 1229,
+    "precision": 0.18144833197721724,
+    "onset_recall_n": 31,
+    "onset_recall_k": 42,
+    "incident": [
+     42,
+     42
+    ],
+    "recall_kich_ban": {
+     "1": 0.6938775510204082,
+     "2": 0.34807692307692306,
+     "3": 0.6666666666666666
+    },
+    "macro_recall": 0.5695403802546659,
+    "alert_moi_ngay": 2.997560975609756,
+    "max": 3,
+    "theo_hang": {
+     "tuc_thoi": {
+      "n_canh_bao": 615,
+      "precision": 0.23577235772357724,
+      "onset_recall_n": 31,
+      "onset_recall_k": 42,
+      "incident": [
+       42,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.6938775510204082,
+       "2": 0.2,
+       "3": 0.5833333333333334
+      },
+      "macro_recall": 0.4924036281179139
+     },
+     "tich_luy": {
+      "n_canh_bao": 614,
+      "precision": 0.1270358306188925,
+      "onset_recall_n": 0,
+      "onset_recall_k": 42,
+      "incident": [
+       18,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.0,
+       "2": 0.14807692307692308,
+       "3": 0.08333333333333333
+      },
+      "macro_recall": 0.07713675213675214
+     }
+    }
+   },
+   "R2": {
+    "n_canh_bao": 1229,
+    "precision": 0.14564686737184704,
+    "onset_recall_n": 31,
+    "onset_recall_k": 42,
+    "incident": [
+     42,
+     42
+    ],
+    "recall_kich_ban": {
+     "1": 0.6938775510204082,
+     "2": 0.2653846153846154,
+     "3": 0.5833333333333334
+    },
+    "macro_recall": 0.5141984999127857,
+    "alert_moi_ngay": 2.997560975609756,
+    "max": 3,
+    "theo_hang": {
+     "tuc_thoi": {
+      "n_canh_bao": 615,
+      "precision": 0.23577235772357724,
+      "onset_recall_n": 31,
+      "onset_recall_k": 42,
+      "incident": [
+       42,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.6938775510204082,
+       "2": 0.2,
+       "3": 0.5833333333333334
+      },
+      "macro_recall": 0.4924036281179139
+     },
+     "tich_luy": {
+      "n_canh_bao": 614,
+      "precision": 0.05537459283387622,
+      "onset_recall_n": 0,
+      "onset_recall_k": 42,
+      "incident": [
+       8,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.0,
+       "2": 0.06538461538461539,
+       "3": 0.0
+      },
+      "macro_recall": 0.021794871794871797
+     }
+    }
+   },
+   "R4": {
+    "n_canh_bao": 1229,
+    "precision": 0.20097640358014646,
+    "onset_recall_n": 36,
+    "onset_recall_k": 42,
+    "incident": [
+     42,
+     42
+    ],
+    "recall_kich_ban": {
+     "1": 0.8979591836734694,
+     "2": 0.375,
+     "3": 0.6666666666666666
+    },
+    "macro_recall": 0.6465419501133787,
+    "alert_moi_ngay": 2.997560975609756,
+    "max": 3,
+    "theo_hang": {
+     "tuc_thoi": {
+      "n_canh_bao": 615,
+      "precision": 0.23577235772357724,
+      "onset_recall_n": 31,
+      "onset_recall_k": 42,
+      "incident": [
+       42,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.6938775510204082,
+       "2": 0.2,
+       "3": 0.5833333333333334
+      },
+      "macro_recall": 0.4924036281179139
+     },
+     "tich_luy": {
+      "n_canh_bao": 614,
+      "precision": 0.16612377850162866,
+      "onset_recall_n": 5,
+      "onset_recall_k": 42,
+      "incident": [
+       27,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.20408163265306123,
+       "2": 0.175,
+       "3": 0.08333333333333333
+      },
+      "macro_recall": 0.15413832199546484
+     }
+    }
+   }
+  }
+ },
+ "rui_ro__max_percentile": {
+  "nen_diem": "max_percentile",
+  "nen_diem_md5": "0e99efbac907",
+  "q": 0.9231006259694217,
+  "cau_hinh": {
+   "dang": "R3",
+   "W": 7,
+   "gamma": 0.8,
+   "phan_vi_q": 0.9
+  },
+  "tran_ngay": 3,
+  "k_onset": 42,
+  "doi_chung_chi_tuc_thoi": {
+   "n_canh_bao": 1229,
+   "precision": 0.2367778681855167,
+   "onset_recall_n": 37,
+   "onset_recall_k": 42,
+   "incident": [
+    42,
+    42
+   ],
+   "recall_kich_ban": {
+    "1": 0.8571428571428571,
+    "2": 0.4653846153846154,
+    "3": 0.5833333333333334
+   },
+   "macro_recall": 0.6352869352869353
+  },
+  "dang": {
+   "R3": {
+    "n_canh_bao": 1229,
+    "precision": 0.305939788445891,
+    "onset_recall_n": 32,
+    "onset_recall_k": 42,
+    "incident": [
+     41,
+     42
+    ],
+    "recall_kich_ban": {
+     "1": 0.7959183673469388,
+     "2": 0.6326923076923077,
+     "3": 0.6666666666666666
+    },
+    "macro_recall": 0.6984257805686377,
+    "alert_moi_ngay": 2.997560975609756,
+    "max": 3,
+    "theo_hang": {
+     "tuc_thoi": {
+      "n_canh_bao": 615,
+      "precision": 0.2894308943089431,
+      "onset_recall_n": 32,
+      "onset_recall_k": 42,
+      "incident": [
+       41,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.7551020408163265,
+       "2": 0.25769230769230766,
+       "3": 0.5833333333333334
+      },
+      "macro_recall": 0.5320425606139891
+     },
+     "tich_luy": {
+      "n_canh_bao": 614,
+      "precision": 0.32247557003257327,
+      "onset_recall_n": 0,
+      "onset_recall_k": 42,
+      "incident": [
+       20,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.04081632653061224,
+       "2": 0.375,
+       "3": 0.08333333333333333
+      },
+      "macro_recall": 0.16638321995464853
+     }
+    }
+   },
+   "R1": {
+    "n_canh_bao": 1229,
+    "precision": 0.27339300244100895,
+    "onset_recall_n": 32,
+    "onset_recall_k": 42,
+    "incident": [
+     41,
+     42
+    ],
+    "recall_kich_ban": {
+     "1": 0.7551020408163265,
+     "2": 0.5596153846153846,
+     "3": 0.6666666666666666
+    },
+    "macro_recall": 0.6604613640327925,
+    "alert_moi_ngay": 2.997560975609756,
+    "max": 3,
+    "theo_hang": {
+     "tuc_thoi": {
+      "n_canh_bao": 615,
+      "precision": 0.2894308943089431,
+      "onset_recall_n": 32,
+      "onset_recall_k": 42,
+      "incident": [
+       41,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.7551020408163265,
+       "2": 0.25769230769230766,
+       "3": 0.5833333333333334
+      },
+      "macro_recall": 0.5320425606139891
+     },
+     "tich_luy": {
+      "n_canh_bao": 614,
+      "precision": 0.25732899022801303,
+      "onset_recall_n": 0,
+      "onset_recall_k": 42,
+      "incident": [
+       19,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.0,
+       "2": 0.3019230769230769,
+       "3": 0.08333333333333333
+      },
+      "macro_recall": 0.1284188034188034
+     }
+    }
+   },
+   "R2": {
+    "n_canh_bao": 1229,
+    "precision": 0.18307567127746135,
+    "onset_recall_n": 32,
+    "onset_recall_k": 42,
+    "incident": [
+     41,
+     42
+    ],
+    "recall_kich_ban": {
+     "1": 0.7551020408163265,
+     "2": 0.34615384615384615,
+     "3": 0.6666666666666666
+    },
+    "macro_recall": 0.5893075178789463,
+    "alert_moi_ngay": 2.997560975609756,
+    "max": 3,
+    "theo_hang": {
+     "tuc_thoi": {
+      "n_canh_bao": 615,
+      "precision": 0.2894308943089431,
+      "onset_recall_n": 32,
+      "onset_recall_k": 42,
+      "incident": [
+       41,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.7551020408163265,
+       "2": 0.25769230769230766,
+       "3": 0.5833333333333334
+      },
+      "macro_recall": 0.5320425606139891
+     },
+     "tich_luy": {
+      "n_canh_bao": 614,
+      "precision": 0.07654723127035831,
+      "onset_recall_n": 0,
+      "onset_recall_k": 42,
+      "incident": [
+       6,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.0,
+       "2": 0.08846153846153847,
+       "3": 0.08333333333333333
+      },
+      "macro_recall": 0.05726495726495726
+     }
+    }
+   },
+   "R4": {
+    "n_canh_bao": 1229,
+    "precision": 0.2367778681855167,
+    "onset_recall_n": 37,
+    "onset_recall_k": 42,
+    "incident": [
+     42,
+     42
+    ],
+    "recall_kich_ban": {
+     "1": 0.8571428571428571,
+     "2": 0.4653846153846154,
+     "3": 0.5833333333333334
+    },
+    "macro_recall": 0.6352869352869353,
+    "alert_moi_ngay": 2.997560975609756,
+    "max": 3,
+    "theo_hang": {
+     "tuc_thoi": {
+      "n_canh_bao": 615,
+      "precision": 0.2894308943089431,
+      "onset_recall_n": 32,
+      "onset_recall_k": 42,
+      "incident": [
+       41,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.7551020408163265,
+       "2": 0.25769230769230766,
+       "3": 0.5833333333333334
+      },
+      "macro_recall": 0.5320425606139891
+     },
+     "tich_luy": {
+      "n_canh_bao": 614,
+      "precision": 0.18403908794788273,
+      "onset_recall_n": 5,
+      "onset_recall_k": 42,
+      "incident": [
+       23,
+       42
+      ],
+      "recall_kich_ban": {
+       "1": 0.10204081632653061,
+       "2": 0.2076923076923077,
+       "3": 0.0
+      },
+      "macro_recall": 0.10324437467294612
+     }
+    }
+   }
+  }
  }
 }

@@ -190,20 +190,83 @@ def main() -> int:
       "cùng cho một con số. Nên rào tập trung đọc ở **một** `k` không mô tả hết hành vi — "
       "một điểm yếu của chính guardrail, cần ghi vào §7.\n")
 
-    # ── 4. cơ chế AND ─────────────────────────────────────────────────────
-    c = D["chong_lan_top_k"]
-    w(f"\n## 3. Vì sao `F1` thừa hưởng **điểm yếu** mà không thừa hưởng **điểm mạnh**\n")
-    w(f"\nTrung bình điều hoà chỉ cao khi **cả hai** phân vị cùng cao — nó là một "
-      f"**cổng AND**. Ở `k` = {n_(c['k'])}:\n")
-    w(f"\n| | số ô |")
-    w("|---|---:|")
-    w(f"| `vae` xếp vào top-`k` nhưng **bị `F1` loại** | **{c['vae_rieng_khong_vao_F1']}** |")
-    w(f"| — trong đó là ô **dương** | **{c['trong_do_la_duong']}** |")
-    w(f"| `copula` xếp vào top-`k` nhưng bị `F1` loại | {c['copula_rieng_khong_vao_F1']} |")
-    w(f"| cả ba cùng chọn | {c['F1_giao_ca_hai']} |")
-    w(f"\nCổng AND **dập mất {c['trong_do_la_duong']} ô dương mà chỉ `vae` tìm ra** — đúng "
-      "phần thế mạnh — và giữ lại vùng hai mô hình đồng ý, mà vùng đó lại là vùng dồn "
-      "cảnh báo. Đây là cơ chế của kết quả ở §2.\n")
+    # ── 3. toán tử hợp nhất ───────────────────────────────────────────────
+    T = D["toan_tu"]
+    kt = n_(T["k"])
+    w(f"\n## 3. Năm toán tử hợp nhất — `k` = {kt}\n")
+    w("\n> 🔴 **`F1` là `mean_percentile` — trung bình CỘNG phân vị.** Không phải trung bình "
+      "điều hoà, và **không** phải cổng AND. Bản trước của tệp này gọi sai cả hai. "
+      "`max_percentile` = `F2`.\n")
+    w(f"\n> ⚠️ `max_percentile` **đã đăng ký trước** làm giả thuyết `P10'` ngày 2026-08-06. "
+      f"`min_percentile` và `product` thì **không** — chúng là **chẩn đoán**, "
+      f"`eligible_for_promotion: false`.\n")
+    w("\n| toán tử | `p@k` | onset | `top5` | `lift_role` | **`persona_excess`** | role modal | thăng cấp |")
+    w("|---|---:|---:|---:|---:|---:|---|:--|")
+    for ten, m in T["muc"].items():
+        pe = m["persona_excess"]
+        ex = f"**{so(pe['excess_modal'])}×**" if pe["excess_modal"] is not None else "—"
+        w(f"| `{ten}` | {pc(m['p_at_k'])}% | {m['onset_n']}/{m['onset_k']} | "
+          f"{pc(m['top5_ty_le'])}% | {so(m['lift_role'])}× | {ex} | "
+          f"{pe['role_modal']} | {'✅' if m['eligible_for_promotion'] else '⊘ chẩn đoán'} |")
+    w("\n### 3.1 Bốn làn — `alert` · `TP` · `FP` · `precision`\n")
+    w("\n> 🔴 Làn thứ tư *(`khong_ben_nao`)* **thiếu ở bản trước**. Số học tự bày: `mean` có "
+      "306 TP nhưng ba làn chỉ cộng được 302. Bốn ô dương kia nằm ở một làn mà **không mô "
+      "hình nào xếp vào top-`k`** — ensemble tự nâng lên.\n")
+    w("\n| toán tử | làn | alert | TP | FP | precision | TP theo kịch bản |")
+    w("|---|---|---:|---:|---:|---:|---|")
+    for ten, m in T["muc"].items():
+        if "bon_lan" not in m:
+            continue
+        for lan in ("copula_only", "challenger_only", "ca_hai", "khong_ben_nao"):
+            v = m["bon_lan"][lan]
+            p = f"**{pc(v['precision'], 1)}%**" if v["precision"] is not None else "—"
+            kbs = " · ".join(f"kb{b} {n}" for b, n in sorted(v["theo_kich_ban"].items())) or "—"
+            w(f"| `{ten}` | {lan} | {v['alert']} | {v['tp']} | {v['fp']} | {p} | {kbs} |")
+    mx = T["muc"]["max_percentile"]["bon_lan"]
+    mn = T["muc"]["min_percentile"]["bon_lan"]
+    me = T["muc"]["mean_percentile"]["bon_lan"]
+    w(f"\n1. 🔴 **Làn `khong_ben_nao` là cống thoát precision.** `min` tiêu "
+      f"**{mn['khong_ben_nao']['alert']}/{n_(T['k'])} suất** ở precision "
+      f"**{pc(mn['khong_ben_nao']['precision'], 1)}%** — **dưới** nền `copula` "
+      f"{pc(T['muc']['copula']['p_at_k'])}%. `mean` tiêu {me['khong_ben_nao']['alert']} suất ở "
+      f"{pc(me['khong_ben_nao']['precision'], 1)}%. `max` tiêu "
+      f"**{mx['khong_ben_nao']['alert']}**.")
+    w(f"2. ★ Làn `challenger_only` của `max` đạt precision "
+      f"**{pc(mx['challenger_only']['precision'], 1)}%** — cao nhất mọi làn của mọi toán tử. "
+      f"Đúng làn mà `mean` đang giết *(giữ {me['challenger_only']['tp']} thay vì "
+      f"{mx['challenger_only']['tp']} ô dương)*.")
+    w("3. ★ Làn `copula_only` của cả ba toán tử là **100% kb2**; kb1 và kb3 **chỉ** xuất hiện "
+      "ở làn đồng thuận ⇒ **tính bổ trợ nằm trọn ở kb2** — kịch bản chiếm 89,1% ô dương.\n")
+
+    w("\n### 3.2 `persona_excess` — mẫu số đúng là **tỉ lệ tấn công**, không phải dân số\n")
+    np_ = D["nen_persona"]
+    w(f"\n| role | tỉ trọng dev | ô dương | **attack lift** | insider | kịch bản |")
+    w("|---|---:|---:|---:|---:|---|")
+    for r, v in sorted(np_["theo_role"].items(), key=lambda t: -t[1]["attack_lift"])[:6]:
+        kbs = " · ".join(f"kb{b}×{n}" for b, n in sorted(v["insider_theo_kich_ban"].items()))
+        w(f"| {r} | {pc(v['ty_trong_dev'], 1)}% | {v['o_duong']} | "
+          f"**{so(v['attack_lift'])}×** | {v['n_insider']} | {kbs or '—'} |")
+    w(f"\n`lift_role` hiện tại chia cho **tỉ trọng dân số**. Nhưng tấn công **thật sự** dồn "
+      f"vào vài role — `ITAdmin` có attack lift **2,24×** và chứa **toàn bộ 6 insider kb3**. "
+      f"Nên `vae` bị ghi 5,55× so với trần 2,0× là **so sai mẫu số**; con số đúng là "
+      f"`persona_excess` = "
+      f"**{so(T['muc']['vae']['persona_excess']['excess_modal'])}×**.\n")
+    ht = T["muc"]["copula"]["persona_excess"]["nguong_ho_tro"]
+    w(f"\nĐiều kiện hỗ trợ để một role vào **rào**: **≥ {ht['o_duong_min']}** ô dương **và** "
+      f"**≥ {pc(ht['ty_trong_min'], 1)}%** ô dev. Role có **0** ô dương → mẫu số bằng 0 → "
+      f"`excess` **không xác định**, tách thành đại lượng chỉ-báo-cáo. **Không làm trơn** — "
+      f"làm trơn sẽ che đúng cái đuôi cần thấy.\n")
+
+    ct = D["contamination"]["toan_dev"]
+    w("\n### 3.3 Contamination — **ba** con số, không phải một\n")
+    w("\n| | | |")
+    w("|---|---:|---|")
+    w(f"| ① thực thể | **{pc(ct['1_thuc_the'])}%** | insider trên user |")
+    w(f"| ② **nhãn ngày** | **{pc(ct['2_nhan_ngay'], 3)}%** | *cái objective one-class thật sự nhìn* |")
+    w(f"| ③ ô thuộc insider | **{pc(ct['3_o_thuoc_insider'])}%** | kể cả ngày lành "
+      f"*({pc(ct['3b_o_insider_ngay_lanh'])}% là ngày chưa tấn công)* |")
+    w(f"\n🔴 Nói *\"dataset 7% insider\"* để lập luận về rủi ro của một mô hình one-class là "
+      f"**sai ~18×**. {D['contamination']['ghi_chu']}\n")
 
     # ── 3b. trục goc | rank ───────────────────────────────────────────────
     # ⚠️ Nguon THU HAI (`truc_rank.json`), sinh o mot TIEN TRINH KHONG NHAN rieng.
@@ -272,7 +335,7 @@ def main() -> int:
       f"/{dd['vae']['onset_k']}**, dồn (lift {so(dd['vae']['lift_role'])}×) |")
     w("\n1. **Hai hàng đợi thay vì gộp điểm** — `hop_nhat.hang_doi_theo_ngay` đã làm đúng "
       "việc này cho tức thời/tích luỹ. `copula` gánh onset, `vae` gánh độ phủ, mỗi bên một "
-      "phần ngân sách. Không gộp thì không có cổng AND để dập. **Rẻ nhất, dùng lại máy móc "
+      "phần ngân sách. Không gộp thì không có phép trung bình nào pha loãng. **Rẻ nhất, dùng lại máy móc "
       "đã có.**")
     w("2. **Gộp có trần theo user/role** — chặn phần dồn của `vae` tại chỗ, thay vì để nó "
       "vào rồi hy vọng `copula` pha loãng.")
