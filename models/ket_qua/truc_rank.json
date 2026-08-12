@@ -1,0 +1,99 @@
+{
+ "loai": "sang_KHONG_NHAN",
+ "muc_dich": "Truc `goc|rank`: (1) `copula/rank` co khac `copula/goc` khong; (2) `rank` co go duoc benh don canh bao cua `vae` khong.",
+ "khong_do": {
+  "lift_role": "can `panel.role_tinh()` -> phai nap bang CO NHAN. `tap_trung_khong_nhan` cam dua no vao cong nay."
+ },
+ "lat_cat": {
+  "nguon": "y het GD4 — phan vi 0,40/0,70/0,78",
+  "fit": 99802,
+  "history": 12311,
+  "probe": 32303,
+  "k_B5": 275
+ },
+ "nguong_top5": 0.25,
+ "vae_seed": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "vae_epochs": 1000,
+ "copula": {
+  "ca_nhan/tho": {
+   "spearman": 0.9989093111377522,
+   "top_k_trung": 272,
+   "k": 275,
+   "top_k_trung_ty_le": 0.9890909090909091,
+   "top5_goc": 0.28,
+   "top5_rank": 0.27636363636363637,
+   "dat_goc": false,
+   "dat_rank": false,
+   "n_user_goc": 113,
+   "n_user_rank": 113
+  },
+  "ca_nhan/khoi_phat": {
+   "spearman": 0.9945907335936627,
+   "top_k_trung": 269,
+   "k": 275,
+   "top_k_trung_ty_le": 0.9781818181818182,
+   "top5_goc": 0.20363636363636364,
+   "top5_rank": 0.20727272727272728,
+   "dat_goc": true,
+   "dat_rank": true,
+   "n_user_goc": 120,
+   "n_user_rank": 121
+  },
+  "day_du/tho": {
+   "spearman": 0.9990913668812251,
+   "top_k_trung": 273,
+   "k": 275,
+   "top_k_trung_ty_le": 0.9927272727272727,
+   "top5_goc": 0.24,
+   "top5_rank": 0.24,
+   "dat_goc": true,
+   "dat_rank": true,
+   "n_user_goc": 106,
+   "n_user_rank": 106
+  },
+  "day_du/khoi_phat": {
+   "spearman": 0.9965371702601246,
+   "top_k_trung": 275,
+   "k": 275,
+   "top_k_trung_ty_le": 1.0,
+   "top5_goc": 0.14545454545454545,
+   "top5_rank": 0.14545454545454545,
+   "dat_goc": true,
+   "dat_rank": true,
+   "n_user_goc": 117,
+   "n_user_rank": 117
+  }
+ },
+ "vae": {
+  "ca_nhan/tho": {
+   "spearman": 0.9110356679649647,
+   "top_k_trung": 153,
+   "k": 275,
+   "top_k_trung_ty_le": 0.5563636363636364,
+   "top5_goc": 0.2690909090909091,
+   "top5_rank": 0.19636363636363635,
+   "dat_goc": false,
+   "dat_rank": true,
+   "n_user_goc": 102,
+   "n_user_rank": 118
+  },
+  "ca_nhan/khoi_phat": {
+   "spearman": 0.67112796320672,
+   "top_k_trung": 157,
+   "k": 275,
+   "top_k_trung_ty_le": 0.5709090909090909,
+   "top5_goc": 0.1781818181818182,
+   "top5_rank": 0.11636363636363636,
+   "dat_goc": true,
+   "dat_rank": true,
+   "n_user_goc": 119,
+   "n_user_rank": 133
+  }
+ }
+}

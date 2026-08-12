@@ -952,12 +952,17 @@ def checks_model(M: dict, E: dict | None = None, D: dict | None = None) -> list[
     return c
 
 
-def checks_ensemble(E: dict, DB: dict | None = None) -> list[tuple[str, str]]:
+def checks_ensemble(E: dict, DB: dict | None = None,
+                    TR: dict | None = None) -> list[tuple[str, str]]:
     """§P8 — canh so trong ENSEMBLE-PLAN.md voi `models/ket_qua/ensemble.json`.
 
     ⚠️ CHI canh khoa DA CO. P8 chay theo tung phep (`--phep chinh` / `rui_ro` / `backtest`)
     nen giua chung JSON thieu khoa la binh thuong — canh khoa chua chay se bien mot cong
     dung thanh mot canh bao gia, dung loi ma `checks_model` da ghi chu tu P7b.
+
+    ⚠️ `TR` = `truc_rank.json` — nguon THU BA, them 2026-08-12. §7 muc 39 go tay dai
+    Spearman va ti le trung top-k cua `copula/goc` vs `copula/rank`; day la CAN CU de bac
+    cach doc *"truc rank la thu duy nhat mua duoc gi"*, nen no phai bi canh.
 
     ⚠️ `DB` = `dinh_bang.json` — nguon THU HAI, them 2026-08-12. §7 muc 34-38 gõ tay mot
     loat so LAY TU nguon do (duong `p@k`, cong AND, lift theo role). Khong noi vao day thi
@@ -1120,6 +1125,16 @@ def checks_ensemble(E: dict, DB: dict | None = None) -> list[tuple[str, str]]:
             d = DB["duong"]["100"][t]
             c += [(f"EP db lift k100 [{t}]", so(d["lift_role"], 2)),
                   (f"EP db role k100 [{t}]", d["role_tap_trung_nhat"])]
+
+    # ── §7 muc 39: `copula/rank` ≡ `copula/goc` ────────────────────────────────
+    if TR:
+        rho = [r["spearman"] for r in TR["copula"].values()]
+        tl = [r["top_k_trung_ty_le"] for r in TR["copula"].values()]
+        # ⚠️ Canh DAI (min/max), vi tai lieu viet "0,9946-0,9991" chu khong liet ke 4 so.
+        c += [("EP tr copula rho min", so(min(rho), 4)),
+              ("EP tr copula rho max", so(max(rho), 4)),
+              ("EP tr copula trung min", pct(min(tl), 1)),
+              ("EP tr copula trung max", pct(max(tl), 1))]
     return c
 
 
@@ -1161,7 +1176,9 @@ CAP = [
     (DOCS / "ENSEMBLE-PLAN.md", [ROOT / "phase2-ueba" / "models" / "ket_qua"
                                  / "ensemble.json",
                                  ROOT / "phase2-ueba" / "models" / "ket_qua"
-                                 / "dinh_bang.json"], checks_ensemble),
+                                 / "dinh_bang.json",
+                                 ROOT / "phase2-ueba" / "models" / "ket_qua"
+                                 / "truc_rank.json"], checks_ensemble),
 ]
 
 

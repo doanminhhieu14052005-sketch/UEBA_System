@@ -153,7 +153,7 @@ Nhánh đã loại: `copula+vae+X1` — theo `dang_ky_p8c` mục 1.
 ⚠️ `ENSEMBLE-PLAN` §7 **mục 1** đã cảnh báo đúng điều này từ 2026-08-06 và dẫn đúng `hbos` làm ví dụ. Bản sửa khi đó là **thêm cổng ①**. Nó chỉ đổi *"chọn mô hình hỏng"* thành *"chọn mô hình yếu nhưng ổn định"*.
 
 
-**4. Một tia sáng, và nó KHÔNG được dùng.** Trục `rank` mua được **+0,73** điểm — thứ duy nhất trong bảng ablation có dấu dương, và đúng chiều giả thuyết §6.8. Nhưng `eligible_for_promotion: false` gắn **cùng dòng với con số**. Thăng cấp nó bây giờ là tìm cấu hình bằng nhãn — R3 cấm. Muốn dùng thì **đăng ký lại và đo trên dữ liệu chưa chạm**: việc của P10.
+**4. Dòng `→ rank`: `+0,73` điểm — 🔴 KHÔNG phải một cải thiện.** Đây từng được đọc là *"tia sáng duy nhất"*. Phép đo ngày 2026-08-12 bác cách đọc đó: `copula/rank` và `copula/goc` là **gần như cùng một mô hình** *(Spearman 0,9946–0,9991, trùng top-`k` 97,8–100%)*, vì copula Gauss = điểm chuẩn tắc `Φ⁻¹` của **thứ hạng biên** — nó **đã là** một phép đổi thứ hạng, nên `rank(rank(x)) = rank(x)`. Chênh đó ở `k`=1.230 tương đương **≈9 ô**, đúng quy mô nhiễu của **quy ước đồng hạng**. ⇒ Bảng ablation **không** còn dòng nào dương. Chi tiết: `ENSEMBLE-PLAN.md` §7 mục 39 và `DINH-BANG-VA-GOP.md`.
 
 
 ---

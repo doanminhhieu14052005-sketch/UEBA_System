@@ -205,6 +205,60 @@ def main() -> int:
       "phần thế mạnh — và giữ lại vùng hai mô hình đồng ý, mà vùng đó lại là vùng dồn "
       "cảnh báo. Đây là cơ chế của kết quả ở §2.\n")
 
+    # ── 3b. trục goc | rank ───────────────────────────────────────────────
+    # ⚠️ Nguon THU HAI (`truc_rank.json`), sinh o mot TIEN TRINH KHONG NHAN rieng.
+    #    Vang thi bo qua muc nay — khong duoc bia, va cung khong duoc no.
+    TR = RA / "truc_rank.json"
+    if TR.exists():
+        R = json.loads(TR.read_text(encoding="utf-8"))
+        lc, ngt = R["lat_cat"], R["nguong_top5"]
+        w("\n## 3b. Trục `goc | rank` — nó làm gì cho `copula`, và làm gì cho `vae`\n")
+        w(f"\n*(lát cắt **{lc['nguon']}** · fit {n_(lc['fit'])} · probe {n_(lc['probe'])} · "
+          f"`k` = {lc['k_B5']} · **KHÔNG NHÃN** · `vae` {len(R['vae_seed'])} seed)*\n")
+        w(f"\n> ⚠️ **`lift_role` KHÔNG đo được ở đây**: {R['khong_do']['lift_role']}\n")
+        w("\n| | Spearman goc↔rank | trùng top-`k` | `top5` goc | `top5` rank | cổng "
+          f"(≤ {so(ngt, 2)}) |")
+        w("|---|---:|---:|---:|---:|:---|")
+        for mh in ("copula", "vae"):
+            for ten, r in R[mh].items():
+                w(f"| `{mh}/{ten}` | {so(r['spearman'], 6)} | "
+                  f"{r['top_k_trung']}/{r['k']} *({pc(r['top_k_trung_ty_le'], 1)}%)* | "
+                  f"{so(r['top5_goc'], 4)} | **{so(r['top5_rank'], 4)}** | "
+                  f"{'đạt' if r['dat_goc'] else '**trượt**'} → "
+                  f"{'**đạt**' if r['dat_rank'] else '**trượt**'} |")
+        cp = R["copula"]["ca_nhan/tho"]
+        w(f"\n**`copula`: `rank` là một phép KHÔNG LÀM GÌ.** Spearman "
+          f"{so(cp['spearman'], 6)}, trùng top-`k` {pc(cp['top_k_trung_ty_le'], 1)}%. Lý do là "
+          "**cấu tạo**: copula Gauss = điểm chuẩn tắc `Φ⁻¹` của **thứ hạng biên** + "
+          "Mahalanobis — nó **đã là** một phép đổi thứ hạng, nên bôi thêm `MaTranThuHang` là "
+          "`rank(rank(x)) = rank(x)`. ⇒ Dòng ablation `→ rank` `+0,73` điểm ở `k`=1.230 "
+          "(**≈9 ô**) đo một **quy ước phá hoà**, không đo một cải thiện. "
+          "*(`ENSEMBLE-PLAN.md` §7 mục 39)*\n")
+        vt = R["vae"]["ca_nhan/tho"]
+        w(f"\n**`vae`: `rank` là một mô hình KHÁC.** Spearman {so(vt['spearman'], 6)}, chỉ "
+          f"trùng {pc(vt['top_k_trung_ty_le'], 1)}% đầu bảng — và `top5` "
+          f"**{so(vt['top5_goc'], 4)} → {so(vt['top5_rank'], 4)}**"
+          + (", tức từ **trượt** cổng thành **đạt**.\n" if (not vt["dat_goc"]) and vt["dat_rank"]
+             else ".\n"))
+        w("\nĐiều này **không ngẫu nhiên**: `co_ban.MaTranThuHang` sinh ra vì 59 cột `rz_*` "
+          "chiếm **98,4%** phương sai, nên mọi mô hình dựa trên **khoảng cách** chỉ thực sự "
+          "dùng 59/88 cột — và docstring của nó liệt kê rõ *\"và cả VAE nếu dùng loss MSE "
+          "trần\"*. `vae` **là** mô hình phép đổi này được thiết kế để cứu. Mà GĐ4 đo trục "
+          "`goc|rank` trên **7 mô hình không có `vae`** (`vae_mien_cong_1`) ⇒ **ô trống của "
+          "bảng rơi đúng vào mô hình đang trượt vì dồn cảnh báo.**\n")
+        w("\n⚠️ Cái này **chưa** chứng minh được gì về `p@k` hay `onset` — cả hai cần nhãn. "
+          "Và `rank` **sẽ không** sửa `onset` của `vae`: đó là tính chất **thời điểm**, không "
+          "phải **thang đo**.\n")
+        # ⚠️ ⚠️ Ghi lai chenh giua SANG 1 SEED va ban 5 seed. Neu khong ghi thi lan sau lai
+        #    co nguoi trich con so cua phep sang lam ket qua — dung lop loi ma ca §7 dang ke.
+        w(f"\n🟡 **Phép sàng 1 seed đã phóng đại.** Lượt sàng rẻ cho `vae/ca_nhan/tho` "
+          f"`top5` **0,2800 → 0,1418** *(giảm 49%)*; đường ống sản xuất "
+          f"**{len(R['vae_seed'])} seed** cho **{so(vt['top5_goc'], 4)} → "
+          f"{so(vt['top5_rank'], 4)}** *(giảm "
+          f"{pc(1 - vt['top5_rank'] / vt['top5_goc'], 0)}%)*. Gộp seed **tự nó đã phân tán "
+          f"bớt**, nên phần `rank` đóng góp nhỏ hơn con số sàng. Kết cục cổng **không đổi** "
+          f"— vẫn là trượt → đạt — nhưng **con số của phép sàng không được trích dẫn**.\n")
+
     # ── 5. hướng nghiên cứu ───────────────────────────────────────────────
     w("\n## 4. Ba hướng khai thác mạnh / bù yếu\n")
     w("\n| | mạnh | yếu |")

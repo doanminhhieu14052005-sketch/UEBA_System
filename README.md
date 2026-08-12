@@ -276,8 +276,8 @@ bất ổn**, nhưng đo **yếu** thì cần **nhãn** — mà GĐ4 theo thiế
 `copula` nhất"* và *"tệ nhất"* thường **cùng một hướng**. `X1` qua cổng với `ρ` **0,9859**:
 **rất ổn định, và ổn định ở chỗ sai**.
 
-★ Ablation (OOF, không được thăng cấp): trục **`rank`** là thứ duy nhất mua được gì — **+0,73**
-điểm, đúng chiều giả thuyết §6.8. Muốn dùng thì phải đăng ký lại và đo trên dữ liệu chưa chạm — **P10**.
+~~★ Ablation (OOF, không được thăng cấp): trục **`rank`** là thứ duy nhất mua được gì — **+0,73**
+điểm.~~ 🔴 **Đã bị bác ngày 2026-08-12** — xem mục nhật ký dưới và `ENSEMBLE-PLAN.md` §7 mục 39.
 
 **200** pytest · `check_doc` **1.241/1.241** · sáu phép của P8 đã chạy đủ.
 Chi tiết: `ENSEMBLE-PLAN.md` §6.13 + §7 mục 33.
@@ -308,5 +308,40 @@ Câu hỏi từ user: *"trong SOC thực tế analyst luôn ưu tiên đầu b�
 Hướng nghiên cứu mở ra: **hai hàng đợi** *(`copula` gánh onset, `vae` gánh độ phủ)* thay vì gộp
 điểm — dùng lại `hang_doi_theo_ngay`. **Chưa đăng ký, chưa chạy.**
 
-**201** pytest · `check_doc` **1.253/1.253** *(nối `dinh_bang.json` vào cổng)*.
-Chi tiết: `ENSEMBLE-PLAN.md` §7 mục **34–38**.
+---
+
+**Trục `goc | rank` (2026-08-12) — một đường bị đọc sai, và một ô trống nằm đúng chỗ.**
+
+Câu hỏi từ user: *"ensemble đang dùng ma trận gốc, vậy trục `rank` cũng là một hướng, đừng lãng
+phí"*. Đo, **không nhãn**, trên đúng lát cắt GĐ4 *(`models/truc_rank.py` → `truc_rank.json`)*:
+
+🔴 **`copula/rank` ≡ `copula/goc` — trục này chưa bao giờ mua được gì cho `copula`.** Spearman
+**0,9946–0,9991** trên cả 4 tổ hợp, trùng top-`k` **97,8% – 100,0%**. Lý do là **cấu tạo**: copula
+Gauss = `Φ⁻¹` của **thứ hạng biên** + Mahalanobis, nên `rank(rank(x)) = rank(x)`. ⇒ Dòng ablation
+`→ rank` **`+0,73`** điểm ở `k`=1.230 (**≈9 ô**) đo một **quy ước phá hoà**. Bảng ablation
+**không còn dòng nào dương**. Bốn tài liệu đã khẳng định ngược lại — đã sửa cả bốn.
+
+★ **Nhưng ô trống của bảng rơi đúng vào `vae`.** `co_ban.MaTranThuHang` sinh ra vì 59 cột `rz_*`
+chiếm **98,4%** phương sai, và docstring của nó liệt kê rõ *"và cả VAE nếu dùng loss MSE trần"* —
+tức `vae` **là** mô hình phép đổi này được thiết kế để cứu. Mà GĐ4 đo trục `goc|rank` trên **7 mô
+hình không có `vae`** (`vae_mien_cong_1`). Đo bù, 5 seed, không nhãn:
+
+| | Spearman goc↔rank | trùng top-`k` | `top5` | cổng ≤ 0,25 |
+|---|---:|---:|---:|:---|
+| `copula/ca_nhan/tho` | 0,998909 | 272/275 | 0,2800 → 0,2764 | trượt → trượt |
+| **`vae/ca_nhan/tho`** | **0,911036** | **153/275** | **0,2691 → 0,1964** | **trượt → đạt** |
+| `vae/ca_nhan/khoi_phat` | 0,671128 | 157/275 | 0,1782 → 0,1164 | đạt → đạt |
+
+`rank` biến `vae` thành **một mô hình khác thật** — chỉ **55,6%** đầu bảng trùng nhau — và đưa nó
+**qua** cổng dồn cảnh báo. 🟡 Phép sàng 1 seed trước đó cho `0,2800 → 0,1418` *(−49%)*; bản 5 seed
+chỉ **−27%**: gộp seed tự nó đã phân tán bớt, **không trích số của phép sàng**.
+
+⚠️ Chưa chứng minh gì về `p@k`/`onset` — cả hai cần nhãn. `lift_role` *(rào `vae` trượt nặng nhất,
+**5,55×**)* **không đo được** ở tiến trình không nhãn: nó cần `panel.role_tinh()`. Và `rank` **sẽ
+không** sửa `onset` 5/42 của `vae` — đó là tính chất **thời điểm**, không phải **thang đo**.
+
+🔴 **`CHINH["ma_tran"] = "nghiem_ngat"` là tham số đăng ký không ai đọc** — và không phải giá trị
+của trục `goc|rank`. Cấu hình sản xuất chạy ma trận **gốc** vì không có gì bắt nó chạy khác.
+
+**201** pytest · `check_doc` **1.257/1.257** *(nối `dinh_bang.json` + `truc_rank.json` vào cổng)*.
+Chi tiết: `ENSEMBLE-PLAN.md` §7 mục **34–40** · `docs/DINH-BANG-VA-GOP.md`.

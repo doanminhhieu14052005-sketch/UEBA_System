@@ -132,6 +132,39 @@ Trung bình điều hoà chỉ cao khi **cả hai** phân vị cùng cao — nó
 Cổng AND **dập mất 90 ô dương mà chỉ `vae` tìm ra** — đúng phần thế mạnh — và giữ lại vùng hai mô hình đồng ý, mà vùng đó lại là vùng dồn cảnh báo. Đây là cơ chế của kết quả ở §2.
 
 
+## 3b. Trục `goc | rank` — nó làm gì cho `copula`, và làm gì cho `vae`
+
+
+*(lát cắt **y het GD4 — phan vi 0,40/0,70/0,78** · fit 99.802 · probe 32.303 · `k` = 275 · **KHÔNG NHÃN** · `vae` 5 seed)*
+
+
+> ⚠️ **`lift_role` KHÔNG đo được ở đây**: can `panel.role_tinh()` -> phai nap bang CO NHAN. `tap_trung_khong_nhan` cam dua no vao cong nay.
+
+
+| | Spearman goc↔rank | trùng top-`k` | `top5` goc | `top5` rank | cổng (≤ 0,25) |
+|---|---:|---:|---:|---:|:---|
+| `copula/ca_nhan/tho` | 0,998909 | 272/275 *(98,9%)* | 0,2800 | **0,2764** | **trượt** → **trượt** |
+| `copula/ca_nhan/khoi_phat` | 0,994591 | 269/275 *(97,8%)* | 0,2036 | **0,2073** | đạt → **đạt** |
+| `copula/day_du/tho` | 0,999091 | 273/275 *(99,3%)* | 0,2400 | **0,2400** | đạt → **đạt** |
+| `copula/day_du/khoi_phat` | 0,996537 | 275/275 *(100,0%)* | 0,1455 | **0,1455** | đạt → **đạt** |
+| `vae/ca_nhan/tho` | 0,911036 | 153/275 *(55,6%)* | 0,2691 | **0,1964** | **trượt** → **đạt** |
+| `vae/ca_nhan/khoi_phat` | 0,671128 | 157/275 *(57,1%)* | 0,1782 | **0,1164** | đạt → **đạt** |
+
+**`copula`: `rank` là một phép KHÔNG LÀM GÌ.** Spearman 0,998909, trùng top-`k` 98,9%. Lý do là **cấu tạo**: copula Gauss = điểm chuẩn tắc `Φ⁻¹` của **thứ hạng biên** + Mahalanobis — nó **đã là** một phép đổi thứ hạng, nên bôi thêm `MaTranThuHang` là `rank(rank(x)) = rank(x)`. ⇒ Dòng ablation `→ rank` `+0,73` điểm ở `k`=1.230 (**≈9 ô**) đo một **quy ước phá hoà**, không đo một cải thiện. *(`ENSEMBLE-PLAN.md` §7 mục 39)*
+
+
+**`vae`: `rank` là một mô hình KHÁC.** Spearman 0,911036, chỉ trùng 55,6% đầu bảng — và `top5` **0,2691 → 0,1964**, tức từ **trượt** cổng thành **đạt**.
+
+
+Điều này **không ngẫu nhiên**: `co_ban.MaTranThuHang` sinh ra vì 59 cột `rz_*` chiếm **98,4%** phương sai, nên mọi mô hình dựa trên **khoảng cách** chỉ thực sự dùng 59/88 cột — và docstring của nó liệt kê rõ *"và cả VAE nếu dùng loss MSE trần"*. `vae` **là** mô hình phép đổi này được thiết kế để cứu. Mà GĐ4 đo trục `goc|rank` trên **7 mô hình không có `vae`** (`vae_mien_cong_1`) ⇒ **ô trống của bảng rơi đúng vào mô hình đang trượt vì dồn cảnh báo.**
+
+
+⚠️ Cái này **chưa** chứng minh được gì về `p@k` hay `onset` — cả hai cần nhãn. Và `rank` **sẽ không** sửa `onset` của `vae`: đó là tính chất **thời điểm**, không phải **thang đo**.
+
+
+🟡 **Phép sàng 1 seed đã phóng đại.** Lượt sàng rẻ cho `vae/ca_nhan/tho` `top5` **0,2800 → 0,1418** *(giảm 49%)*; đường ống sản xuất **5 seed** cho **0,2691 → 0,1964** *(giảm 27%)*. Gộp seed **tự nó đã phân tán bớt**, nên phần `rank` đóng góp nhỏ hơn con số sàng. Kết cục cổng **không đổi** — vẫn là trượt → đạt — nhưng **con số của phép sàng không được trích dẫn**.
+
+
 ## 4. Ba hướng khai thác mạnh / bù yếu
 
 

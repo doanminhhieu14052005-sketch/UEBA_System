@@ -214,12 +214,24 @@ def main() -> int:
     ab = cm["ablation"]
     rk = [x for k2, x in ab.items() if "rank" in k2]
     if rk and rk[0].get("delta_so_voi_dong_tren"):
-        w(f"\n**4. Một tia sáng, và nó KHÔNG được dùng.** Trục `rank` mua được "
-          f"**{sg(rk[0]['delta_so_voi_dong_tren']['p_at_k'] * 100)}** điểm — thứ duy nhất "
-          f"trong bảng ablation có dấu dương, và đúng chiều giả thuyết §6.8. Nhưng "
-          f"`eligible_for_promotion: false` gắn **cùng dòng với con số**. Thăng cấp nó bây giờ "
-          f"là tìm cấu hình bằng nhãn — R3 cấm. Muốn dùng thì **đăng ký lại và đo trên dữ liệu "
-          f"chưa chạm**: việc của P10.\n")
+        # ⚠️ `_k` phai tinh RIENG. Cac literal f-string lien ke duoc gop THANH MOT truoc khi
+        #    `.replace(",", ".")` chay, nen viet `f"...{k:,}".replace(",", ".")` o cuoi mot
+        #    cum se an luon dau phay THAP PHAN cua ca doan (`+0,73` -> `+0.73`).
+        _k = f"{cm['k']:,}".replace(",", ".")
+        # ⚠️ ⚠️ Ban truoc cua doan nay goi dong `→ rank` la *"mot tia sang"* va *"thu duy
+        #    nhat trong bang ablation co dau duong"*. **DA BI BAC 2026-08-12** (§7 muc 39):
+        #    `copula/rank` va `copula/goc` gan nhu CUNG MOT MO HINH — Spearman 0,9946-0,9991
+        #    — vi copula Gauss DA la mot phep doi thu hang. Delta duoi day la nhieu cua quy
+        #    uoc dong hang, khong phai mot cai thien. Giu con so, doi cach doc.
+        w(f"\n**4. Dòng `→ rank`: `{sg(rk[0]['delta_so_voi_dong_tren']['p_at_k'] * 100)}` "
+          f"điểm — 🔴 KHÔNG phải một cải thiện.** Đây từng được đọc là *\"tia sáng duy nhất\"*. "
+          f"Phép đo ngày 2026-08-12 bác cách đọc đó: `copula/rank` và `copula/goc` là **gần "
+          f"như cùng một mô hình** *(Spearman 0,9946–0,9991, trùng top-`k` 97,8–100%)*, vì "
+          f"copula Gauss = điểm chuẩn tắc `Φ⁻¹` của **thứ hạng biên** — nó **đã là** một phép "
+          f"đổi thứ hạng, nên `rank(rank(x)) = rank(x)`. Chênh đó ở `k`={_k} tương "
+          f"đương **≈9 ô**, đúng quy mô nhiễu của **quy ước đồng hạng**. ⇒ Bảng ablation "
+          f"**không** còn dòng nào dương. Chi tiết: `ENSEMBLE-PLAN.md` §7 mục 39 và "
+          f"`DINH-BANG-VA-GOP.md`.\n")
 
     w("\n---\n")
     w("\n## Cần bạn quyết\n")
