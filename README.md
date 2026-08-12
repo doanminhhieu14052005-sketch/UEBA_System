@@ -281,3 +281,32 @@ bất ổn**, nhưng đo **yếu** thì cần **nhãn** — mà GĐ4 theo thiế
 
 **200** pytest · `check_doc` **1.241/1.241** · sáu phép của P8 đã chạy đủ.
 Chi tiết: `ENSEMBLE-PLAN.md` §6.13 + §7 mục 33.
+
+---
+
+**Chẩn đoán "đầu bảng" (2026-08-12) — một phản biện đúng hướng nhưng sai đối tượng.**
+
+Câu hỏi từ user: *"trong SOC thực tế analyst luôn ưu tiên đầu bảng, mà ensemble xếp hạng tốt hơn
+ở đầu bảng, vậy vẫn chọn được"* — dựa trên `+5,85` điểm ở `k`=581. Kiểm bằng cách quét **9 mốc
+`k`** với paired bootstrap theo user *(`docs/DINH-BANG-VA-GOP.md`, sinh tự động)*:
+
+- Chênh `F1 − copula` **đổi dấu 5 lần**, chỉ có bằng chứng ở **1/9** mốc, và ở `k`=25 ensemble
+  **thua 16,00 điểm** ⇒ `+5,85` là **một điểm trên đường dao động**, không phải một lợi thế.
+- ⚠️ Nhưng trực giác chỉ đúng **đối tượng khác**: `vae` **một mình** hơn `copula` ở **5/9** mốc,
+  **không đổi dấu lần nào**. Nó vẫn trượt **3/7** rào — tệ hơn cả ensemble (2/7).
+- ★ **Cơ chế**: `F1` là **cổng AND** *(trung bình điều hoà chỉ cao khi cả hai cùng cao)*. Ở
+  `k`=1.230 nó loại **282** ô mà `vae` xếp top-`k`, **90 trong đó là dương** — dập đúng phần
+  `vae` tìm riêng, giữ lại vùng hai mô hình đồng ý, mà vùng đó lại là vùng **dồn cảnh báo**.
+  ⇒ thừa hưởng điểm yếu, không thừa hưởng điểm mạnh.
+- 🔴 **Phát hiện mới**: `vae`/`F1` dồn vào **`ITAdmin`** *(lift 6,52× ở `k`=100)*, `copula` dồn
+  vào `ProductionLineWorker` với lift ≈**1,05×** *(bằng tỉ trọng dân số)*. Ghép với điều 2 —
+  đó là **đoán persona**.
+- 🔴 `lift_role` đọc ở **một** `k` là không đủ: ở `k`=581 cả ba mô hình cùng cho 1,19×.
+- 🔴 **Tầng rủi ro P8d đo trên ensemble F1 — cấu hình đã bị GĐ5 loại.** Phải đo lại trên
+  `copula` đơn; điểm đã cache nên rẻ. **Chưa làm.**
+
+Hướng nghiên cứu mở ra: **hai hàng đợi** *(`copula` gánh onset, `vae` gánh độ phủ)* thay vì gộp
+điểm — dùng lại `hang_doi_theo_ngay`. **Chưa đăng ký, chưa chạy.**
+
+**201** pytest · `check_doc` **1.253/1.253** *(nối `dinh_bang.json` vào cổng)*.
+Chi tiết: `ENSEMBLE-PLAN.md` §7 mục **34–38**.

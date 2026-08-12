@@ -1,0 +1,737 @@
+{
+ "loai": "chan_doan_KHONG_dang_ky",
+ "canh_bao": "Quet nhieu `k`. KHONG duoc dung de thang cap. Moi so o day DA BI NHIN va phai duoc khai trong dang ky ke tiep.",
+ "nguon_diem": {
+  "tep": "p8__oof_ensemble.npz",
+  "sidecar": {
+   "pham_vi": "oof_ensemble/dev",
+   "n_o": 144416,
+   "n_fold": 5,
+   "hash_hang": "56a34a05258d",
+   "hash_fold": "7dfba6121b40e9f3",
+   "hash_dang_ky": "69c047065dd81650deb07e7e5b984f7a98bbc36ca09c81e778183500fafe4d09",
+   "hash_khoa_risk_set": "a7176838c287c06b3bb0f5d656f1c131",
+   "diem_md5": {
+    "copula": "93ba21d31a54",
+    "vae": "9637b3f40c04",
+    "F1": "dc64748cb301"
+   },
+   "ghi_chu": "Diem OOF da hieu chinh theo train cua TUNG fold. KHONG duoc xep hang toan cuc lai (§7 muc 15), KHONG duoc cat ra cho horizon khac."
+  }
+ },
+ "k_hop_dong": {
+  "toan_bo": 966,
+  "dev": 581,
+  "test_khoa": 385,
+  "nguon": "docs/PROBLEM-DEFINITION.md — KHONG doi"
+ },
+ "k_quet": [
+  25,
+  50,
+  100,
+  200,
+  385,
+  581,
+  966,
+  1230,
+  2000
+ ],
+ "n_boot": 1000,
+ "seed_boot": 7,
+ "k_onset": 42,
+ "n_o": 144416,
+ "n_duong": 581,
+ "duong": {
+  "25": {
+   "copula": {
+    "p_at_k": 0.44,
+    "onset_recall_n": 8,
+    "n_user": 21,
+    "n_insider": 10,
+    "top5_ty_le": 0.36,
+    "lift_role": 6.258548212351029,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.14285714285714285,
+     "2": 0.0019230769230769232,
+     "3": 0.25
+    }
+   },
+   "vae": {
+    "p_at_k": 0.44,
+    "onset_recall_n": 2,
+    "n_user": 21,
+    "n_insider": 10,
+    "top5_ty_le": 0.36,
+    "lift_role": 9.387822318526544,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.08163265306122448,
+     "2": 0.013461538461538462,
+     "3": 0.0
+    }
+   },
+   "F1": {
+    "p_at_k": 0.28,
+    "onset_recall_n": 4,
+    "n_user": 19,
+    "n_insider": 7,
+    "top5_ty_le": 0.44,
+    "lift_role": 6.258548212351029,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.061224489795918366,
+     "2": 0.0019230769230769232,
+     "3": 0.25
+    }
+   }
+  },
+  "50": {
+   "copula": {
+    "p_at_k": 0.26,
+    "onset_recall_n": 9,
+    "n_user": 33,
+    "n_insider": 11,
+    "top5_ty_le": 0.28,
+    "lift_role": 5.215456843625859,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.16326530612244897,
+     "2": 0.0019230769230769232,
+     "3": 0.3333333333333333
+    }
+   },
+   "vae": {
+    "p_at_k": 0.5,
+    "onset_recall_n": 5,
+    "n_user": 36,
+    "n_insider": 18,
+    "top5_ty_le": 0.26,
+    "lift_role": 7.823185265438787,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.14285714285714285,
+     "2": 0.03076923076923077,
+     "3": 0.16666666666666666
+    }
+   },
+   "F1": {
+    "p_at_k": 0.34,
+    "onset_recall_n": 9,
+    "n_user": 33,
+    "n_insider": 16,
+    "top5_ty_le": 0.26,
+    "lift_role": 5.737002527988444,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.1836734693877551,
+     "2": 0.0057692307692307696,
+     "3": 0.4166666666666667
+    }
+   }
+  },
+  "100": {
+   "copula": {
+    "p_at_k": 0.2,
+    "onset_recall_n": 13,
+    "n_user": 62,
+    "n_insider": 16,
+    "top5_ty_le": 0.16,
+    "lift_role": 1.0522964822086385,
+    "role_tap_trung_nhat": "ProductionLineWorker",
+    "recall_kich_ban": {
+     "1": 0.2857142857142857,
+     "2": 0.0038461538461538464,
+     "3": 0.3333333333333333
+    }
+   },
+   "vae": {
+    "p_at_k": 0.47,
+    "onset_recall_n": 10,
+    "n_user": 55,
+    "n_insider": 30,
+    "top5_ty_le": 0.21,
+    "lift_role": 6.519321054532322,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.2857142857142857,
+     "2": 0.051923076923076926,
+     "3": 0.5
+    }
+   },
+   "F1": {
+    "p_at_k": 0.3,
+    "onset_recall_n": 14,
+    "n_user": 56,
+    "n_insider": 24,
+    "top5_ty_le": 0.21,
+    "lift_role": 5.476229685807151,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.32653061224489793,
+     "2": 0.015384615384615385,
+     "3": 0.5
+    }
+   }
+  },
+  "200": {
+   "copula": {
+    "p_at_k": 0.28,
+    "onset_recall_n": 20,
+    "n_user": 87,
+    "n_insider": 37,
+    "top5_ty_le": 0.225,
+    "lift_role": 1.3059275670298867,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 0.4897959183673469,
+     "2": 0.04807692307692308,
+     "3": 0.5833333333333334
+    }
+   },
+   "vae": {
+    "p_at_k": 0.405,
+    "onset_recall_n": 12,
+    "n_user": 87,
+    "n_insider": 35,
+    "top5_ty_le": 0.195,
+    "lift_role": 5.606616106897797,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.40816326530612246,
+     "2": 0.10576923076923077,
+     "3": 0.5
+    }
+   },
+   "F1": {
+    "p_at_k": 0.235,
+    "onset_recall_n": 18,
+    "n_user": 92,
+    "n_insider": 30,
+    "top5_ty_le": 0.16,
+    "lift_role": 4.954684001444565,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.46938775510204084,
+     "2": 0.03461538461538462,
+     "3": 0.5
+    }
+   }
+  },
+  "385": {
+   "copula": {
+    "p_at_k": 0.2545454545454545,
+    "onset_recall_n": 27,
+    "n_user": 122,
+    "n_insider": 41,
+    "top5_ty_le": 0.16103896103896104,
+    "lift_role": 1.1193664860256172,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 0.6530612244897959,
+     "2": 0.11346153846153846,
+     "3": 0.5833333333333334
+    }
+   },
+   "vae": {
+    "p_at_k": 0.35324675324675325,
+    "onset_recall_n": 21,
+    "n_user": 128,
+    "n_insider": 39,
+    "top5_ty_le": 0.14805194805194805,
+    "lift_role": 4.605857991773485,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.6326530612244898,
+     "2": 0.19038461538461537,
+     "3": 0.5
+    }
+   },
+   "F1": {
+    "p_at_k": 0.2753246753246753,
+    "onset_recall_n": 26,
+    "n_user": 136,
+    "n_insider": 42,
+    "top5_ty_le": 0.14285714285714285,
+    "lift_role": 4.53812478601211,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.7346938775510204,
+     "2": 0.12115384615384615,
+     "3": 0.5833333333333334
+    }
+   }
+  },
+  "581": {
+   "copula": {
+    "p_at_k": 0.23235800344234078,
+    "onset_recall_n": 34,
+    "n_user": 164,
+    "n_insider": 42,
+    "top5_ty_le": 0.12220309810671257,
+    "lift_role": 1.1912936497862994,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 0.6938775510204082,
+     "2": 0.18076923076923077,
+     "3": 0.5833333333333334
+    }
+   },
+   "vae": {
+    "p_at_k": 0.3287435456110155,
+    "onset_recall_n": 23,
+    "n_user": 157,
+    "n_insider": 40,
+    "top5_ty_le": 0.13080895008605853,
+    "lift_role": 1.1912936497862994,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 0.7755102040816326,
+     "2": 0.28076923076923077,
+     "3": 0.5833333333333334
+    }
+   },
+   "F1": {
+    "p_at_k": 0.2908777969018933,
+    "onset_recall_n": 32,
+    "n_user": 160,
+    "n_insider": 42,
+    "top5_ty_le": 0.12220309810671257,
+    "lift_role": 1.1912936497862994,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 0.8367346938775511,
+     "2": 0.2326923076923077,
+     "3": 0.5833333333333334
+    }
+   }
+  },
+  "966": {
+   "copula": {
+    "p_at_k": 0.2774327122153209,
+    "onset_recall_n": 42,
+    "n_user": 237,
+    "n_insider": 42,
+    "top5_ty_le": 0.09420289855072464,
+    "lift_role": 1.1761459454616991,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 0.8163265306122449,
+     "2": 0.425,
+     "3": 0.5833333333333334
+    }
+   },
+   "vae": {
+    "p_at_k": 0.30124223602484473,
+    "onset_recall_n": 35,
+    "n_user": 177,
+    "n_insider": 42,
+    "top5_ty_le": 0.13768115942028986,
+    "lift_role": 4.96710175583415,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.9183673469387755,
+     "2": 0.4596153846153846,
+     "3": 0.5833333333333334
+    }
+   },
+   "F1": {
+    "p_at_k": 0.2732919254658385,
+    "onset_recall_n": 40,
+    "n_user": 196,
+    "n_insider": 42,
+    "top5_ty_le": 0.10559006211180125,
+    "lift_role": 1.2775378373118456,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 0.9183673469387755,
+     "2": 0.4076923076923077,
+     "3": 0.5833333333333334
+    }
+   }
+  },
+  "1230": {
+   "copula": {
+    "p_at_k": 0.24715447154471545,
+    "onset_recall_n": 42,
+    "n_user": 252,
+    "n_insider": 42,
+    "top5_ty_le": 0.0943089430894309,
+    "lift_role": 1.1944459454541645,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 0.8979591836734694,
+     "2": 0.4846153846153846,
+     "3": 0.6666666666666666
+    }
+   },
+   "vae": {
+    "p_at_k": 0.27723577235772356,
+    "onset_recall_n": 38,
+    "n_user": 197,
+    "n_insider": 42,
+    "top5_ty_le": 0.14796747967479676,
+    "lift_role": 5.554673548902336,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.9183673469387755,
+     "2": 0.5557692307692308,
+     "3": 0.5833333333333334
+    }
+   },
+   "F1": {
+    "p_at_k": 0.24878048780487805,
+    "onset_recall_n": 40,
+    "n_user": 215,
+    "n_insider": 42,
+    "top5_ty_le": 0.12357723577235773,
+    "lift_role": 4.876240138349379,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.9183673469387755,
+     "2": 0.48846153846153845,
+     "3": 0.5833333333333334
+    }
+   }
+  },
+  "2000": {
+   "copula": {
+    "p_at_k": 0.1825,
+    "onset_recall_n": 42,
+    "n_user": 260,
+    "n_insider": 42,
+    "top5_ty_le": 0.1095,
+    "lift_role": 1.1590107157390244,
+    "role_tap_trung_nhat": "Salesman",
+    "recall_kich_ban": {
+     "1": 1.0,
+     "2": 0.5903846153846154,
+     "3": 0.75
+    }
+   },
+   "vae": {
+    "p_at_k": 0.2195,
+    "onset_recall_n": 40,
+    "n_user": 234,
+    "n_insider": 42,
+    "top5_ty_le": 0.1725,
+    "lift_role": 6.9626348862405205,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.9183673469387755,
+     "2": 0.7442307692307693,
+     "3": 0.5833333333333334
+    }
+   },
+   "F1": {
+    "p_at_k": 0.187,
+    "onset_recall_n": 42,
+    "n_user": 245,
+    "n_insider": 42,
+    "top5_ty_le": 0.162,
+    "lift_role": 6.180316359696642,
+    "role_tap_trung_nhat": "ITAdmin",
+    "recall_kich_ban": {
+     "1": 0.9183673469387755,
+     "2": 0.6192307692307693,
+     "3": 0.5833333333333334
+    }
+   }
+  }
+ },
+ "bootstrap_cap": {
+  "25": {
+   "vae": {
+    "chenh_p_at_k": 0.0,
+    "ci95": [
+     -0.28,
+     0.28
+    ],
+    "co_bang_chung": false
+   },
+   "F1": {
+    "chenh_p_at_k": -0.15999999999999998,
+    "ci95": [
+     -0.32,
+     0.0809999999999991
+    ],
+    "co_bang_chung": false
+   }
+  },
+  "50": {
+   "vae": {
+    "chenh_p_at_k": 0.24,
+    "ci95": [
+     0.0,
+     0.4490051020408163
+    ],
+    "co_bang_chung": false
+   },
+   "F1": {
+    "chenh_p_at_k": 0.08000000000000002,
+    "ci95": [
+     -0.08000000000000002,
+     0.22
+    ],
+    "co_bang_chung": false
+   }
+  },
+  "100": {
+   "vae": {
+    "chenh_p_at_k": 0.26999999999999996,
+    "ci95": [
+     0.10098484848484847,
+     0.404040404040404
+    ],
+    "co_bang_chung": true
+   },
+   "F1": {
+    "chenh_p_at_k": 0.09999999999999998,
+    "ci95": [
+     -0.03960396039603961,
+     0.18181818181818182
+    ],
+    "co_bang_chung": false
+   }
+  },
+  "200": {
+   "vae": {
+    "chenh_p_at_k": 0.125,
+    "ci95": [
+     0.020000000000000018,
+     0.2400301507537688
+    ],
+    "co_bang_chung": true
+   },
+   "F1": {
+    "chenh_p_at_k": -0.04500000000000004,
+    "ci95": [
+     -0.112271287825475,
+     0.019801980198019792
+    ],
+    "co_bang_chung": false
+   }
+  },
+  "385": {
+   "vae": {
+    "chenh_p_at_k": 0.09870129870129873,
+    "ci95": [
+     0.03367441643074623,
+     0.16923177083333335
+    ],
+    "co_bang_chung": true
+   },
+   "F1": {
+    "chenh_p_at_k": 0.020779220779220786,
+    "ci95": [
+     -0.018189014152074842,
+     0.07513441221990444
+    ],
+    "co_bang_chung": false
+   }
+  },
+  "581": {
+   "vae": {
+    "chenh_p_at_k": 0.0963855421686747,
+    "ci95": [
+     0.04595192208417937,
+     0.15214326484018265
+    ],
+    "co_bang_chung": true
+   },
+   "F1": {
+    "chenh_p_at_k": 0.05851979345955252,
+    "ci95": [
+     0.025814240327258146,
+     0.09898884199064506
+    ],
+    "co_bang_chung": true
+   }
+  },
+  "966": {
+   "vae": {
+    "chenh_p_at_k": 0.023809523809523836,
+    "ci95": [
+     -0.008253587893934685,
+     0.07474599306909248
+    ],
+    "co_bang_chung": false
+   },
+   "F1": {
+    "chenh_p_at_k": -0.004658385093167683,
+    "ci95": [
+     -0.031030254929891837,
+     0.035911458333333306
+    ],
+    "co_bang_chung": false
+   }
+  },
+  "1230": {
+   "vae": {
+    "chenh_p_at_k": 0.03008130081300811,
+    "ci95": [
+     -0.0032579975717120513,
+     0.06475467910001988
+    ],
+    "co_bang_chung": false
+   },
+   "F1": {
+    "chenh_p_at_k": 0.0016260162601625938,
+    "ci95": [
+     -0.02032561670205796,
+     0.02316250711955677
+    ],
+    "co_bang_chung": false
+   }
+  },
+  "2000": {
+   "vae": {
+    "chenh_p_at_k": 0.037000000000000005,
+    "ci95": [
+     0.01216888202376597,
+     0.06315854935847078
+    ],
+    "co_bang_chung": true
+   },
+   "F1": {
+    "chenh_p_at_k": 0.004500000000000004,
+    "ci95": [
+     -0.0050654949739503035,
+     0.014529240184629899
+    ],
+    "co_bang_chung": false
+   }
+  }
+ },
+ "on_dinh_dau": {
+  "F1_tru_copula": {
+   "n_doi_dau": 5,
+   "n_k_co_bang_chung": 1,
+   "n_k": 9
+  },
+  "vae_tru_copula": {
+   "n_doi_dau": 0,
+   "n_k_co_bang_chung": 5,
+   "n_k": 9
+  }
+ },
+ "guardrail_oof": {
+  "k": 1230,
+  "nen": "copula_OOF",
+  "nguong": {
+   "onset_toi_thieu_tren_42": 8,
+   "incident_toi_thieu_tren_42": 41,
+   "macro_toi_thieu": 0.65,
+   "kb_giam_toi_da_diem": 10.0,
+   "top5_toi_da": 0.12,
+   "lift_role_toi_da": 2.0
+  },
+  "metric_dang_ky": {
+   "copula": {
+    "p_at_k": 0.24715447154471545,
+    "onset_n": 9,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.11705668531051237,
+     0.3594013789804373
+    ],
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.6830804116518402,
+    "recall_kich_ban": {
+     "1": 0.8979591836734694,
+     "2": 0.4846153846153846,
+     "3": 0.6666666666666666
+    },
+    "top5_ty_le": 0.0943089430894309,
+    "lift_role": 1.1944459454541645,
+    "diem_md5": "93ba21d31a54"
+   },
+   "vae": {
+    "p_at_k": 0.27723577235772356,
+    "onset_n": 5,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.05193726765019084,
+     0.2500068180710754
+    ],
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.6858233036804466,
+    "recall_kich_ban": {
+     "1": 0.9183673469387755,
+     "2": 0.5557692307692308,
+     "3": 0.5833333333333334
+    },
+    "top5_ty_le": 0.14796747967479676,
+    "lift_role": 5.554673548902336,
+    "diem_md5": "9637b3f40c04",
+    "guardrail": {
+     "dat": false,
+     "truot": [
+      "onset",
+      "top5",
+      "lift_role"
+     ]
+    }
+   },
+   "F1": {
+    "p_at_k": 0.24878048780487805,
+    "onset_n": 9,
+    "onset_k": 42,
+    "onset_ci95": [
+     0.11705668531051237,
+     0.3594013789804373
+    ],
+    "incident": [
+     42,
+     42
+    ],
+    "macro_recall": 0.6633874062445492,
+    "recall_kich_ban": {
+     "1": 0.9183673469387755,
+     "2": 0.48846153846153845,
+     "3": 0.5833333333333334
+    },
+    "top5_ty_le": 0.12357723577235773,
+    "lift_role": 4.876240138349379,
+    "diem_md5": "dc64748cb301",
+    "guardrail": {
+     "dat": false,
+     "truot": [
+      "top5",
+      "lift_role"
+     ]
+    }
+   }
+  },
+  "nguon_metric": "ensemble.json -> phan_chung.oof_ensemble.metric",
+  "vae": {
+   "dat": false,
+   "truot": [
+    "onset",
+    "top5",
+    "lift_role"
+   ]
+  },
+  "F1": {
+   "dat": false,
+   "truot": [
+    "top5",
+    "lift_role"
+   ]
+  }
+ },
+ "chong_lan_top_k": {
+  "k": 1230,
+  "vae_rieng_khong_vao_F1": 282,
+  "trong_do_la_duong": 90,
+  "copula_rieng_khong_vao_F1": 223,
+  "F1_giao_ca_hai": 764,
+  "ghi_chu": "Trung binh dieu hoa cao chi khi CA HAI cao -> cong AND. O nao chi `vae` thay thi bi dap. Do la co che khien `F1` giu phan DON canh bao (vung hai mo hinh dong y) ma mat phan `vae` tim rieng."
+ }
+}

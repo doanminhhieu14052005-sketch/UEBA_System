@@ -952,12 +952,17 @@ def checks_model(M: dict, E: dict | None = None, D: dict | None = None) -> list[
     return c
 
 
-def checks_ensemble(E: dict) -> list[tuple[str, str]]:
+def checks_ensemble(E: dict, DB: dict | None = None) -> list[tuple[str, str]]:
     """§P8 — canh so trong ENSEMBLE-PLAN.md voi `models/ket_qua/ensemble.json`.
 
     ⚠️ CHI canh khoa DA CO. P8 chay theo tung phep (`--phep chinh` / `rui_ro` / `backtest`)
     nen giua chung JSON thieu khoa la binh thuong — canh khoa chua chay se bien mot cong
     dung thanh mot canh bao gia, dung loi ma `checks_model` da ghi chu tu P7b.
+
+    ⚠️ `DB` = `dinh_bang.json` — nguon THU HAI, them 2026-08-12. §7 muc 34-38 gõ tay mot
+    loat so LAY TU nguon do (duong `p@k`, cong AND, lift theo role). Khong noi vao day thi
+    chung nam NGOAI cong — dung lop loi da khien toan bo phan buoc 6 cua `REPORT.md` lech
+    that hoi 2026-08-06.
     """
     c: list[tuple[str, str]] = []
     ch = E.get("chinh") or {}
@@ -1095,6 +1100,26 @@ def checks_ensemble(E: dict) -> list[tuple[str, str]]:
     for h in bt.get("horizon", []):
         for ten, x in h["co_che"].items():
             c.append((f"EP bt [{h['moc']}/{ten}] do troi", so(x["do_troi"], 2)))
+
+    # ── §7 muc 34-38: so lay tu `dinh_bang.json` (chan doan duong `p@k`) ────────
+    if DB:
+        od = DB["on_dinh_dau"]
+        for ten, kh in (("F1", "F1_tru_copula"), ("vae", "vae_tru_copula")):
+            c += [(f"EP db doi dau [{ten}]", str(od[kh]["n_doi_dau"])),
+                  (f"EP db bang chung [{ten}]",
+                   f"{od[kh]['n_k_co_bang_chung']}/{od[kh]['n_k']}")]
+        # hai moc `k` duoc trich dich danh trong muc 34
+        for k in ("25", "581"):
+            x = DB["bootstrap_cap"][k]["F1"]["chenh_p_at_k"] * 100
+            c.append((f"EP db chenh F1 [k={k}]", so(abs(x), 2)))
+        cl = DB["chong_lan_top_k"]
+        c += [("EP db AND vae bi loai", str(cl["vae_rieng_khong_vao_F1"])),
+              ("EP db AND trong do duong", str(cl["trong_do_la_duong"]))]
+        # muc 38: lift theo role o k=100 — bang chung `ITAdmin`
+        for t in ("copula", "vae"):
+            d = DB["duong"]["100"][t]
+            c += [(f"EP db lift k100 [{t}]", so(d["lift_role"], 2)),
+                  (f"EP db role k100 [{t}]", d["role_tap_trung_nhat"])]
     return c
 
 
@@ -1134,7 +1159,9 @@ CAP = [
                               ROOT / "phase2-ueba" / "models" / "ket_qua" / "dang_ky_p8d.json"],
      checks_model),
     (DOCS / "ENSEMBLE-PLAN.md", [ROOT / "phase2-ueba" / "models" / "ket_qua"
-                                 / "ensemble.json"], checks_ensemble),
+                                 / "ensemble.json",
+                                 ROOT / "phase2-ueba" / "models" / "ket_qua"
+                                 / "dinh_bang.json"], checks_ensemble),
 ]
 
 
