@@ -217,25 +217,67 @@ def main() -> int:
     # ══════════════════════════════════════════════════ §3 backtest
     w("\n---\n")
     w("\n## §3 — Backtest 4 chân trời *(ngưỡng online thật)*\n")
-    bt = T.get("backtest_F2")
+    bt, btc = T.get("backtest_F2"), T.get("backtest_copula")
     if not bt:
-        w("\n⏳ **Chưa có kết quả.** Chạy: `python models/tang12_max.py --backtest` "
-          "*(~50 phút, refit tiền xử lý + copula + 5 seed VAE trong TỪNG chân trời)*.\n")
-        w("\nNó trả lời: ngưỡng của `max` có **giữ được tải qua thời gian** không, hay trôi như "
-          "`A_nguong_gia_tri` đã trôi **0,982 → 0,395** qua bốn chân trời.\n")
+        w("\n⏳ **Chưa có kết quả.** Chạy: `python models/tang12_max.py --backtest`.\n")
+    elif not btc:
+        w("\n🔴 **Có `backtest_F2` nhưng CHƯA có nền `copula`** — chạy "
+          "`python models/tang12_max.py --backtest-copula` *(~5 phút)*. Không có nền thì mốc "
+          "so sánh duy nhất là `ensemble.json → backtest`, tức **ensemble F1 — cấu hình GĐ5 "
+          "đã loại**, và đó là lặp lại đúng khuyết tật §1.1.\n")
     else:
-        w(f"\n*(`f0`={so(bt['f0'], 2)} · CALIB {bt['n_calib']} ngày · TEST {bt['n_test']} ngày · "
-          f"{bt['n_horizon']} chân trời, phép gộp **F2 = max**)*\n")
-        w("\n| cơ chế | " + " | ".join(h["moc"] for h in bt["horizon"]) + " |")
-        w("|---|" + "---:|" * len(bt["horizon"]))
-        for cc in ("A_nguong_gia_tri", "B_phan_vi_truot", "C_top_n_moi_ngay", "D_A_cong_cooldown"):
-            H = [h["co_che"][cc] for h in bt["horizon"]]
-            w(f"| `{cc}` — độ trôi | " + " | ".join(so(x["do_troi"]) for x in H) + " |")
-            w(f"| — precision | " + " | ".join(
+        w(f"\n*(`f0`={so(bt['f0'], 2)} · CALIB {bt['n_calib']} ngày · TEST {bt['n_test']} ngày, "
+          f"**không chồng lấn** · {bt['n_horizon']} chân trời · ngưỡng khớp trên CALIB rồi "
+          f"**đóng băng**)*\n")
+        moc = [h["moc"] for h in bt["horizon"]]
+        dm = [h["du_mau"] for h in bt["horizon"]]
+        w(f"\n> ⚠️ Chân trời **{moc[-1]}** có `du_mau: false` "
+          f"*({bt['horizon'][-1]['n_duong_test']} ô dương)* — mọi chỉ số của nó là `—`.\n")
+
+        # ── C: co che GIU LAI ─────────────────────────────────────────────
+        w("\n### 3.1 `C` — top-N/ngày, **cơ chế đang giữ lại**\n")
+        w("\n| | " + " | ".join(moc) + " |")
+        w("|---|" + "---:|" * len(moc))
+        # ⚠️ KHONG dat ten bien la `b` — `b` o pham vi ngoai la dict bootstrap, §4 con dung.
+        for ten, _bt in (("`copula` **(nền)**", btc), ("**`max_percentile`**", bt)):
+            H = [h["co_che"]["C_top_n_moi_ngay"] for h in _bt["horizon"]]
+            w(f"| {ten} — precision | " + " | ".join(
                 (pc(x["precision"]) + "%") if x.get("precision") is not None else "—"
                 for x in H) + " |")
-            w(f"| — incident bắt | " + " | ".join(
+            # ⚠️ ⚠️ `n_bat` la SO O DUONG (`int(y[sau_tran].sum())`), KHONG phai so incident.
+            #    Ban truoc cua tep nay ghi nhan "incident bat" — SAI, va no mau thuan thang
+            #    voi §2.1 (`max` khong bat them insider nao). Doc nham mot nhan o day se
+            #    lat nguoc ket luan cua ca muc.
+            w(f"| — **ô dương** bắt được *(TP)* | " + " | ".join(
                 str(x["n_bat"]) if x.get("n_bat") is not None else "—" for x in H) + " |")
+        w("\n⇒ `max` hơn `copula` ở **cả precision lẫn số ô dương**, ở **cả ba** chân trời đo "
+          "được. Đây là giao thức **mạnh hơn** OOF-theo-user: ngưỡng khớp trên CALIB rồi đóng "
+          "băng, TEST **không chồng lấn**.\n")
+
+        # ── A: nguong dong bang ───────────────────────────────────────────
+        w("\n### 3.2 `A` — ngưỡng giá trị đóng băng: **cả hai đều trôi**\n")
+        w("\n| độ trôi | " + " | ".join(moc) + " |")
+        w("|---|" + "---:|" * len(moc))
+        for ten, _bt in (("`copula`", btc), ("`max_percentile`", bt)):
+            H = [h["co_che"]["A_nguong_gia_tri"] for h in _bt["horizon"]]
+            w(f"| {ten} | " + " | ".join(so(x["do_troi"]) for x in H) + " |")
+        w("\n⇒ `max` **không cứu** được cơ chế ngưỡng. Top-N/ngày vẫn là cơ chế duy nhất giữ "
+          "được tải.\n")
+
+        # ── canh bao doc so ───────────────────────────────────────────────
+        w("\n### 3.3 ⚠️ Hai điều backtest này **không** nói được\n")
+        c_tr = [h["co_che"]["C_top_n_moi_ngay"]["do_troi"] for h in bt["horizon"]]
+        c_tr_c = [h["co_che"]["C_top_n_moi_ngay"]["do_troi"] for h in btc["horizon"]]
+        if [so(x) for x in c_tr] == [so(x) for x in c_tr_c]:
+            w(f"\n1. **`do_troi` của `C` giống hệt nhau ở cả hai điểm số** "
+              f"*({' · '.join(so(x) for x in c_tr)})* — và điều đó đúng **theo cấu tạo**: "
+              "top-N/ngày luôn phát `N` cảnh báo mỗi ngày bất kể điểm số là gì. Chỉ số này đo "
+              "**chính sách**, không đo **mô hình** ⇒ **không được dùng nó** làm bằng chứng mô "
+              "hình nào tốt hơn.")
+        w(f"\n2. **Không kết luận được gì về incident hay onset.** `n_bat` đếm **ô dương**, "
+          f"không đếm incident; và số ngày khởi phát thật trong từng cửa sổ TEST chỉ là "
+          f"**{' · '.join(str(h['k_onset_that']) for h in bt['horizon'])}** — quá nhỏ để đo. "
+          f"Câu hỏi *\"có bắt thêm incident không\"* vẫn chỉ có câu trả lời ở §2.1: **không**.\n")
 
     # ══════════════════════════════════════════════════ §4
     w("\n---\n")
@@ -251,6 +293,17 @@ def main() -> int:
       f"{T['muc']['max_percentile']['onset_k']}) và incident "
       f"({T['muc']['max_percentile']['incident'][0]}/"
       f"{T['muc']['max_percentile']['incident'][1]}) của `copula` |")
+    if bt and btc:
+        H_c = [h["co_che"]["C_top_n_moi_ngay"] for h in btc["horizon"]]
+        H_m = [h["co_che"]["C_top_n_moi_ngay"] for h in bt["horizon"]]
+        n_hon = sum(1 for a, b2 in zip(H_c, H_m)
+                    if a.get("precision") is not None and b2["precision"] > a["precision"])
+        n_do = sum(1 for a in H_c if a.get("precision") is not None)
+        w(f"| ✅ | Sống dưới **backtest cuốn** — ngưỡng khớp trên CALIB rồi **đóng băng**, TEST "
+          f"**không chồng lấn**: hơn `copula` ở **{n_hon}/{n_do}** chân trời đo được, cả "
+          f"precision lẫn số ô dương |")
+        w("| 🔴 | Nhưng **không cứu** cơ chế ngưỡng — `A_nguong_gia_tri` vẫn trôi ở cả hai; "
+          "top-N/ngày vẫn là cơ chế duy nhất giữ được tải |")
     w("| 🔴 | **Không** phát hiện thêm incident nào — 0 insider mới |")
     w(f"| 🔴 | **Không** phát hiện sớm hơn — TTFA trung vị bằng nhau, ≤7 ngày kém đi "
       f"{tc_['phat_hien_trong_7_ngay'] - tm['phat_hien_trong_7_ngay']} |")

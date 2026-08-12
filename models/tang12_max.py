@@ -81,6 +81,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backtest", action="store_true",
                     help="chay them 4 chan troi voi cach gop F2 (~50 phut, refit tung horizon)")
+    ap.add_argument("--backtest-copula", action="store_true",
+                    help="NEN cua backtest: `copula` DON, cung 4 moc (~10 phut, khong co VAE)")
     a = ap.parse_args()
 
     t0 = time.time()
@@ -215,6 +217,33 @@ def main() -> int:
         ra["backtest_F2"] = phan_chung.backtest_van_hanh(
             dev, cot, tao_bo, B=B, f0=bt["f0"], n_calib=bt["n_calib"],
             n_test=bt["n_test"], cooldown_ngay=bt["cooldown_ngay"])
+
+    # ⚠️ ⚠️ NEN CUA BACKTEST PHAI LA `copula`, KHONG PHAI `ensemble.json -> backtest`.
+    #    Cai do la ensemble F1 — cau hinh GD5 DA LOAI. So `backtest_F2` voi no la lap lai
+    #    DUNG khuyet tat ma Tang 0 muc (c) vua sua o tang rui ro: doi chieu voi mot cau
+    #    hinh khong con ton tai. Chay rieng vi `chi_copula=True` khong can VAE nen re hon
+    #    ~3 lan, va no la mot LUOT CHAY KHAC — khong duoc lay `chinh_sach.copula` o tren
+    #    thay the, vi cai do la OOF theo user con day la cuon theo THOI GIAN.
+    if a.backtest_copula:
+        print("\n  backtest 4 chan troi — NEN `copula` don (khong VAE)", flush=True)
+        cot = phan_chung.cot_cua_nhanh(dk["nhanh"])
+        bt = dk["backtest"]
+        tao_bo = hop_nhat.tao_bo_cham_ensemble(cot, seeds=tuple(dk["vae_seed"]),
+                                               epochs=dk["vae_epochs"], chi_copula=True)
+        ra["backtest_copula"] = phan_chung.backtest_van_hanh(
+            dev, cot, tao_bo, B=B, f0=bt["f0"], n_calib=bt["n_calib"],
+            n_test=bt["n_test"], cooldown_ngay=bt["cooldown_ngay"])
+
+    # ⚠️ ⚠️ GIU LAI ket qua backtest cua luot truoc neu luot nay khong tinh lai no.
+    #    `ra` duoc dung MOI moi lan chay, nen `--backtest-copula` mot minh se GHI DE mat
+    #    `backtest_F2` — 33 phut GPU. Day la cung lop loi voi §7 muc 28 (mot phep kiem huy
+    #    mat ket qua no dang kiem): cong cu phu tro khong duoc pha ket qua da co.
+    if OUT.exists():
+        cu = json.loads(OUT.read_text(encoding="utf-8"))
+        for khoa in ("backtest_F2", "backtest_copula"):
+            if khoa in cu and khoa not in ra:
+                ra[khoa] = cu[khoa]
+                print(f"  giu lai `{khoa}` cua luot truoc (khong tinh lai)", flush=True)
 
     OUT.write_text(json.dumps(ra, ensure_ascii=False, indent=1), encoding="utf-8")
 

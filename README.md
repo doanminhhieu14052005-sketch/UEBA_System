@@ -363,4 +363,14 @@ sinh tự động, không con số nào gõ tay. Hồ sơ bước 7 **đã đón
 - ✅ **Tầng 1.2** — `max_percentile` **sống** dưới chính sách vận hành *(top-N/ngày)*: `+4,31`
   điểm, CI95 loại 0. 🔴 Nhưng **0 insider mới, 0 incident mới**, và **100%** phần tăng là
   **thêm ngày** của incident `copula` đã bắt — 83/86 là **kb2**. TTFA không cải thiện.
-- ⏳ Backtest 4 chân trời · đăng ký `p8e` · Tầng 2–3.
+- ✅ **Backtest cuốn 4 chân trời** *(ngưỡng khớp trên CALIB rồi **đóng băng**, TEST **không
+  chồng lấn** — giao thức mạnh hơn OOF-theo-user)*: `max` hơn `copula` ở **3/3** chân trời đo
+  được, cả precision *(36,67/47,92/43,00% so với 33,33/39,58/34,00%)* lẫn số ô dương
+  *(33/46/43 so với 30/38/34)*. 🔴 Nhưng **không cứu** cơ chế ngưỡng — `A_nguong_gia_tri` trôi
+  ở **cả hai**; top-N/ngày vẫn là cơ chế duy nhất giữ được tải.
+  ⚠️ Hai điều backtest **không** nói được: `do_troi` của top-N/ngày **giống hệt nhau theo cấu
+  tạo** *(nó đo chính sách, không đo mô hình)*; và `n_bat` đếm **ô dương** chứ không đếm
+  incident — số ngày khởi phát mỗi cửa sổ TEST chỉ **5·10·1·1**, quá nhỏ để đo.
+  🔴 Nền so sánh ban đầu là **ensemble F1 — cấu hình đã loại**; đã chạy thêm nền `copula` đơn
+  *(`--backtest-copula`)*, vì so với cấu hình không còn tồn tại là lặp lại đúng khuyết tật Tầng 0.
+- ⏳ Đăng ký `p8e` · Tầng 1.1 · Tầng 2–3.
