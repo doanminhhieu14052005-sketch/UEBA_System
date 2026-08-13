@@ -414,6 +414,24 @@ sinh tự động, không con số nào gõ tay. Hồ sơ bước 7 **đã đón
 - ★ **Ba lần độc lập mở rộng họ mô hình, ba lần âm**: GĐ5 `copula+hbos` −14,065 · GĐ3
   `copula+vae` trung bình cộng +0,16 CI chứa 0 · P8-v2 B `copula+vae_rank` −1,46 trượt 2/3 cổng.
   ⇒ Thứ duy nhất mua được gì là một **phép gộp** (`max`), **không** phải một mô hình mới.
-- ⏳ Còn lại: bootstrap **10.000** lượt → đóng P8-v2 với **A** · hai thứ chặn P9 · rồi P9.
+- ✅ **Bootstrap 10.000 lượt (sau đăng ký) — kết luận KHÔNG đổi.** Điểm ước lượng giống hệt
+  1.000 lượt, CI **rộng ra** ở cả ba đối tượng *(1.000 lượt hơi lạc quan về độ chặt, không sai
+  về hướng)*:
+
+  | | chênh vs `copula` | CI95 | `p` hai phía | Holm |
+  |---|---:|:---|---:|:--|
+  | **A** `max(copula, vae_goc)` | **+4,31** | [+1,88, +6,03] | **0,0000** | ✅ **bác bỏ H₀** *(< 0,0250)* |
+  | **B** `max(copula, vae_rank)` | −1,46 | [−2,36, +1,46] | 0,6248 | ❌ không |
+  | `vae_goc` đơn *(chẩn đoán)* | +2,69 | [+0,41, +5,38] | 0,0196 | ngoài họ |
+  | `vae_rank` đơn *(chẩn đoán)* | **−5,13** | **[−7,41, −1,38]** | 0,0052 | ngoài họ |
+
+  **A vượt cả sau hiệu chỉnh bội**, không phải kết quả biên. `p` của **B** là **0,6248** — nằm
+  **giữa phân phối null**, không phải *"suýt đạt"*.
+- ★ **Thu hẹp được một thứ chặn P9.** Vector `copula` của lát **A** và lát **B** sinh ở **hai
+  tiến trình khác nhau**, cách nhau nhiều giờ → **trùng khớp bit-chính-xác**, **0/144.416** ô
+  lệch, Spearman **1,000000000**. ⇒ Đường ống `store → TienXuLy → copula → chia fold → hiệu
+  chỉnh phân vị` **tái lập được giữa các tiến trình**; chỗ không tái lập của cổng ① *(§7 mục 32)*
+  khu trú ở `NhomDuongOng` hoặc `iforest`, **không** ở đường ống chung.
+- ⏳ Còn lại: chốt **A**, đóng P8-v2 · hai thứ chặn P9 · rồi P9.
   Hướng sau đó: **P10 nhánh onset-only §11b** *(trục phát hiện sớm chưa từng nhúc nhích)* và
   **P11 r5.2** *(kiểm `42/42` có sống ngoài r4.2 không)*. Chi tiết: `docs/P8-V2.md` §11.

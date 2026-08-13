@@ -453,6 +453,86 @@ def main() -> int:
           "top-N/ngày. **Không suy được từ cái nọ sang cái kia.** Đây là lần thứ **ba** dự án "
           "gặp đúng bài học đó *(GĐ4 chọn `hbos`; `copula/rank` ≡ `copula/goc`; và lần này)*.\n")
 
+    # ══════════════════════════════════════════════════ §6c — BOOTSTRAP 10.000
+    _f10 = RA / "bootstrap_10k.json"
+    if _f10.exists():
+        K = json.loads(_f10.read_text(encoding="utf-8"))
+        w("\n---\n")
+        w("\n## §6c — Bootstrap **10.000** lượt, và hiệu chỉnh **Holm**\n")
+        w(f"\n*(chạy **SAU** khi `p8e` `{K['hash_dang_ky_p8e'][:12]}…` chốt · "
+          f"{n_(K['n_lan'])} lượt · seed {K['seed']} · đơn vị **{K['don_vi']}** · nền "
+          f"`{K['nen']}` · chính sách top-{K['chinh_sach']['tran_ngay']}/ngày **áp lại bên "
+          f"trong từng lượt tái lấy mẫu**)*\n")
+        w("\n> ⚠️ **Bản 1.000 lượt ĐÃ BỊ NHÌN** và đã được khai trong `p8e`. Bản này chạy "
+          "**SAU** khi đăng ký chốt; **không được sửa luật thắng** dù kết quả thế nào. Nếu "
+          "10.000 lật ngược 1.000 thì đó là **một kết quả phải báo cáo**, không phải một lý "
+          "do để chỉnh ngưỡng.\n")
+        w("\n| chính sách | precision | chênh | CI95 | `p` hai phía | bằng chứng |")
+        w("|---|---:|---:|:---|---:|:--|")
+        _nhan = {"A_max(copula,vae_goc)": "**A** `max(copula, vae_goc)`",
+                 "vae_goc": "`vae_goc` đơn *(chẩn đoán)*",
+                 "B_max(copula,vae_rank)": "**B** `max(copula, vae_rank)`",
+                 "vae_rank": "`vae_rank` đơn *(chẩn đoán)*"}
+        for t, m in K["muc"].items():
+            w(f"| {_nhan.get(t, t)} | {pc(K['precision'][t])}% | {sg(m['quan_sat'] * 100)} | "
+              f"[{sg(m['ci95'][0] * 100)}, {sg(m['ci95'][1] * 100)}] | "
+              f"{so(m['p_hai_phia'], 4)} | {'**có**' if m['co_bang_chung'] else '—'} |")
+
+        H = K["holm"]
+        w(f"\n### 6c.1 Holm trên họ **{len(H['ho'])}** chính sách promotable\n")
+        w("\nHọ **chỉ** gồm **chính sách hoàn chỉnh** promotable. `vae_goc` và `vae_rank` "
+          "đơn là **chẩn đoán** — không vào họ, không thăng cấp.\n")
+        w(f"\n| chính sách | hạng | `p` | ngưỡng Holm | bác bỏ H₀ |")
+        w("|---|---:|---:|---:|:--|")
+        for t, h in H["ket_qua"].items():
+            w(f"| {_nhan.get(t, t)} | {h['hang']} | {so(h['p'], 4)} | "
+              f"{so(h['nguong_holm'], 4)} | {'✅ **có**' if h['bac_bo_H0'] else '❌ không'} |")
+        _A = H["ket_qua"].get("A_max(copula,vae_goc)", {})
+        _B = H["ket_qua"].get("B_max(copula,vae_rank)", {})
+        if _A and _B:
+            w(f"\n⇒ **A vượt cả sau hiệu chỉnh bội** *(`p` {so(_A['p'], 4)} so với ngưỡng "
+              f"{so(_A['nguong_holm'], 4)})* — không phải một kết quả biên. **B** có `p` "
+              f"**{so(_B['p'], 4)}**, tức **nằm giữa phân phối null**, không phải *\"suýt "
+              f"đạt\"*.\n")
+
+        w("\n### 6c.2 10.000 lượt **không lật ngược** 1.000 lượt\n")
+        b1A = T["bootstrap_chinh_sach"]["max_percentile"]
+        _fB = RA / "p8v2_B.json"
+        b1B = (json.loads(_fB.read_text(encoding="utf-8"))["bootstrap_chinh_sach"]
+               if _fB.exists() else None)
+        w(f"\n| | 1.000 lượt *(đã bị nhìn trước đăng ký)* | **{n_(K['n_lan'])} lượt** *(sau đăng ký)* |")
+        w("|---|---|---|")
+        w(f"| **A** | {sg(b1A['quan_sat'] * 100)} [{sg(b1A['ci95'][0] * 100)}, "
+          f"{sg(b1A['ci95'][1] * 100)}] | {sg(K['muc']['A_max(copula,vae_goc)']['quan_sat'] * 100)} "
+          f"[{sg(K['muc']['A_max(copula,vae_goc)']['ci95'][0] * 100)}, "
+          f"{sg(K['muc']['A_max(copula,vae_goc)']['ci95'][1] * 100)}] |")
+        if b1B:
+            for k2, nh in (("max(copula,vae_rank)", "B"), ("vae_rank", "`vae_rank`")):
+                w(f"| **{nh}** | {sg(b1B[k2]['quan_sat'] * 100)} "
+                  f"[{sg(b1B[k2]['ci95'][0] * 100)}, {sg(b1B[k2]['ci95'][1] * 100)}] | "
+                  f"{sg(K['muc'][('B_max(copula,vae_rank)' if nh == 'B' else 'vae_rank')]['quan_sat'] * 100)} "
+                  f"[{sg(K['muc'][('B_max(copula,vae_rank)' if nh == 'B' else 'vae_rank')]['ci95'][0] * 100)}, "
+                  f"{sg(K['muc'][('B_max(copula,vae_rank)' if nh == 'B' else 'vae_rank')]['ci95'][1] * 100)}] |")
+        w("\nĐiểm ước lượng **giống hệt**; CI **rộng ra** ở cả ba. Đó đúng là điều phải xảy ra "
+          "khi tăng độ phân giải đuôi phân phối — và nó nói bản 1.000 lượt hơi **lạc quan về "
+          "độ chặt**, chứ không sai về hướng. **Kết luận không đổi ở bất kỳ đối tượng nào.**\n")
+
+        w("\n### 6c.3 ★ Phép kiểm miễn phí: tái lập giữa **hai tiến trình**\n")
+        tl = K["tai_lap_hai_tien_trinh"]
+        w("\nVector `copula` của lát **A** và lát **B** được sinh ở **hai tiến trình khác "
+          "nhau**, cách nhau nhiều giờ, cùng seed và cùng phân bổ fold. Lệch = bằng chứng "
+          "trực tiếp cho §7 mục 32.\n")
+        w(f"\n| | |")
+        w("|---|---|")
+        w(f"| trùng khớp **bit-chính-xác** | **{str(tl['trung_khop_bit_chinh_xac']).upper()}** |")
+        w(f"| ô lệch | **{n_(tl['n_o_lech'])}** |")
+        w(f"| Spearman | **{so(tl['spearman'], 9)}** |")
+        w("\n⇒ Đường ống `store → TienXuLy → copula → chia fold → hiệu chỉnh phân vị` **tái "
+          "lập được giữa các tiến trình**. Nên chỗ không tái lập của **cổng ①** *(§7 mục 32 — "
+          "hai lượt GĐ4 khác nhau **2/56** ở `iforest/goc/ca_nhan`)* **không nằm ở đường ống "
+          "chung**; nó khu trú ở `NhomDuongOng` hoặc ở chính `iforest`. Đây là lần đầu thứ "
+          "chặn P9 đó được **thu hẹp bằng số**.\n")
+
     w("\n---\n")
     w("\n## §7 — Khuyến nghị hiện tại *(cho tới khi P8-v2 đóng và P9 xác nhận)*\n")
     w("\n| | |")
@@ -521,8 +601,16 @@ def main() -> int:
         w("\n### 11.1 Đóng P8-v2\n")
         w("\n| # | việc | ghi chú |")
         w("|---|---|---|")
-        w(f"| 1 | Bootstrap **10.000** lượt *(hiện {n_(T['bootstrap_chinh_sach']['n_lan'])})* | "
-          "**sau** đăng ký; **không** sửa luật thắng dù kết quả thế nào |")
+        _f10b = RA / "bootstrap_10k.json"
+        if _f10b.exists():
+            _K = json.loads(_f10b.read_text(encoding="utf-8"))
+            _hA = _K["holm"]["ket_qua"]["A_max(copula,vae_goc)"]
+            w(f"| 1 | ✅ **XONG** — bootstrap {n_(_K['n_lan'])} lượt: **A** bác bỏ H₀ sau Holm "
+              f"*(`p` {so(_hA['p'], 4)} < {so(_hA['nguong_holm'], 4)})*, **B** không. Kết luận "
+              f"**không đổi** so với 1.000 lượt | §6c |")
+        else:
+            w(f"| 1 | Bootstrap **10.000** lượt *(hiện {n_(T['bootstrap_chinh_sach']['n_lan'])})* | "
+              "**sau** đăng ký; **không** sửa luật thắng dù kết quả thế nào |")
         w("| 2 | Chốt **A** là chính sách duy nhất mang sang P9 | B đã bị loại bởi luật đăng ký trước |")
         w("| 3 | Ghi phần amendment P9 vào đăng ký | §8 |")
 
