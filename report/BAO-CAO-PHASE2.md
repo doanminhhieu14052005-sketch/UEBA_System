@@ -79,9 +79,14 @@ Tuy nhiên, kết luận phải được giới hạn đúng:
 
 ### 0.5. Trạng thái P9/P10
 
-- **P9:** đã đăng ký policy, hash nguồn, tolerance tái lập, stop rule và quy trình mở nhãn một lần. Chưa có
-  score artifact hoặc kết quả locked test tại thời điểm viết.
+- **P9 — ✅ ĐÃ CHẠY 2026-08-14, locked test mở đúng một lần.** Registration `df85715e80a9` (mắt 8) ghi
+  trước khi mở nhãn; marker `started → completed`, không có lần mở thứ hai. **A − Copula = +3,66 điểm,
+  CI95 [+1,73, +5,60], `p` 0,0002** → stop rule `chenh_duong_va_CI_loai_0` → **xác nhận ngoài mẫu, giao
+  policy A**. Cổng tái lập: cả ba vector **bit-exact** qua hai tiến trình sạch. Chi tiết §13.
 - **P10:** sẽ phân tích lỗi, chạy nhánh onset-only đã đăng ký trước và giải thích kết quả P9.
+
+> 🔴 **Locked test đã dùng.** Không còn tập độc lập nào trong r4.2. Mọi xác nhận tiếp theo phải đến từ
+> **dữ liệu mới** — P11 với r5.2 — chứ không phải từ việc đo lại r4.2.
 
 ---
 
@@ -1258,8 +1263,9 @@ so khởi phát hoặc incident.
 
 ## §13. P9 — locked test đúng một lần
 
-> **⏳ CHỜ ARTIFACT P9.** Phần này chỉ mô tả protocol đã đăng ký. Chưa có con số test và không được suy
-> kết quả từ development.
+> **✅ ĐÃ CHẠY — 2026-08-14.** Registration `dang_ky_p9.json` hash `df85715e80a9`, mắt thứ **8** của chuỗi
+> băm, ghi **trước** khi nhãn test được mở. Marker `p9_da_mo.json`: `started` 00:42:01 → `completed`
+> 00:55:14, **không có lần mở thứ hai**. Kết quả sinh tự động ở [`docs/P9.md`](../docs/P9.md).
 
 ### 13.1. Policy duy nhất
 
@@ -1307,30 +1313,64 @@ Nếu không đạt, P9 bị chặn; phải tạo mắt đăng ký mới với h
 
 Không chọn lại model, không đổi ngưỡng và không mở test lần hai sau khi thấy kết quả.
 
-### 13.5. Bảng sẽ được điền sau P9
+### 13.5. Kết quả
 
-| Metric | Copula test | A test | Chênh/ghi chú |
+Locked test: **96.915** ô · **395** user · **385** ô dương · **28** insider · **28** ngày khởi phát.
+Chính sách phát **top-2/ngày** → **820** alert.
+
+| Metric | Copula test | **A** test | Chênh / ghi chú |
 |---|---:|---:|---|
-| Precision top-2/ngày | ⏳ | ⏳ | ⏳ CI95 bootstrap user |
-| `onset_operational_recall` | ⏳ | ⏳ | mẫu số 28 ngày khởi phát |
-| Incident recall | ⏳ | ⏳ | mẫu số 28 insider |
-| TTFA | ⏳ | ⏳ | tách KB1/KB2/KB3 |
-| Macro | ⏳ | ⏳ | ba kịch bản trọng số ngang |
-| KB1 / KB2 / KB3 | ⏳ | ⏳ | kèm tử/mẫu |
-| Top5 | ⏳ | ⏳ | tập trung theo user |
-| Persona excess | ⏳ | ⏳ | tập trung role so với positive |
-| Benchmark global k=385 | ⏳ | ⏳ | phụ, không quyết policy |
+| **Precision top-2/ngày** | **17,20%** (141/820) | **20,85%** (171/820) | **+3,66 điểm** · CI95 bootstrap user **[+1,73, +5,60]** · `p` **0,0002** |
+| `onset_operational_recall` | **22/28** | 21/28 | −1; mẫu số 28 ngày khởi phát |
+| Incident recall | **28/28** | **28/28** | cả hai đạt trần |
+| TTFA — trung vị | 0,0 | 0,0 | không phát hiện: 0/28 ở cả hai |
+| TTFA — ≤1 / ≤3 / ≤7 / ≤14 ngày | 24 / 27 / 28 / 28 | 25 / 27 / 27 / 28 | A sớm hơn ở ≤1, kém 1 ở ≤7 |
+| TTFA — trung vị theo KB | 0 / 0 / 0 | 0 / **1** / 0 | A chậm 1 ngày ở KB2 |
+| **Macro** | 53,18% | **57,76%** | +4,58 điểm |
+| KB1 | 23/36 (63,9%) | **25/36 (69,4%)** | +2 ô |
+| KB2 | 113/341 (33,1%) | **141/341 (41,3%)** | **+28 ô** — phần tăng chính |
+| KB3 | 5/8 (62,5%) | 5/8 (62,5%) | không đổi |
+| Top5 | 19,39% | **19,27%** | A **không** dồn hơn nền |
+| Persona excess | 0,51× | 0,51× | modal role `ProductionLineWorker` ở cả hai |
+| Benchmark global `k`=385 | 27,79% | 38,70% | **phụ**, không quyết policy · trần persona test 13,17% |
+
+⚠️ **Đọc bảng này kèm ba lưu ý.** `28/28` incident là **trần bão hoà** — nó không phân biệt được mô hình
+nào, chỉ nói mỗi insider có ít nhất một ngày lọt danh sách. Phần tăng của A **tập trung ở KB2** (+28 ô
+trên tổng +30), đúng như đã thấy trên development. Và `vae` đơn đạt benchmark global cao nhất (**42,08%**)
+nhưng **incident 26/28** và `onset_operational_recall` **13/28** — thêm một lần nữa cho thấy vì sao
+`precision@k` một mình không đủ.
 
 ### 13.6. Kết luận P9
 
-> **⏳ CHƯA ĐƯỢC VIẾT.** Chỉ điền sau khi marker, hash, artifact và stop rule được xác minh.
+Bootstrap **10.000** lượt theo user, chính sách top-2/ngày **áp lại bên trong từng lượt tái lấy mẫu**:
+
+> **A − Copula = +3,66 điểm · CI95 [+1,73, +5,60] · `p` = 0,0002 — CI loại 0.**
+
+Rơi vào nhánh `chenh_duong_va_CI_loai_0` của stop rule đã khoá:
+
+> ## ✅ **XÁC NHẬN NGOÀI MẪU. Giao policy A.**
+
+Kết luận này được **đọc thẳng từ registration**, không diễn giải lại sau khi thấy số — mã chấm điểm chọn
+nhánh bằng `if`, và ba nhánh đã được viết ra trước khi nhãn test được đọc.
+
+**Cổng tái lập trước khi mở test (§13.3) — không cần dùng tới tolerance.** Cả ba vector đều **bit-exact**
+qua hai tiến trình sạch: `0/144.416` ô lệch, `0/410` ngày có danh sách khác, Spearman `1,000000000`. Đây
+là lần đầu **VAE trên GPU** được chứng minh là tất định trong dự án này, không chỉ Copula.
+
+**Development → test.** Chênh `A − Copula` **+4,31 → +3,66** (−0,65 điểm). Mức tuyệt đối rơi ở cả hai
+(17,20% và 20,85% so với 18,88% và 23,19%) vì ngân sách test chặt hơn — top-2/ngày thay vì top-3. Thứ
+đang được kiểm định là **chênh**, và nó giữ được phần lớn.
 
 ---
 
 ## §14. P10 — phân tích sau locked test
 
-> **⏳ CHỜ P9 VÀ P10.** P10 không được dùng để sửa policy P9 sau khi nhìn test. Nó dùng development hoặc
-> phân tích chẩn đoán được đăng ký trước để giải thích, không chọn lại “người thắng” trên locked test.
+> **⏳ CHỜ P10.** *(P9 đã xong — §13.)* P10 **không** được dùng để sửa policy P9 sau khi nhìn test. Nó
+> dùng development hoặc phân tích chẩn đoán được đăng ký trước để **giải thích**, không chọn lại "người
+> thắng" trên locked test.
+>
+> ⚠️ Ràng buộc này giờ **chặt hơn trước**, vì locked test **đã được mở**: bất kỳ thay đổi policy nào sau
+> §13 đều là chọn theo test, và không còn tập độc lập nào trong r4.2 để kiểm lại.
 
 ### 14.1. Nhánh onset-only đã đăng ký trước
 
@@ -1561,18 +1601,40 @@ Phase 2 đã đi từ một yêu cầu chung “kết hợp nhiều thuật toá
 - Mô hình được so qua nhiều tầng metric, không chỉ precision/AUC.
 - Ensemble được đánh giá bằng OOF, bootstrap theo user và policy top-N/ngày.
 - Kết quả âm được giữ lại; các cấu hình/risk score không hiệu quả đã bị loại.
-- Policy A hiện là ứng viên development duy nhất, không phải kết luận sản xuất.
+- Policy A đã được **xác nhận trên locked test** (§13), không còn là ứng viên development.
 
 Kết luận nghiên cứu hiện tại:
 
-> Max-percentile của Copula và VAE cải thiện precision xếp hạng ngày độc hại trên development so với
-> Copula đơn, nhưng lợi ích tập trung chủ yếu ở KB2 và chưa làm tăng incident hoặc phát hiện sớm. P9 trên
-> locked test sẽ quyết định cải thiện này có tổng quát sang user chưa từng dùng để lựa chọn phương pháp hay
-> không. P10 sau đó giải thích thành công, thất bại và giới hạn thay vì tiếp tục tìm model theo test.
+> Max-percentile của Copula và VAE cải thiện precision xếp hạng ngày độc hại so với Copula đơn, và cải
+> thiện đó **tổng quát sang locked test** — nhóm user chưa từng được dùng để chọn phương pháp. Nhưng lợi
+> ích vẫn tập trung ở KB2 và **không** làm tăng incident hay phát hiện sớm, đúng như đã thấy trên
+> development. P10 sau đó giải thích thành công, thất bại và giới hạn thay vì tiếp tục tìm model theo test.
 
 ### 19.1. Kết luận sau P9
 
-> **⏳ CHỜ P9.** Thay đoạn này bằng đúng một trong ba kết cục của stop rule đã đăng ký.
+Stop rule đã khoá có ba nhánh. Kết quả rơi vào nhánh thứ nhất:
+
+> ## ✅ **XÁC NHẬN NGOÀI MẪU. Giao policy A.**
+>
+> `A = max_percentile(Copula_gốc, VAE_gốc) → top-2/ngày`, precision **20,85%** so với Copula **17,20%**;
+> chênh **+3,66 điểm**, CI95 bootstrap theo user **[+1,73, +5,60]**, `p` **0,0002**.
+
+**Ba điều phải nói kèm, nếu không con số trên sẽ bị đọc quá mức:**
+
+**a. Cải thiện là ở XẾP HẠNG, không ở PHÁT HIỆN.** Incident recall **28/28 ở cả hai** — A không tìm thêm
+được insider nào, vì không còn insider nào để tìm. `onset_operational_recall` **21/28 so với 22/28** — A
+kém đi một. TTFA trung vị bằng nhau. Phần tăng là **+30 ô dương**, trong đó **+28 thuộc KB2**, kịch bản dài
+chiếm 341/385 ô dương của test. Đúng nghĩa: cùng số vụ, cùng thời điểm, nhưng **ít nhiễu hơn trong danh
+sách analyst phải xử**.
+
+**b. `28/28` là trần bão hoà, không phải bằng chứng năng lực.** Một hit trong một cửa sổ tấn công dài cũng
+được tính là "phát hiện incident". Chỉ số này không phân biệt được mô hình nào, và nó **có nguy cơ được làm
+dễ** bởi chính cấu trúc CERT r4.2: dữ liệu mô phỏng, tỉ lệ insider 7,19% so với <0,1% thực tế, KB2 kéo dài
+nhiều tuần.
+
+**c. Đây là xác nhận trên MỘT dataset tổng hợp, không phải trên hệ thống thật.** Locked test loại được
+thiên lệch lựa chọn *(A được chọn trên development, xác nhận trên user chưa từng thấy)* — nhưng nó **không**
+loại được thiên lệch của bản thân dataset. Vế đó chỉ có P11 với r5.2 trả lời được.
 
 ### 19.2. Kết luận sau P10
 
@@ -1609,14 +1671,20 @@ Kết luận nghiên cứu hiện tại:
 
 ## Phụ lục C — Nội dung cần cập nhật khi P9 hoàn tất
 
-- [ ] Xác minh `p9_da_mo.json`: `started → completed`, không có lần mở thứ hai.
-- [ ] Xác minh hash registration, code, risk-set order và score artifact.
-- [ ] Đọc `docs/P9.md` được sinh tự động.
-- [ ] Điền bảng §13.5.
-- [ ] Điền đúng stop rule ở §13.6 và §19.1.
-- [ ] Cập nhật §0.4/§0.5 nhưng không sửa ngược P8-v2.
-- [ ] Chạy lại `check_doc.py` và toàn bộ pytest.
-- [ ] Ghi rõ nếu có XPASS/XFAIL/flake, không chỉ ghi tổng “xanh”.
+- [x] Xác minh `p9_da_mo.json`: `started` 00:42:01 → `completed` 00:55:14, **không có lần mở thứ hai**.
+- [x] Xác minh hash registration (`df85715e80a9`), **15 tệp** `source_hashes`, `hash_hang` risk-set
+      (dev `56a34a05258d` · test `bf47b3a97ca0`) và `diem_md5` của score artifact — cả hai script assert
+      trước khi chạy.
+- [x] Đọc [`docs/P9.md`](../docs/P9.md) sinh tự động.
+- [x] Điền bảng §13.5.
+- [x] Điền stop rule ở §13.6 và §19.1 — nhánh `chenh_duong_va_CI_loai_0`.
+- [x] Cập nhật §0.5; **không** sửa ngược P8-v2.
+- [x] `check_doc.py` **1.266/1.266, 0 vấn đề** · pytest **213 passed, 1 xpassed**.
+- [x] **XPASS đã ghi rõ**: `test_p6_tuong_lai[g2]` mang `xfail(strict=False)` và lượt này **xanh** —
+      đúng lý do chọn `strict=False`. Đây là **quarantine có kiểm soát**, không phải bỏ qua: ba test dương
+      trong `tests/test_p9.py` chứng minh policy A độc lập với `g2` *(không nằm trong `nhanh`; không giao
+      cột; đổi giá trị `g2` thì ma trận đầu vào của A **không đổi**)*. Món nợ ghi ở
+      `dang_ky_p9.mon_no_ghi_lai`.
 
 ## Phụ lục D — Nội dung cần cập nhật khi P10 hoàn tất
 
