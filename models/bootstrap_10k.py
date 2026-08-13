@@ -38,12 +38,9 @@ N_LAN = 10_000
 SEED = 7
 
 
-def chon_top_n_ngay(day: np.ndarray, diem: np.ndarray, n: int) -> np.ndarray:
-    ra = []
-    for d in np.unique(day):
-        i = np.flatnonzero(day == d)
-        ra.append(i[np.argsort(-diem[i], kind="stable")[:n]])
-    return np.sort(np.concatenate(ra))
+# ⚠️ `chon_top_n_ngay` da GOM ve `ueba/hop_nhat.py` — ban nay tung bi chep o BA noi.
+#    Ba ban da duoc kiem la tuong duong (ke ca khi dong diem hang loat) truoc khi gom.
+from ueba.hop_nhat import chon_top_n_ngay                      # noqa: E402
 
 
 def main() -> int:

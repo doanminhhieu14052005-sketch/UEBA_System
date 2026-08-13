@@ -432,6 +432,47 @@ sinh tự động, không con số nào gõ tay. Hồ sơ bước 7 **đã đón
   lệch, Spearman **1,000000000**. ⇒ Đường ống `store → TienXuLy → copula → chia fold → hiệu
   chỉnh phân vị` **tái lập được giữa các tiến trình**; chỗ không tái lập của cổng ① *(§7 mục 32)*
   khu trú ở `NhomDuongOng` hoặc `iforest`, **không** ở đường ống chung.
-- ⏳ Còn lại: chốt **A**, đóng P8-v2 · hai thứ chặn P9 · rồi P9.
+- ✅ **P8-v2 ĐÓNG với A.** Hai thứ từng gọi là "chặn P9" được **giải toả tường minh** —
+  cổng ① không nằm trên đường đi của A; `g2` quarantine bằng **kiểm chứng** *(3 test dương)*.
+
+---
+
+## 🏁 P9 — LOCKED TEST ĐÃ MỞ, ĐÚNG MỘT LẦN *(2026-08-14)*
+
+> Kết quả đầy đủ: **[`docs/P9.md`](docs/P9.md)** — sinh tự động, không con số nào gõ tay.
+> Đăng ký `dang_ky_p9.json` hash `df85715e80a9`, **mắt thứ 8** của chuỗi băm, ghi **trước**
+> khi nhãn test được mở. Marker `p9_da_mo.json` = `completed`.
+
+**Chính sách xác nhận: `A = max_percentile(copula_goc, vae_goc)` → top-2/ngày.**
+
+| locked test *(96.915 ô · 395 user · 385 ô dương · 28 insider)* | precision | `onset_op` | incident | macro | `top5` |
+|---|---:|---:|---:|---:|---:|
+| `copula` *(nền)* | 17,20% | **22/28** | **28/28** | 53,18% | 19,39% |
+| `vae` | 20,49% | 13/28 | 26/28 | 48,43% | 23,54% |
+| **A** `max_percentile` | **20,85%** | 21/28 | **28/28** | **57,76%** | 19,27% |
+
+**Paired bootstrap 10.000 lượt theo user** *(chính sách áp lại trong từng lượt)*:
+**A − `copula` = +3,66 điểm**, CI95 **[+1,73, +5,60]**, `p` **0,0002** — **CI loại 0**.
+
+> ### ✅ Stop rule `chenh_duong_va_CI_loai_0` → **XÁC NHẬN NGOÀI MẪU. Giao A.**
+> Kết luận rơi thẳng vào **một trong ba nhánh đã khai trước**, không diễn giải sau khi thấy số.
+
+**Dev → test giữ được bao nhiêu:** chênh `A − copula` **+4,31 → +3,66** *(−0,65 điểm)*;
+`incident` **42/42 → 28/28**; `macro` A **64,38% → 57,76%**. Mức tuyệt đối rơi ở cả hai
+*(ngân sách test chặt hơn: top-2 thay vì top-3)* nhưng **chênh giữ được phần lớn**.
+
+★ **Kiểm tái lập trước khi mở**: `copula`, `vae` và `max_percentile` đều **bit-exact** qua
+**hai tiến trình sạch** — `0/144.416` ô lệch, `0/410` ngày khác, Spearman `1,000000000`.
+Đây là lần đầu **VAE trên GPU** được chứng minh tất định, không chỉ `copula`.
+
+🔴 **Locked test đã dùng.** Không còn tập độc lập nào trong r4.2. Xác nhận tiếp theo phải
+đến từ **dữ liệu mới** — P11 với r5.2.
+
+⚠️ **Bốn caveat bắt buộc** *(`P9.md` §7)*: `28/28` incident **đã bão hoà**, không phân biệt
+được mô hình · con số có thể được **làm dễ** bởi cấu trúc r4.2 · A chỉ được trình bày là
+**cải thiện xếp hạng ngày độc hại**, không phải phát hiện thêm/sớm hơn · luôn kèm bảng
+kb1/kb2/kb3.
+
+**213 pytest + 1 xpassed** · `check_doc` **1.266/1.266**.
   Hướng sau đó: **P10 nhánh onset-only §11b** *(trục phát hiện sớm chưa từng nhúc nhích)* và
   **P11 r5.2** *(kiểm `42/42` có sống ngoài r4.2 không)*. Chi tiết: `docs/P8-V2.md` §11.

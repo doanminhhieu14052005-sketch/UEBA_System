@@ -1,0 +1,1627 @@
+# BÁO CÁO PHASE 2 — Xây dựng hệ thống UEBA trên CERT r4.2
+
+> **Trạng thái tài liệu:** bản nháp chi tiết, cập nhật đến khi **P8-v2 đã đóng** và **P9 đang chờ chạy**.
+> Phần P9/P10 đã có khung nhưng chưa điền kết quả. Không kết luận nào về locked test được viết trước khi
+> artifact P9 hợp lệ xuất hiện.
+>
+> **Phạm vi:** từ lúc mở Phase 2, lựa chọn và kiểm tra dataset, feature engineering, thử nghiệm mô hình,
+> ensemble P8/P8-v2, đến giao thức P9/P10.
+
+---
+
+## §0. Tóm tắt điều hành
+
+### 0.1. Đề bài
+
+Mục tiêu của Phase 2 là xây dựng một hệ thống **User and Entity Behavior Analytics (UEBA)** kết hợp nhiều
+thuật toán phát hiện bất thường, nhằm:
+
+1. Ưu tiên đúng các hành vi insider đáng điều tra.
+2. Giảm số cảnh báo giả trong ngân sách xử lý hữu hạn của SOC.
+3. Không đánh đổi precision lấy việc bỏ sót toàn bộ một kịch bản hoặc dồn cảnh báo vào một nhóm người.
+
+Hệ thống hiện làm việc ở mức **`(user, ngày)`**. Mỗi ngày, mỗi user nhận một điểm bất thường; chính sách
+vận hành chọn tối đa một số cảnh báo cố định trong ngày. Đây là **xếp ưu tiên cuối ngày**, chưa phải phát
+hiện real-time theo từng sự kiện.
+
+### 0.2. Dữ liệu và phạm vi hiện tại
+
+| Hạng mục | Giá trị |
+|---|---:|
+| Dataset | CERT Insider Threat r4.2 |
+| Sự kiện thô | **32.770.222** |
+| User | **1.000** |
+| Máy tính | **1.003** |
+| Thời gian | **500 ngày**, khoảng 17 tháng |
+| Nguồn hành vi | logon · USB/device · HTTP · email · file |
+| Insider | **70** người, 3 kịch bản |
+| Sự kiện được gán độc hại | **7.323** |
+| Ngày có ít nhất một sự kiện độc hại | **966** |
+| Feature store | **464.687** ô `(user, ngày)` |
+| Risk set chính thức | **241.331** ô sau burn-in đánh giá 90 ngày |
+
+### 0.3. Những gì đã hoàn thành
+
+- Chọn và kiểm chứng CERT r4.2 theo tiêu chí UEBA U1–U5.
+- Chạy bốn phép sàng suy biến và tám phép kiểm điểm yếu.
+- Khóa đơn vị đánh giá, nhãn, split theo user và hệ metric.
+- Dựng **109 feature**, qua preprocessing còn **88 cột** đầu vào mô hình.
+- Thử nghiệm **8 mô hình thuộc 3 họ** dưới nhiều ma trận, nhánh feature và giao thức kiểm chứng.
+- Chọn Copula Gaussian trên nhánh hành vi cá nhân làm baseline chính.
+- Thử ensemble P8 theo đăng ký trước; giữ lại cả kết luận âm và lỗi đã phát hiện.
+- Mở P8-v2 có kiểm soát; chọn chính sách A:
+
+```text
+A = max(percentile(Copula_gốc), percentile(VAE_gốc))
+    → chọn top-N cảnh báo trong từng ngày
+```
+
+### 0.4. Kết quả development hiện hành
+
+Trên user-OOF development, dưới chính sách top-3 cảnh báo/ngày:
+
+| Chính sách | Precision | Onset operational recall | Incident recall | Macro |
+|---|---:|---:|---:|---:|
+| Copula | **18,88%** | **35/42** | **42/42** | 63,08% |
+| **A: max(Copula, VAE)** | **23,19%** | **35/42** | **42/42** | 64,38% |
+
+Chênh lệch precision của A so với Copula là **+4,31 điểm phần trăm**. Paired bootstrap 10.000 lượt theo
+user cho CI95 **[+1,88; +6,03]**; xác suất hai phía nhỏ hơn độ phân giải 1/10.000 và vẫn đạt sau hiệu chỉnh
+Holm trong họ hai chính sách đã đăng ký.
+
+Tuy nhiên, kết luận phải được giới hạn đúng:
+
+- A **không bắt thêm insider mới**: incident vẫn 42/42.
+- A **không phát hiện sớm hơn**: `onset_operational_recall` giữ 35/42, TTFA không cải thiện.
+- **83/86** true-positive bổ sung thuộc KB2 — kịch bản dài và chi phối số ngày dương.
+- Vì vậy, A mới chứng minh cải thiện **xếp hạng ngày độc hại trên development**, chưa chứng minh cải thiện
+  UEBA nói chung.
+
+### 0.5. Trạng thái P9/P10
+
+- **P9:** đã đăng ký policy, hash nguồn, tolerance tái lập, stop rule và quy trình mở nhãn một lần. Chưa có
+  score artifact hoặc kết quả locked test tại thời điểm viết.
+- **P10:** sẽ phân tích lỗi, chạy nhánh onset-only đã đăng ký trước và giải thích kết quả P9.
+
+---
+
+## §1. Vì sao cần mở Phase 2
+
+### 1.1. Bài học từ Phase 1
+
+Phase 1 làm việc trên tầng alert của AIT-ADS. Kết quả quan trọng nhất không phải một mô hình mới, mà là phát
+hiện dataset gần như đã được giải sẵn bởi rule: phần lớn alert thuộc các rule có hành vi gần tất định. Một
+baseline đạt ROC-AUC rất cao nhưng khi đo bằng thước vận hành chỉ giảm được một phần khối lượng và xóa sạch
+một số pha tấn công.
+
+Bài học được mang sang Phase 2:
+
+- Không dùng ROC-AUC làm chỉ số chính cho bài toán cực mất cân bằng.
+- Phải sàng xem dataset có bị giải sẵn trước khi đầu tư feature/model.
+- Phải đo theo ngân sách analyst và theo từng kịch bản.
+- Kết luận âm có giá trị nếu nó được tạo ra bởi giao thức đã khóa trước.
+
+### 1.2. Vì sao AIT-ADS không phù hợp cho UEBA
+
+UEBA cần một danh tính user ổn định và đủ lịch sử để học baseline. AIT-ADS thiếu ba điều:
+
+1. Các trường user chỉ xuất hiện ở tỷ lệ rất thấp, nên chữ **U** trong UEBA không tồn tại đầy đủ.
+2. Mỗi môi trường chỉ kéo dài khoảng **4–6 ngày**, quá ngắn để tách burn-in, baseline và test.
+3. Dữ liệu chính là alert đã qua detector, không phải telemetry hành vi thô.
+
+AIT-LDSv2 bổ sung log thô nhưng vẫn dùng cùng testbed ngắn 4–6 ngày, nên không giải quyết được vấn đề thời
+gian. Vì vậy Phase 2 phải đổi dataset.
+
+---
+
+## §2. Định nghĩa UEBA trong dự án này
+
+### 2.1. UEBA làm gì?
+
+UEBA không chỉ hỏi “log này có khớp một chữ ký tấn công không?”. Nó hỏi:
+
+> Hành vi hôm nay của user này có khác đáng kể so với lịch sử của chính họ, so với vai trò của họ và so
+> với quan hệ bình thường giữa nhiều kênh hay không?
+
+Pipeline khái quát:
+
+```text
+Log hành vi thô
+→ tổng hợp theo user-ngày
+→ tạo feature lịch sử/cá nhân/đa kênh
+→ mô hình unsupervised sinh anomaly score
+→ ensemble hiệu chỉnh và gộp score
+→ top-N cảnh báo mỗi ngày
+→ analyst điều tra
+```
+
+### 2.2. Mô hình có dùng nhãn để học không?
+
+Không. Các mô hình được fit theo kiểu **unsupervised/one-class**. `y_event`, `la_insider`, `kich_ban` và
+các nhãn khác không được phép xuất hiện trong ma trận feature hoặc quá trình fit.
+
+Nhãn vẫn cần cho hai việc sau khi mô hình đã sinh score:
+
+- Đánh giá một cảnh báo là đúng hay sai.
+- So sánh các policy trên development và, đúng một lần, trên locked test.
+
+Do người nghiên cứu vẫn nhìn nhãn development để chọn mô hình, hệ thống có thể bị **overfit lựa chọn**, dù
+bản thân thuật toán fit không nhãn. Đây là lý do locked test và đăng ký trước vẫn bắt buộc.
+
+### 2.3. Ba bài toán dễ bị gọi chung
+
+| Bài toán | Câu hỏi | Metric tiêu biểu |
+|---|---|---|
+| Xếp hạng ngày | Trong số cảnh báo analyst xem, bao nhiêu ngày thật sự có hành vi độc hại? | precision top-N/ngày |
+| Phát hiện sự cố | Có bắt được ít nhất một ngày của mỗi insider không? | incident recall |
+| Phát hiện sớm | Có bắt ngay giai đoạn đầu của chiến dịch không? | recall ngày khởi phát, TTFA |
+
+Một mô hình có thể giỏi bài toán thứ nhất nhưng kém hai bài toán còn lại. PCA ở P7 là ví dụ: precision cao
+nhất nhưng không bắt được ngày khởi phát nào ở giao thức tương ứng.
+
+---
+
+## §3. Chọn dataset cho UEBA
+
+### 3.1. Bộ tiêu chí U1–U5
+
+| Mã | Điều kiện | Ý nghĩa |
+|---|---|---|
+| U1 | Danh tính user bền vững | lập baseline cho đúng thực thể |
+| U2 | Thời gian đủ dài | có burn-in, history và đánh giá tách biệt |
+| U3 | Nhiều chiều hành vi | phát hiện tổ hợp tín hiệu yếu |
+| U4 | Nhãn mức thực thể/sự kiện | đánh giá incident và thời gian |
+| U5 | Thông tin nhóm đồng cấp | so user với người có vai trò tương tự |
+
+CERT r4.2 đạt đủ năm tiêu chí: có 1.000 user, 17 tháng dữ liệu, năm nguồn hành vi, nhãn insider và LDAP
+theo tháng. LANL có dữ liệu doanh nghiệp thật nhưng ẩn danh mạnh, thiếu email/file/USB và thiếu cấu trúc peer
+group; phù hợp làm đối chứng khác hơn là dataset chính cho pipeline này.
+
+### 3.2. Vì sao chọn r4.2 thay vì bản khác trong họ CERT
+
+- Có **70 insider**, đủ để chia development/test và báo cáo theo ba kịch bản.
+- Quy mô vừa đủ để lặp nhiều phép ablation trên máy hiện có.
+- Có đầy đủ cấu trúc LDAP và năm nguồn hành vi.
+- r5.2 có **99 insider/2.000 user** và thêm kịch bản 4, phù hợp cho bước đối chứng P11 sau này.
+
+Điểm đánh đổi: r4.2 là bản “dense needles”, có tỷ lệ insider **7%**, cao hơn môi trường thật nhiều bậc. Mọi
+con số precision vì thế có xu hướng lạc quan.
+
+---
+
+## §4. CERT r4.2 và cơ chế nhãn
+
+### 4.1. Nguồn gốc
+
+CERT Insider Threat Test Dataset do CERT Division thuộc Software Engineering Institute, Carnegie Mellon,
+phối hợp ExactData tạo ra. Dữ liệu là **mô phỏng hoàn toàn**, không phải log nhân viên thật.
+
+Ưu điểm:
+
+- Không vướng quyền riêng tư.
+- Có nhãn chi tiết đến sự kiện.
+- Cho phép biết khá chính xác ai làm gì và khi nào.
+
+Nhược điểm:
+
+- Hành vi bình thường và hành vi tấn công đều do simulator sinh.
+- Có thể chứa dấu vân tay nhân tạo mà mô hình thực tế sẽ không gặp.
+- Tỷ lệ tấn công cao và kịch bản được tổ chức quá sạch.
+
+### 4.2. Năm nguồn hành vi
+
+| Nguồn | Ví dụ thông tin | Vai trò UEBA |
+|---|---|---|
+| `logon` | đăng nhập/đăng xuất, máy, thời gian | ngoài giờ, máy lạ, nhịp làm việc |
+| `device` | cắm/rút USB | lấy dữ liệu hoặc cài công cụ |
+| `http` | URL/domain, số lượt web | hoạt động web mới hoặc tăng bất thường |
+| `email` | người gửi/nhận, nội bộ/ngoài, tệp đính kèm | trao đổi ra ngoài, phát tán email |
+| `file` | đường dẫn, loại file, thao tác | đọc/sao chép dữ liệu |
+
+Kênh URL, domain và content chỉ được dùng để tạo thống kê gộp không định danh. Các từ khóa hoặc domain gắn
+trực tiếp với kịch bản bị cấm trong nhánh chính.
+
+### 4.3. Hai tầng nhãn
+
+**Tầng user/cửa sổ:** `insiders.csv` cho biết user nào là insider, thuộc kịch bản nào, thời gian bắt đầu và
+kết thúc.
+
+**Tầng sự kiện:** 70 file chi tiết liệt kê chính xác các sự kiện độc hại. Từ đó dựng:
+
+```text
+y_event(user, day) = 1
+nếu ngày đó có ít nhất một sự kiện nằm trong danh sách độc hại.
+```
+
+Không dùng `y_window` làm nhãn chính vì **926/1.892 = 48,9%** ngày nằm trong cửa sổ nhưng không có sự kiện
+độc hại. Dùng `y_window` sẽ biến gần một nửa ngày bình thường thành positive giả.
+
+### 4.4. Ba kịch bản trong r4.2
+
+| Kịch bản | User | Mô tả nghiệp vụ | Hình dạng thời gian |
+|---|---:|---|---|
+| KB1 | 30 | đăng nhập ngoài giờ, dùng USB, lấy và tải dữ liệu ra ngoài | ngắn, thưa; 85 ngày dương |
+| KB2 | 30 | nhân viên bất mãn tăng dần việc dùng USB/lấy dữ liệu trước khi rời tổ chức | dài; 861 ngày dương |
+| KB3 | 10 | quản trị viên cài keylogger lên máy cấp trên, dùng thông tin thu được để giả mạo/phá hoại | 2 ngày/người; 20 ngày dương |
+
+KB2 chiếm gần 90% positive theo ngày. Nếu chỉ báo precision tổng, một mô hình chỉ giỏi KB2 có thể trông như
+giỏi cả ba. Vì vậy recall từng kịch bản và macro trung bình ba kịch bản luôn phải đi cùng kết quả tổng.
+
+#### Hình dạng thời gian đo trực tiếp
+
+| Kịch bản | Người | Cửa sổ tấn công, ngày *(min–median–max)* | Ngày có sự kiện độc hại *(min–median–max)* | Tổng ô dương | Tỷ trọng |
+|---|---:|---:|---:|---:|---:|
+| KB1 | 30 | 1–**7**–11 | 1–**3**–5 | **85** | **8,8%** |
+| KB2 | 30 | 45–**56,5**–59 | 26–**28**–35 | **861** | **89,1%** |
+| KB3 | 10 | **2–2–2** | **2–2–2** | **20** | **2,1%** |
+
+Số liệu này giải thích sự bất cân xứng của metric:
+
+- Một insider KB2 có trung vị 28 ngày dương, nên bỏ lỡ vài ngày vẫn có nhiều cơ hội được tính “incident đã
+  bắt”.
+- Một insider KB3 chỉ có hai cơ hội; bỏ một ngày là mất 50% recall ngày của người đó.
+- KB1 có cửa sổ trung vị 7 ngày nhưng chỉ 3 ngày thật sự có hành vi độc hại.
+
+---
+
+## §5. Sàng suy biến trước khi xây mô hình
+
+### 5.1. Vì sao phải sàng?
+
+Một dataset có nhãn không đồng nghĩa nó tạo ra bài toán nghiên cứu hợp lệ. Nếu một từ khóa hoặc một trường
+metadata bắt gần hết insider, mô hình phức tạp chỉ đang học lại rule có sẵn.
+
+### 5.2. Bốn phép thử
+
+| Phép thử | Kết quả chính | Ý nghĩa |
+|---|---|---|
+| Chuỗi lộ liễu | KB1 và KB3 có thể bị bắt trọn bởi một số URL/từ khóa | phải cấm kênh định danh nội dung |
+| Một điều kiện | “rời tổ chức” đạt 45,2% precision ở recall 100% mức user | artifact mạnh nhưng chưa phải phát hiện |
+| Baseline thủ công hành vi | precision@70 **12,9%**, lift 1,8× | bài toán hành vi chưa bị giải sẵn |
+| 5-fold theo user | **12,9% ± 5,3%** | baseline không chuyển hoàn hảo sang người khác |
+
+Kết toán đúng: nếu cho phép đọc URL/content, **40/70 = 57,1%** insider của KB1+KB3 có thể được giải bằng
+rule một dòng. Thiết kế chính vì thế cấm các dấu hiệu định danh như `wikileaks`, `keylog`, `sabatoge`,
+`isreal` và các domain cụ thể liên quan kịch bản.
+
+Kết luận không phải “CERT khách quan”, mà là:
+
+> CERT r4.2 vẫn dùng được cho bài toán hành vi nếu khóa độ phân giải feature và báo cáo rõ các artifact.
+
+---
+
+## §6. Tám phép kiểm điểm yếu và thay đổi thiết kế
+
+### 6.1. Nhãn mức ngày
+
+- `y_event`: **966** ngày thật sự có sự kiện độc hại.
+- `y_window`: **1.892** ngày nằm trong cửa sổ.
+- 48,9% `y_window` là ngày trống.
+
+Quyết định: dùng `y_event` làm ground truth chính.
+
+### 6.2. Lưới thời gian đầy đủ
+
+Panel sự kiện thưa có 330.452 ngày làm việc. Dựng lưới theo toàn bộ thời gian tại chức cho ra **464.687**
+ô. Toàn bộ ngày vắng mặt đều là cuối tuần hoặc ngày lễ; dataset không có một ngày nghỉ phép/ốm nào.
+
+Quyết định: dùng `panel_full.parquet` để cửa sổ thời gian không lấn sai về quá khứ. Đồng thời ghi giới hạn:
+nghỉ phép — một nguồn FP lớn ngoài thực tế — vắng hoàn toàn trong dữ liệu.
+
+### 6.3. ICC cao nhưng hành vi gần hằng số
+
+ICC trung vị **0,81** nghĩa là phần lớn khác biệt đến từ user khác nhau hơn là ngày khác nhau. Tuy nhiên,
+**792/930** user lành có `n_http` hằng số theo ngày. ICC cao ở đây phần nào do mỗi user được simulator gán
+một hằng số khác nhau.
+
+Hệ quả:
+
+- Z-score cá nhân dễ chia cho zero.
+- Bất thường trong CERT dễ hơn môi trường thật.
+- Dùng robust median/IQR và chế độ riêng khi IQR bằng zero.
+
+### 6.4. Peer group
+
+Eta-squared rất cao cho thấy metadata tổ chức giải thích phần lớn khác biệt hành vi. Nhưng khi chấm theo
+ngày, chỉ peer group `role` có ích tương đối; team, department và functional unit làm tín hiệu kém hơn.
+
+Quyết định: nhánh peer chính chỉ dùng `role`, với leave-one-out và shrinkage cho nhóm nhỏ.
+
+Kết quả precision@k mức ngày của từng mức peer:
+
+| Baseline peer | Precision mức ngày |
+|---|---:|
+| **Role** | **6,74%** |
+| Toàn dân số | 1,26% |
+| Ngẫu nhiên | 0,29% |
+| Team | 0,11% |
+| Department | **0,00%** |
+| Functional unit | 0,11% |
+
+Eta-squared có feature lên tới **0,999**, nghĩa là role/đơn vị tổ chức gần như giải thích toàn bộ phương sai
+của một số hành vi. Nhưng bảng trên cho thấy “giải thích được hành vi” không tự động đồng nghĩa “phát hiện
+được ngày độc hại”.
+
+### 6.5. Rò rỉ persona
+
+Chỉ dùng những ngày **trước** khi tấn công, Gradient Boosting có giám sát đã đạt precision@70 **75,7%**,
+AUC **0,901**, lift **10,8×** ở mức user. Điều này chứng minh simulator tạo ra “chân dung insider” khác
+người lành từ trước sự kiện.
+
+Quyết định:
+
+- Không dùng mức user làm thước chính.
+- Chấm ở mức `(user, ngày)`.
+- Tạo trần persona: một oracle biết đúng ai là insider nhưng không biết ngày nào.
+- Kiểm soát tập trung cảnh báo theo user/role ở tầng mô hình.
+
+Ba feature mức user mạnh nhất trong phép persona chỉ dùng ngày trước tấn công:
+
+| Feature trung bình/ngày | Insider | Người lành | AUC đơn biến |
+|---|---:|---:|---:|
+| `n_device_connect` | **1,35** | 0,56 | **0,783** |
+| `n_file` | **1,83** | 1,31 | **0,755** |
+| `n_logon_logoff` | **1,56** | 1,15 | 0,591 |
+
+Insider cắm USB khoảng **2,4 lần** người lành và thao tác file nhiều hơn khoảng **40%** từ trước cửa sổ tấn
+công. Đây là bằng chứng định lượng rằng persona không chỉ là một rủi ro lý thuyết.
+
+### 6.6. Cold start và burn-in
+
+Insider có đủ lịch sử trước tấn công, nhưng các feature xu hướng dài nhất cần:
+
+```text
+60 ngày tạo baseline neo + 30 ngày quan sát xu hướng = 90 ngày.
+```
+
+Quyết định cuối:
+
+- `burn_in_danh_gia = 90` ngày làm việc.
+- `so_ngay_neo = 60` ngày; không tăng neo lên 90.
+- Hệ thống chính là **warm-start UEBA**; cold-start phải báo cáo riêng.
+
+### 6.7. Sáu thay đổi bắt buộc
+
+1. Đơn vị chính là `(user, ngày)`, nhãn `y_event`.
+2. Peer group chính chỉ dùng `role`.
+3. Robust scaling thay z-score thông thường ở kênh suy biến.
+4. Cấm dấu hiệu URL/content định danh kịch bản.
+5. Baseline dùng lịch sử đủ dài và tách rõ mốc đánh giá với vùng neo.
+6. Dùng panel đầy đủ để tính cửa sổ.
+
+---
+
+## §7. Hợp đồng bài toán và đánh giá
+
+### 7.1. Ba mẫu số
+
+| Tập | Số ô | Mục đích |
+|---|---:|---|
+| Feature store | **464.687** | tính feature, gồm cuối tuần/lễ |
+| Ngày làm việc | 330.452 | trung gian |
+| Risk set | **241.331** | mọi metric chính thức |
+
+Risk set loại 90 ngày làm việc đầu của từng user. Nó còn **979 user** đủ điều kiện và giữ nguyên toàn bộ
+966 ngày dương.
+
+### 7.2. Split development/locked test
+
+Split được thực hiện theo **user**, 60/40 và phân tầng theo kịch bản. File `split_users.csv` được sinh một
+lần rồi khóa. Sau lọc risk set:
+
+| Tập | User đủ điều kiện | Ô | Positive | Nền | Trần persona |
+|---|---:|---:|---:|---:|---:|
+| Development | **584** | **144.416** | **581** | 0,4023% | **9,33%** |
+| Locked test | **395** | **96.915** | **385** | 0,3973% | **13,17%** |
+
+Split theo user ngăn cùng một persona xuất hiện ở cả dev và test. Nó không thay thế kiểm tra theo thời gian;
+rolling-origin vẫn cần để chắc rằng tương lai không đi vào quá khứ.
+
+### 7.3. Hai tầng ngân sách
+
+**Benchmark toàn cục:** lấy top-k trên cả kỳ, với `k` bằng số positive của tập. Dùng để so với các bước cũ.
+
+**Chính sách vận hành:** lấy top-N riêng trong từng ngày. Đây là kết quả chính từ P8-v2 vì:
+
+- Analyst có tải hữu hạn mỗi ngày.
+- Không dùng phân phối điểm của tương lai để quyết định hôm nay.
+- Chặn burst cảnh báo theo cấu tạo.
+
+### 7.4. Các metric chính
+
+Với `I` là tập chỉ số được policy chọn và `y_i ∈ {0,1}`:
+
+```math
+Precision(I) = (Σ_{i∈I} y_i) / |I|
+```
+
+Nếu chọn 1.000 alert và 230 alert thuộc ngày độc hại thì precision là 23%.
+
+**Incident recall:**
+
+```math
+IncidentRecall = số insider có ≥1 alert đúng / tổng insider trong tập
+```
+
+**Onset operational recall:** trong các ngày độc hại đầu tiên của từng insider, bao nhiêu ngày lọt top-N
+của chính ngày đó. Đây khác với `onset_head_precision_at_42`, vốn chỉ chấm top-42 toàn cục.
+
+**Time to first alert — TTFA:**
+
+```math
+TTFA(u) = ngày alert đúng đầu tiên của u − ngày độc hại đầu tiên của u
+```
+
+Đơn vị là ngày làm việc. User không bị bắt phải báo riêng, không được loại khỏi câu kết luận.
+
+**Macro theo kịch bản:**
+
+```math
+MacroRecall = [Recall(KB1) + Recall(KB2) + Recall(KB3)] / 3
+```
+
+Metric này cho ba kịch bản trọng số ngang nhau, không để KB2 nuốt kết quả.
+
+**Persona excess:** tỷ lệ alert tập trung vào role chi phối, chuẩn hóa theo tỷ lệ positive thật của role đó.
+Giá trị gần 1 nghĩa là mức tập trung tương xứng với nhãn; cao nhiều lần cho thấy policy có thể đang đoán
+persona/role thay vì ngày bất thường.
+
+### 7.5. Bootstrap theo user
+
+Các ngày của cùng một insider không độc lập. Vì vậy bootstrap phải lấy lại mẫu theo **user**, không theo
+từng dòng. Với top-N/ngày, policy phải được áp lại bên trong mỗi lượt bootstrap; không được chọn một tập
+alert cố định rồi chỉ resample nhãn.
+
+---
+
+## §8. Feature engineering
+
+### 8.1. Mục tiêu
+
+Log thô không thể đưa trực tiếp vào hầu hết mô hình tabular. Feature engineering biến log thành một bảng mà
+mỗi hàng trả lời ba câu:
+
+1. User hôm nay làm bao nhiêu việc?
+2. Hôm nay khác lịch sử của chính user và đồng nghiệp cùng role thế nào?
+3. Nhiều kênh có cùng bất thường một lúc hay không?
+
+Pipeline:
+
+```text
+logon/device/http/email/file
+→ tổng hợp user-ngày
+→ g1, g2, g3, g4, g5
+→ loại metadata/cột chết/dư thừa
+→ biến đổi đuôi nặng và scale
+→ ma trận gốc hoặc ma trận thứ hạng
+```
+
+### 8.2. Năm nhóm feature đã dựng
+
+| Nhóm | Số cột | Ý nghĩa |
+|---|---:|---|
+| g1 — đếm/tần suất | **24** | số logon, HTTP, file, email, USB, ngoài giờ... |
+| g2 — first-seen | **13** | máy/domain/người nhận mới, số ngày từ lần gần nhất... |
+| g3 — lệch cá nhân | **37** | lệch khỏi baseline trượt/neo của chính user |
+| g4 — lệch peer | **19** | lệch khỏi người cùng role trong ngày |
+| g5 — đồng hiện/xu hướng | **16** | nhiều kênh cùng bất thường, EWMA và slope |
+
+Tổng cộng **109 cột** trong feature store. Nhóm threat-informed chưa được trộn vào nhánh chính.
+
+### 8.3. G1 — đếm và tần suất
+
+Ví dụ:
+
+- `n_http`: số truy cập HTTP.
+- `n_device_connect`: số lần cắm USB.
+- `n_file`: số thao tác file.
+- `n_email_external`: số email ra ngoài.
+- Các tỷ lệ hoặc số hoạt động ngoài giờ.
+
+Ưu điểm là dễ giải thích và gần log gốc. Nhược điểm là chúng dễ mã hóa persona: một user vốn luôn làm nhiều
+việc có thể luôn nhận điểm cao dù hôm nay không khác thường.
+
+Phản hồi từ P7 cho thấy thêm g1 vào nhánh cá nhân làm precision giảm và cảnh báo tập trung theo role mạnh
+hơn. Đây là ví dụ một nhóm feature sạch ở kiểm tra đơn biến nhưng gây hại trong tổ hợp đa biến.
+
+### 8.4. G2 — first-seen
+
+First-seen đo novelty: user có làm điều chưa từng làm hoặc lâu rồi chưa làm không. Ba dạng chính:
+
+- Toàn đời: giá trị chưa từng xuất hiện trong toàn bộ quá khứ.
+- Cửa sổ 60 ngày: giá trị không xuất hiện gần đây.
+- Khoảng cách: bao nhiêu ngày kể từ lần cuối.
+
+Rủi ro: novelty toàn đời tự giảm theo tenure. User càng làm lâu càng có tập “đã thấy” lớn hơn, nên ít bị
+gắn mới. Không được dùng cờ burn-in để mã hóa trực tiếp dải tenure.
+
+### 8.5. G3 — lệch so với chính mình
+
+#### Robust z-score
+
+Với lịch sử `W_{u,t}` của user `u` trước ngày `t`:
+
+```math
+rz(u,t) = [x(u,t) − median(W_{u,t})] / [IQR(W_{u,t}) + ε]
+```
+
+Trong dữ liệu thật của CERT, IQR bằng zero ở rất nhiều ô. Vì vậy không thể chỉ thêm một epsilon rồi coi kết
+quả là liên tục có ý nghĩa. Thiết kế dùng hai chế độ:
+
+- Kênh có tản mát đủ: robust z-score.
+- Kênh gần rời rạc/hằng số: novelty, lệch mode và percentile mid-rank.
+
+#### Percentile mid-rank
+
+Nếu nhiều giá trị bằng nhau, percentile dùng hạng trung bình của khối đồng hạng. Bản cũ dùng tỷ lệ
+`(history ≤ today).mean()`, khiến một hành vi hằng số nhận percentile 1 mỗi ngày — người nhàm chán nhất lại
+bị chấm cao nhất. Lỗi này chạy không exception và chỉ lộ khi đo phân phối feature.
+
+#### Baseline trượt và baseline neo
+
+- **Trượt:** dùng lịch sử gần nhất, thích nghi với thay đổi bình thường nhưng có thể bị KB2 kéo dài làm bẩn.
+- **Neo:** dùng 60 ngày đầu làm chân dung cố định, tránh học chiến dịch thành bình thường nhưng có thể lỗi
+  thời nếu hành vi thật thay đổi lâu dài.
+
+Cả hai được giữ để mô hình nhìn thấy hai quan điểm; không mặc định neo luôn mạnh hơn.
+
+### 8.6. G4 — lệch so với peer group
+
+Peer baseline so user với những người cùng `role` trong ngày. Khi tính cho user `u`, phải **leave-one-out**:
+
+```text
+peer(u,t) = những người cùng role trong ngày t, loại chính u
+```
+
+Nếu giữ `u` trong nhóm, giá trị của họ kéo baseline về phía chính họ và làm bất thường bị giảm. Nhóm nhỏ
+được shrink về phân phối dân số để tránh median/IQR nhảy mạnh do chỉ có một vài người.
+
+Kết quả sau kiểm kê: g4 không có cột nào vượt cổng đơn biến R2. P7 cũng cho thấy thêm g4 vào nhánh g3+g5
+gần như không đổi kết quả. Peer feature vì thế là nhóm hợp lý về lý thuyết nhưng trung tính trên dataset này.
+
+### 8.7. G5 — đồng hiện và xu hướng
+
+Nếu cộng thẳng số sự kiện, HTTP chiếm **86,8%** và nuốt các kênh còn lại. Vì vậy mỗi kênh phải được đưa về
+đơn vị so sánh trước khi gộp.
+
+**EWMA** cho chuỗi bất thường `z_t`:
+
+```math
+EWMA_t = α z_t + (1−α) EWMA_{t−1}
+```
+
+`α` lớn phản ứng nhanh với thay đổi mới; `α` nhỏ giữ trí nhớ dài hơn.
+
+**Slope** là hệ số `β` của hồi quy trên cửa sổ lịch sử:
+
+```math
+z_{t-j} ≈ a + βj
+```
+
+`β > 0` nghĩa là xu hướng bất thường tăng. Các cửa sổ 7/14/30 ngày cho nhiều tốc độ phản ứng.
+
+Điểm yếu đã đo: nhiều feature EWMA/slope có precision xếp hạng cao nhưng không bắt ngày khởi phát. Đây là lý do nhánh
+onset-only P10 đã được đăng ký để kiểm tra việc loại chúng có cải thiện khởi phát hay không.
+
+### 8.8. Ba quy tắc chống leakage
+
+**R1 — độ phân giải:** cho phép thống kê gộp không định danh; cấm feature đại diện cho URL/domain/token cụ
+thể gắn với kịch bản.
+
+**R2 — cổng điều tra trên development:** feature đơn biến vượt trần persona dev 9,33% phải được audit, không
+tự động coi là tốt. Locked test không được dùng kể cả để quyết định bỏ feature.
+
+**R3 — locked test:** mọi lựa chọn feature, preprocessing, model và policy phải kết thúc trước khi mở test.
+
+### 8.9. Hợp đồng preprocessing
+
+Thứ tự cuối cùng:
+
+```text
+0. Loại metadata
+1. Loại cột chết
+2. log1p cho đếm/đuôi nặng
+3. Điền trung tính cho không-có-sự-kiện
+4. RobustScaler fit trên dev + winsorize [-10,10]
+5. Loại cột dư thừa Spearman ≥ 0,95
+```
+
+Kết quả:
+
+```text
+109 cột
+− 6 metadata
+− 1 cột chết
+− 15 cột dư thừa
+= 87 cột số + 1 cờ hành vi
+= 88 cột vào mô hình
+```
+
+Các percentile `[0,1]` và cờ nhị phân không bị scale lại. Mọi tham số preprocessing fit trên development;
+test chỉ được transform bằng artifact đã khóa.
+
+### 8.10. Những lỗi quan trọng đã phát hiện và sửa
+
+#### Lỗi 1 — phép kiểm leakage chưa thực sự kiểm builder
+
+Builder từng bỏ qua dữ liệu được truyền vào và tự đọc panel từ cache. Vì vậy xáo tương lai không đổi quá
+khứ — nhưng không phải vì feature đúng, mà vì test không chạm dữ liệu thật. Sau sửa, builder bắt buộc dùng
+nguồn được tiêm và feature được đối chiếu từng ô.
+
+#### Lỗi 2 — baseline neo nhìn tương lai trong burn-in
+
+Median/IQR của 60 ngày đầu từng được áp ngược cho chính những ngày đầu, khiến ngày thứ 5 dùng ngày 6–59.
+Dù các dòng này ngoài risk set, nó mâu thuẫn với khai báo nhân quả và đã được che đúng.
+
+#### Lỗi 3 — epsilon fit trên toàn bộ user
+
+`ε` của robust z từng được suy từ toàn dataset, gồm locked-test user. Nay tham số phải fit chỉ trên dev và
+đóng băng trong artifact.
+
+#### Lỗi 4 — sentinel 999 phá hình học
+
+Giá trị “rất lâu chưa thấy” bằng 999, sau robust scaling, khiến ba cột khoảng cách chiếm **96,82%** tổng
+phương sai; effective dimension chỉ **2,38**. Sau median imputation, `log1p` và winsorize, effective dimension
+tăng lên **10,83** và không nhóm nào gần như nuốt toàn ma trận.
+
+#### Lỗi 5 — giá trị điền tái dựng tenure
+
+Bỏ cờ “thiếu lịch sử” chưa đủ. Một số feature chưa tính được có giá trị điền đặc biệt, cho phép mô hình nhận
+ra chính xác dải tenure 60–89. `slope_truot_30 == 0` từng đạt precision **98,78%**, recall **100%** cho dải
+này. Giải pháp đúng là bắt đầu đánh giá sau cửa sổ dài nhất: 90 ngày.
+
+#### Lỗi 6 — leakage phụ thuộc cặp feature × model
+
+Trên cùng 42 cột g3+g5, Copula tập trung theo role thấp còn VAE tập trung cao nhiều lần. Không cột nào đổi;
+chỉ mô hình đổi. Vì vậy kiểm feature đơn lẻ không thể bảo đảm không rò rỉ persona; guardrail tập trung phải
+đặt ở tầng model/policy.
+
+### 8.11. Kết quả audit định lượng trên feature store
+
+#### Cổng R2 theo nhóm
+
+Cổng R2 quét 103 cột có hướng bất thường trên development, với `k=581` và trần persona **9,33%**:
+
+| Nhóm | Số cột | Cột bị gắn cờ | Tỷ lệ |
+|---|---:|---:|---:|
+| g1 — đếm thô | 24 | **0** | 0,0% |
+| g2 — first-seen | 13 | **0** | 0,0% |
+| g3 — lệch cá nhân | 37 | **9** | 24,3% |
+| g4 — lệch peer | 19 | **0** | 0,0% |
+| g5 — đồng hiện/xu hướng | 16 | **10** | **62,5%** |
+| **Tổng** | 109 *(103 có hướng)* | **19** | — |
+
+Tín hiệu đơn biến mạnh không nằm ở đếm thô hoặc first-seen. Nó chủ yếu xuất hiện sau khi so với baseline cá
+nhân và gộp nhiều kênh theo thời gian.
+
+#### Mức suy biến IQR
+
+| Feature gốc | IQR cá nhân = 0 | IQR peer = 0 |
+|---|---:|---:|
+| `n_http` | **99,73%** | **98,67%** |
+| `n_email` | 95,04% | 91,96% |
+| `n_logon_logoff` | 86,40% | **95,76%** |
+| `n_file` | 80,01% | 94,02% |
+| `n_device_connect` | 78,40% | 90,95% |
+| `n_attachments` | 26,48% | 15,87% |
+| `n_domain` | 0,015% | 0,029% |
+
+**7/11** feature có IQR cá nhân bằng zero ở hơn nửa số ô; peer baseline cũng có **6/11** feature vượt 50%.
+Vì vậy chuyển từ baseline cá nhân sang peer không tự giải quyết được hiện tượng phân phối suy biến.
+
+#### Precision đơn biến và khả năng bắt khởi phát
+
+| Feature | Nhóm | p@581 | `onset_head_precision_at_42` | Ngày khởi phát bắt được |
+|---|:--:|---:|---:|---:|
+| `lech_mode_n_http` | g3 | **46,55%** | **0,00%** | **0/42** |
+| `phan_vi_n_http` | g3 | 38,73% | 13,88% | 6/42 |
+| `chua_tung_thay_n_http` | g3 | 35,02% | 9,90% | 4/42 |
+| `ewma_truot_30` | g5 | 33,73% | **0,00%** | 0/42 |
+| `ewma_neo_14` | g5 | 33,56% | **0,00%** | 0/42 |
+| `n_cap_kenh_cung_bat_thuong` | g5 | 19,47% | **34,17%** | 14/42 |
+| `n_events_chuan_neo` | g5 | 13,94% | **35,71%** | **15/42** |
+| `n_events_chuan_truot` | g5 | 10,67% | **30,95%** | 13/42 |
+
+Hai thứ hạng gần như đảo chiều. Feature mạnh nhất theo precision tổng không bắt ngày khởi phát nào, trong
+khi ba feature đồng hiện cùng ngày có precision tổng thấp hơn nhưng bắt 13–15/42 ngày khởi phát.
+
+#### Dư thừa
+
+Có **17 cặp** Spearman `|r| ≥ 0,95` trên 108 cột đo được. Một số cặp mạnh nhất:
+
+| Cặp | `|r|` |
+|---|---:|
+| `n_pc_moi` ↔ `co_pc_moi` | **0,9999** |
+| `n_domain_moi` ↔ `co_domain_moi` | 0,9993 |
+| `n_device_connect` ↔ `n_device_disconnect` | **0,9982** |
+| `pz_n_device_connect` ↔ `pz_n_device_disconnect` | 0,9971 |
+| `n_logon_logon` ↔ `do_dai_ngay` | 0,9801 |
+| `n_file` ↔ `n_file_doc` | 0,9790 |
+| `slope_truot_7` ↔ `slope_neo_7` | 0,9744 |
+| `n_email` ↔ `n_http` | 0,9585 |
+
+Connect gần như luôn đi cùng disconnect trong cùng ngày, nên một artifact gốc tự nhân thành nhiều cặp dư
+thừa ở các nhóm phái sinh. Sau preprocessing, 15 cột được loại theo thứ tự ưu tiên không dùng nhãn.
+
+#### Thiếu giá trị và đồng hạng
+
+| Nhóm | NaN trung bình | Positive có ít nhất một NaN |
+|---|---:|---:|
+| g1 | 0,01% | 2 |
+| g2 | 0,18% | **36** |
+| g3 | **0,00%** | 0 |
+| g4 | **0,00%** | 0 |
+| g5 | **0,00%** | 0 |
+
+Tổng hợp đúng là **36**, không phải 2+36, vì hai ô của g1 nằm trong 36 ô g2.
+
+Ngoài ra, **57/103** feature phải báo precision dưới dạng khoảng vì có tie lớn tại biên top-k:
+
+| Feature | Ô đồng hạng ở biên | Biên độ precision |
+|---|---:|---:|
+| `chua_tung_thay_n_logon_logoff` | **144.283** | **77,11 điểm** |
+| `n_kenh_hoat_dong` | 20.859 | 66,61 điểm |
+| `khac_mode_peer_n_http` | 4.154 | 65,75 điểm |
+| `chua_tung_thay_n_logon_logon` | 144.155 | 55,08 điểm |
+
+Điều này ngăn việc báo một con số precision giả chính xác cho feature nhị phân hoặc có độ phủ thấp.
+
+#### Hình học trước và sau sửa preprocessing
+
+| Trạng thái | Nhóm chi phối phương sai | PC1 | Effective dimension | max `|x|` |
+|---|---:|---:|---:|---:|
+| Sentinel 999, chưa winsorize | g2 **96,82%** | 57,6% | **2,38** | khoảng 997 |
+| Bỏ sentinel 999 | g2 66,76% | 57,0% | 2,88 | 312 |
+| **log1p + winsorize** | g5 43,0% · g3 35,5% | **19,2%** | **10,83** | **10,00** |
+
+Sau sửa, tỷ lệ lớn nhất chạm biên winsorize chỉ **0,0211%**; phân vị 99,9 của `|rz|` còn dưới khoảng 6,8,
+cho thấy biên `[-10,10]` không cắt mất một khối dữ liệu lớn.
+
+### 8.12. Kết luận feature engineering
+
+Bước feature không chỉ tạo ra 109 cột. Kết quả quan trọng hơn là một pipeline có:
+
+- Đơn vị và lịch sử rõ ràng.
+- Cổng độ phân giải và provenance.
+- Phép kiểm tương lai thay đổi nhưng quá khứ không đổi.
+- Preprocessing fit chỉ trên dev.
+- Artifact có thể đọc lại và kiểm tra hình học.
+- Phản hồi ngược từ model để phát hiện persona đa biến.
+
+---
+
+## §9. Tầng mô hình P7
+
+### 9.1. Vì sao thử tám mô hình?
+
+Không tái sử dụng máy móc bốn thuật toán Phase 1. Danh sách được chọn để kiểm ba giả thuyết:
+
+| Họ | Mô hình | Câu hỏi |
+|---|---|---|
+| CDF/cây/phụ thuộc | ECOD, HBOS, Copula, IForest | tương tác giữa feature có mang tín hiệu không? |
+| Tái tạo | PCA, VAE | phi tuyến có mua được gì hơn tuyến tính? |
+| Khoảng cách | kNN, LOF | mất cân bằng phương sai và mật độ cục bộ ảnh hưởng thế nào? |
+
+### 9.2. Tóm tắt thuật toán
+
+**ECOD:** cộng điểm đuôi của từng feature. Ít siêu tham số, bất biến tương đối với biến đổi đơn điệu, nhưng
+khó mô hình hóa tương tác.
+
+**HBOS:** histogram từng feature rồi cộng log-density; giả định độc lập mạnh, chủ yếu làm đối chứng.
+
+**Gaussian Copula:** biến mỗi biên về chuẩn qua empirical CDF rồi dùng khoảng cách Mahalanobis có
+Ledoit–Wolf shrinkage:
+
+```math
+z_j = Φ⁻¹(F_j(x_j))
+```
+
+```math
+score(x) = (z−μ)^T Σ⁻¹ (z−μ)
+```
+
+Nó làm mất khác biệt thang đo và tập trung vào cấu trúc phụ thuộc. Giả định Gaussian/ellipse không hoàn hảo
+với feature rời rạc và nhiều tie, nên kết quả thực nghiệm phải được trình bày cùng giới hạn.
+
+**Isolation Forest:** điểm cao khi mẫu bị cô lập qua ít lát cắt ngẫu nhiên. Mạnh với outlier theo trục,
+nhưng có thể bị dấu vân tay tenure nếu preprocessing sai.
+
+**PCA reconstruction:** chiếu xuống không gian tuyến tính rồi dùng lỗi tái tạo. Nhanh, dễ giải thích nhưng
+có thể ưu tiên tín hiệu kéo dài thay vì ngày khởi phát.
+
+**VAE:** encoder học phân phối latent và decoder tái tạo đầu vào. Dùng Gaussian negative log-likelihood,
+không dùng MSE trần để tránh 59 cột phương sai cao nuốt 29 cột thấp. Early stopping chia validation theo
+user. Vì ngẫu nhiên, mọi kết quả phải gộp ít nhất 5 seed ở tầng điểm.
+
+**kNN:** khoảng cách tới láng giềng thứ k; bất thường nếu xa phần còn lại.
+
+**LOF:** so mật độ cục bộ của điểm với láng giềng; giả định mạnh và không phù hợp với mọi giao thức
+fit→probe vì một số triển khai mang tính transductive.
+
+### 9.3. Hai ma trận và hai loại score
+
+- **Gốc:** ma trận sau preprocessing.
+- **Rank:** thứ hạng từng feature, giảm ảnh hưởng phương sai nhưng thay đổi loại tín hiệu.
+- **Thô:** anomaly score trực tiếp.
+- **Khởi phát:** score hôm nay trừ median score 30 ngày trước của chính user.
+
+Biến đổi rank không đơn giản làm tốt hơn. Với kNN/PCA, precision tổng giảm nhưng
+`onset_head_precision_at_42` tăng mạnh; với VAE, chỉ số đó từng giảm. Rank đổi loại tín hiệu mô hình nhìn thấy.
+
+### 9.4. P7a — vì sao không chọn bằng một cột
+
+| Mô hình, ma trận gốc | p@581 | `onset_head_precision_at_42` | Incident |
+|---|---:|---:|---:|
+| PCA | **33,91%** | **0,00%** | 30/42 |
+| VAE | 20,65% | 19,05% | 41/42 |
+| Copula | 18,59% | 11,90% | **42/42** |
+| ECOD | 14,46% | 16,67% | 31/42 |
+| kNN | 12,39% | 0,00% | 30/42 |
+| IForest | 7,23% | 14,29% | 19/42 |
+| HBOS | 6,02% | 0,00% | 10/42 |
+| LOF | 3,44% | 2,38% | 11/42 |
+
+PCA đứng đầu precision nhưng không định vị được ngày khởi phát nào. Chọn PCA chỉ vì 33,91% sẽ tối ưu một
+metric và bỏ mục tiêu an ninh quan trọng.
+
+### 9.5. P7b — ba nhánh feature
+
+| Nhánh | Feature | Mục đích |
+|---|---|---|
+| `day_du` | g1+g2+g3+g4+g5 | đầy đủ |
+| `phan_du` | g2+g3+g5 | bỏ đếm tuyệt đối và peer |
+| `ca_nhan` | g3+g5 | chỉ lệch cá nhân và đa kênh |
+
+Copula tốt lên khi bỏ g1/g4. Cấu hình được chốt ở P7:
+
+```text
+Copula Gaussian
++ nhánh ca_nhan (g3+g5)
++ contamination ①: fit toàn dev không dùng nhãn
++ score thô
+```
+
+Ở giao thức chọn P7, cấu hình đạt p@581 **24,96%**, `onset_head_precision_at_42` **21,43%**, incident
+**42/42** và tập trung role khoảng **1,25×**. Đây là một lựa chọn cân bằng, không phải cực đại riêng của
+khởi phát hay precision.
+
+#### Kết quả Copula theo ba contamination và ba nhánh
+
+Mỗi ô dưới đây lần lượt là `p@581 · onset_head · incident · lift_role`:
+
+| Contamination | `day_du` | `phan_du` | `ca_nhan` |
+|---|---|---|---|
+| ① toàn dev, không nhãn | 18,59% · 11,90% · 42/42 · **7,59×** | 24,96% · 21,43% · 42/42 · 5,39× | **24,96% · 21,43% · 42/42 · 1,25×** |
+| ② bỏ top 1% rồi refit | 23,06% · **0,00%** · 41/42 · 1,1× | 27,71% · 7,14% · 36/42 · 4,8× | **32,36%** · 7,14% · 36/42 · 1,1× |
+| ③ chỉ tenure 90–150 | 18,07% · **0,00%** · 41/42 · 10,0× | 24,27% · 19,05% · 42/42 · 5,6× | 24,44% · 16,67% · 41/42 · 1,0× |
+
+Contamination ② cho precision đẹp nhất (**32,36%**) nhưng incident chỉ 36/42 và khởi phát 7,14%. Vì biến
+thể ① đã được đăng ký làm chính, không được chọn ② chỉ vì nhìn thấy số đẹp hơn.
+
+#### Ablation tách g1 và g4
+
+| Nhánh Copula | Số cột | p@581 | `onset_head_precision_at_42` | lift_role |
+|---|---:|---:|---:|---:|
+| `ca_nhan` = g3+g5 | 42 | **24,96%** | **21,43%** | **1,25×** |
+| `g1_ca_nhan` = +g1 | 62 | **18,93%** | **9,52%** | **4,98×** |
+| `g4_ca_nhan` = +g4 | 57 | 24,78% | 21,43% | 1,28× |
+
+Thêm g1 làm mất **6,03 điểm precision**, mất **11,91 điểm khởi phát** và tăng tập trung role gần bốn lần.
+Thêm g4 gần như trung tính. Vì vậy kết luận đúng là **g1 gây hại với Copula**, không phải “g1 và g4 đều
+gây hại”.
+
+#### Những cấu hình khởi phát cao hơn cấu hình chốt
+
+| Cấu hình | Khởi phát bắt được | p@581 | lift_role | Incident | Lý do không chọn |
+|---|---:|---:|---:|---:|---|
+| kNN · rank · day_du · khởi phát | **12/42** | 15,15% | 1,68× | 36/42 | precision thấp; rolling giảm 12,77→5,56 |
+| PCA · rank · day_du · khởi phát | **11/42** | 24,10% | **5,92×** | 40/42 | tập trung role cao |
+| kNN · rank · day_du · thô | **11/42** | 10,84% | **15,98×** | 30/42 | sát trần persona, tập trung 16× |
+| ECOD · rank · day_du · khởi phát | **10/42** | 19,10% | 1,11× | 38/42 | kém precision và incident |
+| **Copula · gốc · ca_nhan · thô** | **9/42** | **24,96%** | **1,25×** | **42/42** | cấu hình chốt |
+
+Copula không cực đại hóa khởi phát; nó là thỏa hiệp tốt nhất giữa bốn tầng metric theo tiêu chí đã khóa.
+
+---
+
+## §10. Các phép kiểm phản chứng sau P7
+
+### 10.1. Xáo ngày trong user
+
+Giữ persona của user nhưng phá liên kết score–ngày. Baseline xáo giải thích được khoảng **19,2%** tín hiệu;
+phần còn lại giảm đi, cho thấy score không chỉ nhận diện “ai”. Persona chưa bị loại hoàn toàn.
+
+| Điểm | p@581 |
+|---|---:|
+| Copula thật | **25,13%** |
+| Xáo ngày trong từng user, 200 lượt | **4,83%** |
+| Dải xáo | **[3,44%; 6,37%]** |
+
+Xáo vẫn cao hơn nền 0,4023% khoảng 12 lần, nên không được nói persona đã biến mất hoàn toàn.
+
+### 10.2. Cảnh báo trước cửa sổ tấn công
+
+Cảnh báo tiền tấn công tập trung trong 1–14 ngày cuối trước thời điểm khởi phát; từ 15 ngày trở lên trở về gần nền. Điều
+này phù hợp với tín hiệu tiền triệu hơn là persona cố định, nhưng không chứng minh cảnh báo sớm theo giờ.
+
+| Khoảng cách tới ngày tấn công đầu | Số ô | Tỷ lệ bị cảnh báo | Alert | Insider đóng góp |
+|---|---:|---:|---:|---:|
+| **1–14 ngày trước** | 408 | **6,373%** | 26 | **15/42** |
+| 15–30 ngày trước | 467 | 0,214% | 1 | 1/42 |
+| 31–60 ngày trước | 790 | 0,506% | 4 | 3/41 |
+| >60 ngày trước | 3.470 | 0,375% | 13 | 6/35 |
+| User lành | 138.190 | **0,268%** | — | — |
+
+Mức 1–14 ngày cao khoảng **23,8 lần** user lành; từ ngày 15 trở đi các tỷ lệ lại gần nền.
+
+### 10.3. User-OOF
+
+Chia user thành fold; trong mỗi fold phải fit lại cả preprocessing, model và percentile calibration chỉ bằng
+user train. Copula đạt khoảng **23,72%**, CI **[22,72; 24,61]**, incident 42/42. Kết quả giảm nhẹ nhưng không
+sụp khi chấm user chưa thấy.
+
+So với in-sample nghiêm ngặt **25,13%**, OOF giảm khoảng **1,41 điểm**, nhỏ hơn nhiều so với khoảng cách tới
+trần persona dev 9,33%.
+
+### 10.4. Rolling-origin
+
+Fit trên quá khứ và chấm tương lai theo nhiều mốc; preprocessing cũng phải refit ở từng mốc. Precision trung
+vị khoảng **20,63%**. Một bản đo cũ từng dùng sai nhánh và đã bị đính chính; báo cáo chỉ giữ bản nghiêm ngặt.
+
+Ba mốc đủ mẫu lần lượt đạt **19,45% → 24,68% → 20,63%**. Không có xu hướng suy giảm đơn điệu. Bản cũ
+`17,02 → 16,02 → 15,08` thuộc nhánh `day_du`, không đo cấu hình g3+g5 đã chốt.
+
+### 10.5. VAE qua năm seed
+
+Trên ma trận nghiêm ngặt g3+g5, VAE đạt p@581 trung bình **32,22% ± 4,33**, nhưng
+`onset_head_precision_at_42` chỉ **4,76% ± 2,92**. VAE không đơn giản là “bất ổn”; khả năng định vị đầu
+bảng khởi phát của nó **ổn định ở mức thấp**. Nó vì thế phù hợp làm tín hiệu bổ sung hơn là baseline chính.
+
+| Nhánh VAE | p@581 trung bình | Khởi phát trung bình |
+|---|---:|---:|
+| `day_du`, pipeline lọc từ 88 cột | **24,51% ± 4,02** | **10,48% ± 6,21** |
+| `ca_nhan`, pipeline lọc từ 88 cột | **29,36% ± 5,06** | **4,29% ± 1,06** |
+| `ca_nhan`, ma trận nghiêm ngặt | **32,22% ± 4,33** | **4,76% ± 2,92** |
+
+Hai dòng đầu không được so trực tiếp với Copula nghiêm ngặt vì preprocessing ban đầu đã nhìn 88 cột.
+
+### 10.6. Điều chưa được chứng minh
+
+- `TTFA=0` không phải cảnh báo trước sự kiện; feature ngày D đã dùng hành vi của chính ngày D.
+- Chưa chứng minh tổng quát ngoài CERT.
+- Incident 42/42 có thể được làm dễ bởi KB2 dài.
+- Persona còn lại và cấu trúc simulator vẫn có thể ảnh hưởng.
+
+---
+
+## §11. P8 gốc — ensemble và risk score
+
+### 11.1. Mục tiêu
+
+P8 thử ghép Copula với VAE, đồng thời thử một tầng risk score tích lũy và cơ chế phát cảnh báo. Mọi cấu hình
+được đăng ký và nối bằng chuỗi hash để tránh sửa ngược sau khi thấy số.
+
+### 11.2. Kết quả ensemble trung bình
+
+Ensemble cũ hiệu chỉnh mỗi mô hình về percentile rồi lấy **trung bình cộng**. Nó từng bị gọi nhầm là F1 và
+có lúc bị diễn giải như AND; thực tế:
+
+```math
+S_mean = [P_copula + P_vae] / 2
+```
+
+Trên user-OOF tại ngân sách toàn cục:
+
+- Copula: khoảng **24,72%**.
+- Mean ensemble: khoảng **24,88%**.
+- Chênh chỉ **+0,16 điểm**, không có bằng chứng cải thiện.
+- Ensemble trượt guardrail tập trung: nguồn chính là VAE dồn cảnh báo theo role.
+
+Kết luận: hai mô hình đều có thể tổng quát, nhưng hiệu giữa chúng không đủ lớn và phép gộp trung bình làm
+pha loãng tín hiệu đơn phương.
+
+#### In-sample và OOF phải đặt cạnh nhau
+
+| Điểm | In-sample p@k | OOF p@k | Độ lạc quan |
+|---|---:|---:|---:|
+| Copula | 25,37% | **24,72%** | +0,65 điểm |
+| VAE 5 seed | 30,49% | **27,72%** | +2,77 điểm |
+| Mean ensemble | 25,85% | **24,88%** | +0,97 điểm |
+
+Nếu lấy hiệu in-sample, mean hơn Copula **+0,48 điểm**; ngoài mẫu chỉ còn **+0,16 điểm**. VAE lạc quan hơn
+Copula khoảng bốn lần, nên hiệu của hai số in-sample bị lệch dù từng model nhìn riêng không sụp.
+
+#### Guardrail ngoài mẫu
+
+| Điểm OOF, cùng 42 cột | lift_role | Top-5 user | Khởi phát bắt được |
+|---|---:|---:|---:|
+| Copula | **1,19×** | 9,43% | 9/42 |
+| VAE | **5,55×** | **14,80%** | 5/42 |
+| Mean ensemble | **4,88×** | **12,36%** | 9/42 |
+
+Ngưỡng đã đăng ký là lift_role ≤2,00 và top5 ≤12,00%. Mean trượt cả hai; VAE trượt nặng hơn. Precision tăng
+của VAE được mua một phần bằng cách dồn cảnh báo vào một role.
+
+### 11.3. Sàng đối tác không nhãn GĐ4/GĐ5
+
+GĐ4 tìm mô hình khác Copula mà không nhìn nhãn. Cổng không nhãn chặn mô hình suy biến hoặc bất ổn nhưng
+không biết mô hình có bắt đúng tấn công hay không. Nó chọn HBOS — tín hiệu khác và ổn định, nhưng yếu.
+
+GĐ5 chấm `Copula + HBOS` bằng OOF:
+
+- Precision **10,65%** so với Copula **24,72%**.
+- Chênh **−14,065 điểm**.
+- CI95 **[−19,107; −8,156]**, trọn dưới zero.
+
+Đây không chỉ là “không thấy lợi ích” mà là bằng chứng suy giảm. Bài học: **khác nhất không đồng nghĩa bổ
+sung tốt nhất**; không thể sàng chất lượng chỉ bằng tín hiệu không nhãn.
+
+Quy mô phép sàng:
+
+- **56** ứng viên logic được đăng ký; **48** cấu hình chạy được, LOF bị loại cấu trúc ở giao thức fit→probe.
+- **27/56** dòng qua cổng hợp lệ/ổn định không nhãn.
+- Hạt giống Copula đã chốt trượt `top5=0,2800` so với ngưỡng 0,25; trong 48 cấu hình, **30/48** qua và
+  trung vị top5 là **0,2055**.
+- Điểm khởi phát phân tán hơn: **24/24** cấu hình `khoi_phat` qua ngưỡng top5, trong khi điểm thô chỉ
+  **6/24**.
+- Ứng viên được chọn `HBOS/rank/day_du/khoi_phat` ổn định với Spearman **0,9859**, nhưng ổn định ở một tín
+  hiệu yếu và làm ensemble giảm 14,065 điểm.
+
+### 11.4. Risk score cũ
+
+Tầng risk score từng được báo tăng **+3,01 điểm** khi chạy trên mean ensemble. Nhưng mean ensemble sau đó bị
+loại. Đo lại đúng baseline Copula:
+
+- Precision giảm **0,49 điểm**.
+- `onset_operational_recall` mất 5 trường hợp.
+- KB2 cũng không tăng.
+
+Vì vậy risk score cũ bị loại khỏi policy P9. Con số +3,01 vẫn được giữ như lịch sử của một cấu hình đã bị
+loại, không được dùng làm kết luận hiện hành.
+
+### 11.5. Cơ chế phát cảnh báo
+
+Ngưỡng giá trị đóng băng bị drift và tạo burst tới nhiều alert/ngày. Cooldown 7 ngày xóa nhiều true positive
+hơn false positive vì insider thường tấn công liên tiếp. Top-N/ngày cho tải ổn định và được giữ làm cơ chế
+vận hành chính.
+
+#### Đường cong ngân sách offline của Copula
+
+| Mức chuẩn hóa toàn tổ chức | k trên dev | Precision | Recall ngày |
+|---:|---:|---:|---:|
+| 2 alert/ngày | 492 | **25,81%** | 21,86% |
+| **5 alert/ngày** | **1.230** | **25,37%** | **53,70%** |
+| 10 alert/ngày | 2.459 | 15,41% | 65,23% |
+| 20 alert/ngày | 4.919 | 8,38% | 70,91% |
+
+Từ 2 lên 5 alert/ngày, precision gần như giữ nguyên trong khi recall ngày tăng hơn gấp đôi. Trên 5, precision
+giảm mạnh. Đây là lý do mức 5 alert/ngày toàn tổ chức được dùng làm mốc ngân sách, rồi chuẩn hóa xuống
+top-3/ngày trên dev và top-2/ngày trên test.
+
+#### Phân phối tải nếu dùng ngưỡng toàn kỳ
+
+| Chỉ số | Alert/ngày |
+|---|---:|
+| Trung bình | 1,42 |
+| P50 | 1 |
+| P90 | 4 |
+| P95 | 5 |
+| P99 | **11** |
+| Max | **19** |
+
+Có **162/410 ngày** không có alert, nhưng một ngày có thể nhận 19 alert. Trung bình 1,42 vì thế che khuất
+burst. Top-N/ngày loại burst theo cấu tạo.
+
+#### Backtest drift và cooldown
+
+- Ngưỡng giá trị có `do_troi` thay đổi khoảng **0,98 → 1,09 → 0,71 → 0,39** và có horizon burst tới 16
+  alert/ngày.
+- Top-N/ngày giữ tải cố định và lift ngang mức ngưỡng, với `do_troi` khoảng **0,98–1,19**.
+- Cooldown 7 ngày xóa khoảng **15–20 TP** để chỉ bỏ **2–5 FP** mỗi horizon, tương đương tỷ lệ thiệt hại gần
+  **5:1**; vì vậy cooldown bị loại.
+
+---
+
+## §12. P8-v2 — mở lại có kiểm soát
+
+### 12.1. Vì sao được mở lại?
+
+P8-v2 không được mở vì “kết quả P8 xấu”. Nó được mở vì các khuyết tật cấu trúc phát hiện sau khi P8 đóng:
+
+- Risk score đo trên cấu hình đã bị loại.
+- Một tham số ma trận đăng ký nhưng không có code đọc.
+- Copula/rank gần tương đương Copula/gốc, nên một kết luận ablation cũ thực chất là tie-breaking.
+- VAE/rank chưa từng được đo trong phép sàng có liên quan.
+- Phép gộp max-percentile đã được ghi trước như một giả thuyết P10'.
+
+Phạm vi được khóa ở đúng hai policy A/B, không mở thêm model mới.
+
+### 12.2. Vì sao max-percentile khác mean?
+
+```math
+S_A(i) = max(P_copula(i), P_vae(i))
+```
+
+Max giữ tín hiệu mạnh đơn phương: nếu Copula hoặc VAE rất tin một ô là bất thường, ô đó không bị mô hình
+còn lại kéo xuống. Mean yêu cầu cả hai cùng tương đối cao và có thể tiêu suất ở một “làn thứ tư” — ô không
+thuộc đầu bảng của bên nào nhưng trung bình vừa đủ.
+
+Max không có nghĩa là lấy hợp top-k một cách không giới hạn; sau khi tính max vẫn áp cùng top-N/ngày, nên
+ngân sách không đổi.
+
+### 12.3. Hai policy đã đăng ký
+
+| Policy | Công thức |
+|---|---|
+| **A** | `max(Copula_gốc, VAE_gốc)` + top-N/ngày |
+| **B** | `max(Copula_gốc, VAE_rank)` + top-N/ngày |
+
+Mọi thứ khác giữ nguyên: g3+g5, user folds, năm seed, epochs, calibration, ngân sách và metric.
+
+### 12.4. Kết quả OOF vận hành
+
+| Policy | Precision | `onset_operational_recall` | Incident | Macro | Top5 | KB1/KB2/KB3 |
+|---|---:|---:|---:|---:|---:|---|
+| Copula | 18,88% | 35/42 | 42/42 | 63,08% | 12,21% | 88% / 35% / 67% |
+| **A** | **23,19%** | **35/42** | **42/42** | **64,38%** | 13,26% | 90% / 45% / 58% |
+| VAE gốc | 21,56% | 31/42 | 41/42 | 61,86% | 14,97% | 86% / 42% / 58% |
+| **B** | 17,41% | 34/42 | 41/42 | 58,59% | 13,43% | 86% / 32% / 58% |
+| VAE rank | 13,75% | 30/42 | 40/42 | 52,63% | 18,63% | 76% / 24% / 58% |
+
+B bị loại vì precision thấp hơn nền và mất một incident trong khi biên đăng ký bằng zero.
+
+### 12.5. Bootstrap 10.000 và Holm
+
+| So với Copula | Chênh precision | CI95 | Kết luận |
+|---|---:|---|---|
+| **A** | **+4,31** | **[+1,88; +6,03]** | có bằng chứng, qua Holm |
+| B | −1,46 | [−2,36; +1,46] | không có bằng chứng |
+| VAE gốc, chẩn đoán | +2,69 | [+0,41; +5,38] | ngoài họ policy promotable |
+| VAE rank, chẩn đoán | −5,13 | [−7,41; −1,38] | bằng chứng suy giảm |
+
+Giá trị `p` của A được artifact in là `0.0000`; phát biểu thống kê đúng là **`p < 0,0001`** theo độ phân
+giải 10.000 lượt, không phải xác suất bằng zero.
+
+So với bootstrap 1.000 lượt đã bị nhìn trước đăng ký, điểm ước lượng không đổi nhưng CI rộng nhẹ:
+
+| Policy | 1.000 lượt | 10.000 lượt |
+|---|---|---|
+| A | +4,31 `[+1,96; +6,11]` | **+4,31 `[+1,88; +6,03]`** |
+| B | −1,46 `[−2,28; +1,38]` | −1,46 `[−2,36; +1,46]` |
+| VAE rank | −5,13 `[−7,16; −1,14]` | −5,13 `[−7,41; −1,38]` |
+
+Kết luận không đổi; 1.000 lượt hơi lạc quan về độ chặt của đuôi phân phối.
+
+### 12.6. A mua được gì và không mua được gì?
+
+So với Copula, A:
+
+- Tăng true-positive từ 232 lên 285 ở cùng ngân sách.
+- Có 86 TP thêm nhưng mất 33 TP cũ.
+- Không thêm insider mới.
+- 83/86 TP thêm thuộc KB2; KB3 không có TP thêm.
+- TTFA trung vị giữ 0; số bắt trong ≤7 ngày còn kém một trường hợp.
+- `persona_excess` khoảng 0,98×, không cho thấy dồn role bất thường ở metric này.
+
+Do đó phát biểu chuẩn là:
+
+> Trên development, max-percentile cải thiện precision của danh sách ngày độc hại, chủ yếu bằng cách tăng
+> độ phủ các ngày lặp trong KB2. Nó giữ incident và `onset_operational_recall` của Copula, nhưng chưa tăng phát hiện sự cố hoặc
+> phát hiện sớm.
+
+#### Phân rã bốn làn ở cùng top-N/ngày
+
+| Làn của max-percentile | Alert | TP | FP | Precision |
+|---|---:|---:|---:|---:|
+| Chỉ Copula cao | 284 | 45 | 239 | 15,8% |
+| Chỉ VAE cao | 279 | **86** | 193 | **30,8%** |
+| Cả hai cùng cao | 666 | **154** | 512 | 23,1% |
+| Không bên nào cao | **0** | 0 | 0 | — |
+
+Làn VAE-only có precision cao nhất và chính là nguồn bổ sung của max. Ngược lại mean-percentile từng tiêu
+**105** suất cho làn “không bên nào”, chỉ có **8 TP**, precision **7,6%** — một cống thoát ngân sách.
+
+#### TTFA development
+
+| Policy | TTFA trung vị | Không phát hiện | Bắt ≤1 ngày | ≤3 ngày | ≤7 ngày | ≤14 ngày |
+|---|---:|---:|---:|---:|---:|---:|
+| Copula | 0,0 | 0/42 | 40 | 41 | **42** | 42 |
+| A | 0,0 | 0/42 | 40 | 41 | **41** | 42 |
+
+Hai policy tương đương ở đa số mốc; tại ≤7 ngày A kém một insider. Con số này củng cố việc không gọi A là
+cải thiện phát hiện sớm.
+
+### 12.7. Backtest theo thời gian
+
+Trong ba chân trời đủ mẫu, max hơn Copula cả precision và số positive bắt được. Tuy nhiên cả hai vẫn drift
+nếu dùng ngưỡng giá trị; top-N/ngày mới là cơ chế giữ tải. Số ngày khởi phát ở từng horizon quá nhỏ để kết luận về
+phát hiện sớm.
+
+| Chân trời test | Copula precision / TP | A precision / TP |
+|---|---:|---:|
+| 2010-12-03 | 33,33% / 30 | **36,67% / 33** |
+| 2011-01-12 | 39,58% / 38 | **47,92% / 46** |
+| 2011-02-21 | 34,00% / 34 | **43,00% / 43** |
+| 2011-04-02 | không đủ mẫu | không đủ mẫu |
+
+Số ngày khởi phát thật trong bốn cửa sổ chỉ **5 · 10 · 1 · 1**, nên bảng backtest không đủ lực thống kê để
+so khởi phát hoặc incident.
+
+### 12.8. Trạng thái đóng P8-v2
+
+- A là policy duy nhất được mang sang P9.
+- B, risk score cũ, mean/min/product và các model mới không được mở lại.
+- A vẫn là kết quả exploratory trên development.
+- Baseline an toàn trước P9 vẫn là Copula + top-N/ngày.
+
+---
+
+## §13. P9 — locked test đúng một lần
+
+> **⏳ CHỜ ARTIFACT P9.** Phần này chỉ mô tả protocol đã đăng ký. Chưa có con số test và không được suy
+> kết quả từ development.
+
+### 13.1. Policy duy nhất
+
+```text
+g3 + g5
+→ preprocessing fit trên DEV
+→ Copula gốc
+→ VAE gốc, 5 seed
+→ percentile calibration bằng DEV
+→ max-percentile
+→ top-N/ngày
+```
+
+`N_test = 2` alert/ngày, suy từ cùng tỷ lệ ngân sách trên số ô/ngày của test. Benchmark toàn cục `k=385`
+vẫn tính nhưng là kết quả phụ.
+
+### 13.2. Tách hai tiến trình
+
+**Tiến trình không nhãn:** fit trên dev, chấm test, ghi `(user, day)` và các score. Loader phải đọc
+`khoa_risk_set.parquet`, không đọc panel mang label.
+
+**Tiến trình có nhãn:** xác minh hash, tạo marker exclusive với trạng thái `started`, sau đó mới đọc nhãn,
+join one-to-one theo `(user, day)`, chấm metric và chuyển marker thành `completed`.
+
+Việc tách tiến trình biến lời hứa “không nhìn nhãn” thành một ràng buộc có thể kiểm, thay vì chỉ là quy ước.
+
+### 13.3. Cổng tái lập trước khi mở test
+
+Hai tiến trình sạch chạy lại score dev. Cho phép tolerance đã đăng ký:
+
+- Spearman ≥ 0,9999.
+- Overlap top-N ≥ 99,5%.
+- Tỷ lệ ngày có danh sách khác ≤ 1%.
+- Max lệch percentile ≤ 0,005.
+
+Nếu không đạt, P9 bị chặn; phải tạo mắt đăng ký mới với hash code mới, không sửa ngược đăng ký hiện tại.
+
+### 13.4. Stop rule đã khóa
+
+| Kết quả A − Copula trên test | Quyết định |
+|---|---|
+| Chênh > 0 và CI95 loại 0 | xác nhận ngoài mẫu, giao policy A |
+| Chênh > 0 nhưng CI95 chứa 0 | chưa đủ bằng chứng, giao Copula |
+| Chênh ≤ 0 | kết quả âm, giao Copula |
+
+Không chọn lại model, không đổi ngưỡng và không mở test lần hai sau khi thấy kết quả.
+
+### 13.5. Bảng sẽ được điền sau P9
+
+| Metric | Copula test | A test | Chênh/ghi chú |
+|---|---:|---:|---|
+| Precision top-2/ngày | ⏳ | ⏳ | ⏳ CI95 bootstrap user |
+| `onset_operational_recall` | ⏳ | ⏳ | mẫu số 28 ngày khởi phát |
+| Incident recall | ⏳ | ⏳ | mẫu số 28 insider |
+| TTFA | ⏳ | ⏳ | tách KB1/KB2/KB3 |
+| Macro | ⏳ | ⏳ | ba kịch bản trọng số ngang |
+| KB1 / KB2 / KB3 | ⏳ | ⏳ | kèm tử/mẫu |
+| Top5 | ⏳ | ⏳ | tập trung theo user |
+| Persona excess | ⏳ | ⏳ | tập trung role so với positive |
+| Benchmark global k=385 | ⏳ | ⏳ | phụ, không quyết policy |
+
+### 13.6. Kết luận P9
+
+> **⏳ CHƯA ĐƯỢC VIẾT.** Chỉ điền sau khi marker, hash, artifact và stop rule được xác minh.
+
+---
+
+## §14. P10 — phân tích sau locked test
+
+> **⏳ CHỜ P9 VÀ P10.** P10 không được dùng để sửa policy P9 sau khi nhìn test. Nó dùng development hoặc
+> phân tích chẩn đoán được đăng ký trước để giải thích, không chọn lại “người thắng” trên locked test.
+
+### 14.1. Nhánh onset-only đã đăng ký trước
+
+Mười feature EWMA/slope làm mốc đánh giá phải lùi từ 60 lên 90 ngày, nhưng ở phép audit chúng không bắt
+được ngày khởi phát. Nhánh onset-only bỏ nhóm feature xu hướng này và dùng risk set riêng bắt đầu từ ngày 60.
+
+Các mẫu số đã được khóa trước khi chạy:
+
+- Toàn bộ: 270.775 ô.
+- Development: 162.010 ô.
+- Test tương ứng lịch sử: 108.765 ô, nhưng nhánh P10 không được dùng để chọn lại policy P9.
+
+Precision thường của nhánh chính và onset-only không so trực tiếp được vì mẫu số, nền và trần persona khác
+nhau. Mục tiêu là xem liệu bỏ feature chậm có tăng khả năng định vị khởi phát hay không.
+
+### 14.2. Error analysis
+
+Chuẩn bị ba loại trường hợp:
+
+1. **True positive:** alert có chuỗi log và feature giải thích được.
+2. **False positive:** alert cao nhưng không có sự kiện trong ground truth; kiểm xem đó là hành vi hợp lý,
+   nhãn thiếu hay artifact simulator.
+3. **False negative:** ngày độc hại không lọt danh sách; kiểm score từng mô hình, feature và cạnh tranh ngân
+   sách trong ngày.
+
+Phân tích theo:
+
+- Kịch bản KB1/KB2/KB3.
+- Role và user concentration.
+- Tenure và thời điểm trong chiến dịch.
+- Feature family g3/g5.
+- Copula-only, VAE-only và cả hai cùng cao.
+- Các trường hợp A thêm hoặc làm mất so với Copula.
+
+### 14.3. Các câu hỏi P10 cần trả lời
+
+- Vì sao A thắng hoặc không thắng trên locked test?
+- VAE bổ sung tín hiệu hành vi nào mà Copula không có?
+- Max-percentile có đang ưu tiên ngày lặp của KB2 quá mạnh không?
+- KB3 giảm từ 67% xuống 58% trên development do đâu?
+- Incident 42/42 trên dev có phải bão hòa do cửa sổ dài?
+- Feature onset-only có thay đổi khả năng bắt ngày khởi phát thật hay chỉ đổi risk set?
+- FP có tập trung vào một số user, role, ngày hoặc kiểu thiếu sự kiện không?
+
+### 14.4. Kết quả P10
+
+> **⏳ CHƯA CÓ.** Bảng và kết luận sẽ được bổ sung sau khi protocol P10 được chạy.
+
+---
+
+## §15. Hạn chế và giá trị ngoại suy
+
+### 15.1. Dữ liệu mô phỏng
+
+CERT r4.2 không phản ánh đầy đủ nhiễu của doanh nghiệp thật. Các hành vi bình thường có tính script cao;
+một số user thực hiện chính xác gần cùng số hoạt động mỗi ngày. Mô hình phát hiện bất thường vì thế có thể
+đạt kết quả lạc quan hơn thực tế.
+
+### 15.2. Dense needles
+
+Tỷ lệ insider 7% cao hơn SOC thật rất nhiều. Precision không thể được bê nguyên sang vận hành. Ngay cả FP
+trên 1.000 user/ngày trong CERT cũng có xu hướng lạc quan vì positive dày hơn.
+
+### 15.3. Persona của simulator
+
+Insider khác người lành từ trước tấn công. Dù đánh giá mức ngày, chia theo user và bỏ g1/g4 đã giảm rủi ro,
+persona chưa thể được tuyên bố loại bỏ hoàn toàn. P8 cho thấy cùng feature, VAE và Copula có mức tập trung
+persona khác nhau.
+
+### 15.4. Không có nghỉ phép
+
+Toàn bộ ngày vắng mặt là cuối tuần/lễ. Hệ thống chưa học cách tránh FP sau kỳ nghỉ, đổi lịch, đi công tác,
+luân chuyển vai trò hoặc sự kiện tổ chức — các nguồn drift phổ biến ngoài thực tế.
+
+### 15.5. KB2 chi phối metric ngày
+
+KB2 chiếm phần lớn positive và kéo dài nhiều tuần. Một insider KB2 có hàng chục cơ hội được bắt, trong khi
+KB3 chỉ có hai. Precision tổng phải luôn đặt cạnh macro, incident, recall ngày khởi phát và từng kịch bản.
+
+### 15.6. End-of-day chứ không real-time
+
+Feature của ngày D dùng toàn bộ hoạt động ngày D. Alert “đúng ngày đầu” có thể chỉ xuất hiện sau khi hành vi
+độc hại trong ngày đã xảy ra. Muốn tuyên bố early warning real-time phải đổi đơn vị thành giờ hoặc prefix
+theo sự kiện — một bài toán khác.
+
+### 15.7. Batch-transductive và peer feature
+
+Một số peer statistic có thể dùng telemetry của tất cả user cùng ngày. Đây phù hợp với chấm lô cuối ngày,
+nhưng không phải inductive thuần. Nhánh hiện hành g3+g5 không dùng peer g4, nên policy P9 giảm phụ thuộc vào
+điểm này.
+
+### 15.8. Chưa có external validation
+
+Cho đến P11/r5.2 hoặc một dataset doanh nghiệp thật, không được trình bày 42/42 incident hay precision
+development như năng lực triển khai chung của UEBA.
+
+---
+
+## §16. Công sức kỹ thuật và khả năng tái lập
+
+### 16.1. Tài sản đã xây dựng
+
+| Lớp | Tài sản |
+|---|---|
+| Dữ liệu | chuyển CSV lớn sang Parquet/zstd, kiểm số dòng, panel đầy đủ |
+| Nhãn | mapping user/window/event, risk set và split đóng băng |
+| Feature | manifest allowlist, builder g1–g5, feature store, audit R2/store |
+| Preprocessing | artifact fit-dev, provenance, dead/redundancy, hình học |
+| Model | tám model nội bộ, train/gate/report, OOF và rolling-origin |
+| Ensemble | percentile calibration, nhiều toán tử gộp, top-N/ngày, bootstrap |
+| P9 | đăng ký hash, scoring không nhãn, marker mở nhãn một lần, stop rule |
+| Tài liệu | tài liệu dataset, weaknesses, problem, feature, model, ensemble, P8-v2 |
+
+### 16.2. Vì sao giữ nhật ký lỗi?
+
+Các lỗi được ghi lại không phải để làm báo cáo dài hơn. Chúng cho thấy phép kiểm nào thực sự có giá trị:
+
+- Một test có thể xanh vì không chạm artifact thật.
+- Một assert có thể đếm thứ được khai báo thay vì thứ thực sự xảy ra.
+- Một feature sạch đơn biến có thể tạo persona đa biến trong model.
+- Hai kết quả đều OOF chưa chắc so được nếu khác fold/ma trận/ngân sách.
+- Một kết luận đúng vì lý do sai vẫn phải bị bác và viết lại.
+
+Giữ lịch sử giúp người đọc phân biệt kết quả cuối với đường thử đã bị loại, đồng thời tránh lặp lại lỗi.
+
+### 16.3. Trạng thái kiểm tra tại thời điểm viết
+
+Chạy ngày 2026-08-14:
+
+- `check_doc.py`: **1.266 giá trị, 0 vấn đề**.
+- Pytest toàn dự án ngoài sandbox: **213 passed, 1 XPASS**, tổng 214 test.
+- XPASS thuộc test leakage g2 đang quarantine vì từng flake; lần chạy hiện tại pass nhưng chưa được gọi là
+  ổn định hoàn toàn.
+
+`check_doc` xác nhận giá trị JSON xuất hiện đúng trong tài liệu; nó không tự nhận biết câu kết luận cũ đã bị
+kết quả mới thay thế. Báo cáo này vì vậy còn dùng thứ tự ưu tiên nguồn và audit thủ công.
+
+### 16.4. Chuỗi nguồn của một kết quả
+
+Mỗi claim quan trọng nên truy theo chuỗi:
+
+```text
+registration JSON
+→ source code đã hash
+→ score/result artifact
+→ bộ sinh Markdown
+→ check_doc
+→ bảng trong báo cáo
+```
+
+Ví dụ kết quả A dùng `dang_ky_p8e.json`, `tang12_max.json`, `p8v2_B.json`, `bootstrap_10k.json` và bộ sinh
+`bao_cao_p8v2.py`; không dựa vào việc chép tay con số vào tài liệu.
+
+---
+
+## §17. Timeline Phase 2
+
+| Giai đoạn | Công việc | Kết quả/điểm ngoặt |
+|---|---|---|
+| 30/07 | mở Phase 2, chọn dataset | loại AIT-ADS cho UEBA; chọn CERT r4.2 |
+| 30/07 | sàng suy biến + weaknesses | phát hiện URL/content, persona 75,7%, nền tất định |
+| 31/07 | problem definition | khóa user-day, split user, metric và locked test |
+| 01–05/08 | feature engineering | 109 feature, 88 vào model, burn-in 90, bảy vòng sửa |
+| 05–07/08 | P7 models | thử 8 model; chọn Copula g3+g5; chạy phản chứng |
+| 06–11/08 | P8 | ensemble mean không cải thiện; sàng HBOS cho kết quả âm |
+| 12–13/08 | P8-v2 | sửa khuyết tật; A max-percentile thắng development; B bị loại |
+| 13–14/08 | chuẩn bị P9 | đăng ký, hash, test, tách score/label |
+| tiếp theo | P9 | mở locked test đúng một lần |
+| sau P9 | P10 | onset-only và error analysis |
+
+Khối lượng công việc nên được đọc qua số quyết định đã được kiểm chứng, không chỉ số ngày. Nhiều kết quả đẹp
+ban đầu đã bị hạ hoặc viết lại khi giao thức đúng hơn được áp dụng.
+
+---
+
+## §18. Kịch bản demo cho mentor
+
+### 18.1. Mục tiêu demo
+
+Cho thấy hệ thống không phải một bảng precision tĩnh. Mentor cần nhìn được đường đi từ log đến alert và hiểu
+vì sao alert được ưu tiên.
+
+### 18.2. Luồng demo 5–7 phút
+
+```text
+1 user + 1 ngày
+→ logon/device/http/email/file gốc
+→ feature g3/g5
+→ preprocessing
+→ score Copula
+→ score trung bình 5 seed VAE
+→ percentile từng model
+→ max-percentile
+→ top-N của ngày
+→ sau cùng đối chiếu y_event
+```
+
+### 18.3. Ba ca bắt buộc
+
+**True positive:** chỉ ra log nào làm feature lệch, mô hình nào đóng góp score và ngày đó thuộc kịch bản gì.
+
+**False positive:** giải thích vì sao hành vi lạ nhưng label bằng zero; phân biệt báo động giả thật với
+ground truth có thể không bao phủ mọi hành vi đáng ngờ.
+
+**False negative:** chỉ ra ngày độc hại vì sao không lọt ngân sách: score thấp ở cả hai, một model kéo xuống
+hay có nhiều user cạnh tranh hơn trong ngày.
+
+### 18.4. Những gì không cần làm
+
+- Không cần xây UI lớn chỉ để demo nghiên cứu.
+- Không mở URL thật trong dataset.
+- Không chạy lại toàn bộ GPU trước mentor.
+- Không dùng một ca đẹp duy nhất để đại diện toàn bộ kết quả.
+
+Nên chuẩn bị script đầu ra cố định, ảnh chụp và video ngắn dự phòng. UI có thể được làm sau nếu dự án chuyển
+từ nghiên cứu sang sản phẩm vận hành.
+
+---
+
+## §19. Kết luận hiện tại
+
+Phase 2 đã đi từ một yêu cầu chung “kết hợp nhiều thuật toán để tăng phát hiện và giảm FP” thành một pipeline
+được định nghĩa rõ:
+
+- Dữ liệu và nhãn được kiểm tra trước khi mô hình hóa.
+- Đơn vị chấm là user-ngày để giảm rò rỉ persona.
+- Feature chỉ dùng lịch sử hợp lệ và preprocessing fit trên development.
+- Mô hình được so qua nhiều tầng metric, không chỉ precision/AUC.
+- Ensemble được đánh giá bằng OOF, bootstrap theo user và policy top-N/ngày.
+- Kết quả âm được giữ lại; các cấu hình/risk score không hiệu quả đã bị loại.
+- Policy A hiện là ứng viên development duy nhất, không phải kết luận sản xuất.
+
+Kết luận nghiên cứu hiện tại:
+
+> Max-percentile của Copula và VAE cải thiện precision xếp hạng ngày độc hại trên development so với
+> Copula đơn, nhưng lợi ích tập trung chủ yếu ở KB2 và chưa làm tăng incident hoặc phát hiện sớm. P9 trên
+> locked test sẽ quyết định cải thiện này có tổng quát sang user chưa từng dùng để lựa chọn phương pháp hay
+> không. P10 sau đó giải thích thành công, thất bại và giới hạn thay vì tiếp tục tìm model theo test.
+
+### 19.1. Kết luận sau P9
+
+> **⏳ CHỜ P9.** Thay đoạn này bằng đúng một trong ba kết cục của stop rule đã đăng ký.
+
+### 19.2. Kết luận sau P10
+
+> **⏳ CHỜ P10.** Bổ sung kết luận về onset-only, TP/FP/FN và hướng cải thiện feature.
+
+---
+
+## Phụ lục A — Bản đồ tài liệu và nguồn
+
+| Tài liệu | Vai trò |
+|---|---|
+| [`../docs/CERT-R42.md`](../docs/CERT-R42.md) | nguồn gốc, schema, nhãn và kịch bản |
+| [`../docs/Weaknesses.md`](../docs/Weaknesses.md) | tám phép kiểm điểm yếu |
+| [`../docs/PROBLEM-DEFINITION.md`](../docs/PROBLEM-DEFINITION.md) | hợp đồng đo lường gốc |
+| [`../docs/FEATURE-PLAN.md`](../docs/FEATURE-PLAN.md) | thiết kế feature v7.1 và nhật ký sửa |
+| [`../docs/MODEL-PLAN.md`](../docs/MODEL-PLAN.md) | tám model, P7 và phản chứng |
+| [`../docs/ENSEMBLE-PLAN.md`](../docs/ENSEMBLE-PLAN.md) | P8 gốc, kết quả âm và guardrail |
+| [`../docs/P8-V2.md`](../docs/P8-V2.md) | kết quả development hiện hành |
+| [`../docs/PLAN-DEMO-VA-CACH-TRIEN-KHAI-BAO-CAO.md`](../docs/PLAN-DEMO-VA-CACH-TRIEN-KHAI-BAO-CAO.md) | kịch bản demo |
+| [`../docs/PLAN-BAO-CAO-PHASE2-CHI-TIET.md`](../docs/PLAN-BAO-CAO-PHASE2-CHI-TIET.md) | quy tắc xây báo cáo này |
+
+## Phụ lục B — Quy tắc đọc con số
+
+1. Luôn ghi tập: toàn bộ, dev hay test.
+2. Luôn ghi giao thức: in-sample, user-OOF, rolling-origin hay locked test.
+3. Luôn ghi policy: global top-k hay top-N/ngày.
+4. Không dùng `onset` trần; ghi đủ tên đại lượng.
+5. Đặt precision tổng cạnh macro và từng kịch bản.
+6. Không gọi incident 42/42 là bắt toàn bộ ngày tấn công.
+7. Không gọi TTFA=0 là cảnh báo trước sự kiện.
+8. Không diễn giải `p=0.0000` là xác suất bằng zero.
+9. Không chuyển precision CERT thành precision SOC thật.
+10. Không dùng kết quả P8/P8-v2 như locked-test confirmation.
+
+## Phụ lục C — Nội dung cần cập nhật khi P9 hoàn tất
+
+- [ ] Xác minh `p9_da_mo.json`: `started → completed`, không có lần mở thứ hai.
+- [ ] Xác minh hash registration, code, risk-set order và score artifact.
+- [ ] Đọc `docs/P9.md` được sinh tự động.
+- [ ] Điền bảng §13.5.
+- [ ] Điền đúng stop rule ở §13.6 và §19.1.
+- [ ] Cập nhật §0.4/§0.5 nhưng không sửa ngược P8-v2.
+- [ ] Chạy lại `check_doc.py` và toàn bộ pytest.
+- [ ] Ghi rõ nếu có XPASS/XFAIL/flake, không chỉ ghi tổng “xanh”.
+
+## Phụ lục D — Nội dung cần cập nhật khi P10 hoàn tất
+
+- [ ] Điền kết quả onset-only theo đúng mẫu số riêng.
+- [ ] Thêm ba ca TP/FP/FN có log và feature cụ thể.
+- [ ] Thêm phân rã theo kịch bản, role, tenure và bốn làn Copula/VAE.
+- [ ] Cập nhật hạn chế nếu phát hiện artifact mới.
+- [ ] Chốt slide và demo từ chính báo cáo này.

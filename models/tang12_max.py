@@ -40,18 +40,13 @@ N_BOOT = 1000
 SEED_BOOT = 7
 
 
-def tran_ngay(dev, B) -> int:
-    return max(1, int(round(hop_nhat._ty_le_ngan_sach(B) * len(dev) / dev["day"].nunique())))
+# ⚠️ `tran_ngay` da GOM ve `hop_nhat.tran_ngay_cho_tap` — cung ly do voi `chon_top_n_ngay`.
+from ueba.hop_nhat import tran_ngay_cho_tap as tran_ngay        # noqa: E402
 
 
-def chon_top_n_ngay(day: np.ndarray, diem: np.ndarray, n: int) -> np.ndarray:
-    """Chinh sach: moi NGAY LICH lay `n` o diem cao nhat. Tra ve chi so vao mang goc.
-
-    ⚠️ Dong hang -> `kind="stable"` giu thu tu hang goc, tat dinh.
-    """
-    t = pd.DataFrame({"_i": np.arange(len(diem)), "d": day, "s": diem})
-    return np.sort(t.sort_values(["d", "s"], ascending=[True, False], kind="stable")
-                   .groupby("d", sort=False).head(n)["_i"].to_numpy())
+# ⚠️ `chon_top_n_ngay` da GOM ve `ueba/hop_nhat.py` — ban nay tung bi chep o BA noi.
+#    Ba ban da duoc kiem la tuong duong (ke ca khi dong diem hang loat) truoc khi gom.
+from ueba.hop_nhat import chon_top_n_ngay                      # noqa: E402
 
 
 def _do(dev, idx, y, kp, kb, u, role) -> dict:

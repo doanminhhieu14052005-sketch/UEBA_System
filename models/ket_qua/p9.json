@@ -1,0 +1,256 @@
+{
+ "loai": "p9_locked_test__mo_mot_lan",
+ "hash_dang_ky_p9": "df85715e80a932469e7dec757ba943a77ff0f61fe9cd03c7c6d4e5f31eede3a4",
+ "hash_score_artefact": {
+  "copula": "4da52e19002bfda1",
+  "vae": "eb303ce68df08a2f",
+  "max_percentile": "f6701b448563f868"
+ },
+ "chinh_sach": {
+  "ten": "top-N moi ngay",
+  "N_test": 2,
+  "n_ngay": 411,
+  "n_o": 96915
+ },
+ "co_mau_test": {
+  "n_o": 96915,
+  "n_user": 395,
+  "n_o_duong": 385,
+  "n_insider": 28,
+  "n_ngay_khoi_phat": 28
+ },
+ "muc": {
+  "copula": {
+   "n_canh_bao": 820,
+   "precision": 0.1719512195121951,
+   "tp": 141,
+   "fp": 679,
+   "onset_operational_recall": 22,
+   "onset_k": 28,
+   "incident": [
+    28,
+    28
+   ],
+   "macro_recall": 0.5317557293363745,
+   "recall_kich_ban": {
+    "1": 0.6388888888888888,
+    "2": 0.3313782991202346,
+    "3": 0.625
+   },
+   "top5_ty_le": 0.19390243902439025,
+   "n_user_bi_cham": 152,
+   "role_modal": "ProductionLineWorker",
+   "alert_share_role_modal": 0.13414634146341464,
+   "attack_share_role_modal": 0.2649350649350649,
+   "persona_excess": 0.5063366810138691,
+   "insider_bat_duoc": [
+    "AAF0535",
+    "AAM0658",
+    "AKR0057",
+    "BBS0039",
+    "BDV0168",
+    "BLS0678",
+    "CAH0936",
+    "CCA0046",
+    "DIB0285",
+    "DRR0162",
+    "EDB0714",
+    "EHB0824",
+    "EHD0584",
+    "FTM0406",
+    "HXL0968",
+    "IKR0401",
+    "JGT0221",
+    "JJM0203",
+    "JMB0308",
+    "JTM0223",
+    "LCC0819",
+    "MAS0025",
+    "PSF0133",
+    "RAB0589",
+    "RGG0064",
+    "RHL0992",
+    "RKD0604",
+    "XHW0498"
+   ]
+  },
+  "vae": {
+   "n_canh_bao": 820,
+   "precision": 0.2048780487804878,
+   "tp": 168,
+   "fp": 652,
+   "onset_operational_recall": 13,
+   "onset_k": 28,
+   "incident": [
+    26,
+    28
+   ],
+   "macro_recall": 0.48433257304225047,
+   "recall_kich_ban": {
+    "1": 0.5277777777777778,
+    "2": 0.4252199413489736,
+    "3": 0.5
+   },
+   "top5_ty_le": 0.23536585365853657,
+   "n_user_bi_cham": 130,
+   "role_modal": "ProductionLineWorker",
+   "alert_share_role_modal": 0.13170731707317074,
+   "attack_share_role_modal": 0.2649350649350649,
+   "persona_excess": 0.4971305595408896,
+   "insider_bat_duoc": [
+    "AAF0535",
+    "AAM0658",
+    "AKR0057",
+    "BBS0039",
+    "BDV0168",
+    "BLS0678",
+    "CAH0936",
+    "CCA0046",
+    "DIB0285",
+    "DRR0162",
+    "EDB0714",
+    "EHB0824",
+    "EHD0584",
+    "FTM0406",
+    "HXL0968",
+    "IKR0401",
+    "JJM0203",
+    "JMB0308",
+    "JTM0223",
+    "LCC0819",
+    "MAS0025",
+    "PSF0133",
+    "RAB0589",
+    "RGG0064",
+    "RHL0992",
+    "XHW0498"
+   ]
+  },
+  "max_percentile": {
+   "n_canh_bao": 820,
+   "precision": 0.20853658536585365,
+   "tp": 171,
+   "fp": 649,
+   "onset_operational_recall": 21,
+   "onset_k": 28,
+   "incident": [
+    28,
+    28
+   ],
+   "macro_recall": 0.5776447268382753,
+   "recall_kich_ban": {
+    "1": 0.6944444444444444,
+    "2": 0.41348973607038125,
+    "3": 0.625
+   },
+   "top5_ty_le": 0.1926829268292683,
+   "n_user_bi_cham": 143,
+   "role_modal": "ProductionLineWorker",
+   "alert_share_role_modal": 0.1353658536585366,
+   "attack_share_role_modal": 0.2649350649350649,
+   "persona_excess": 0.5109397417503587,
+   "insider_bat_duoc": [
+    "AAF0535",
+    "AAM0658",
+    "AKR0057",
+    "BBS0039",
+    "BDV0168",
+    "BLS0678",
+    "CAH0936",
+    "CCA0046",
+    "DIB0285",
+    "DRR0162",
+    "EDB0714",
+    "EHB0824",
+    "EHD0584",
+    "FTM0406",
+    "HXL0968",
+    "IKR0401",
+    "JGT0221",
+    "JJM0203",
+    "JMB0308",
+    "JTM0223",
+    "LCC0819",
+    "MAS0025",
+    "PSF0133",
+    "RAB0589",
+    "RGG0064",
+    "RHL0992",
+    "RKD0604",
+    "XHW0498"
+   ]
+  }
+ },
+ "ttfa": {
+  "copula": {
+   "trung_vi": 0.0,
+   "n_insider": 28,
+   "khong_phat_hien": 0,
+   "trong_1_ngay": 24,
+   "trong_3_ngay": 27,
+   "trong_7_ngay": 28,
+   "trong_14_ngay": 28,
+   "trung_vi_theo_kich_ban": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   }
+  },
+  "max_percentile": {
+   "trung_vi": 0.0,
+   "n_insider": 28,
+   "khong_phat_hien": 0,
+   "trong_1_ngay": 25,
+   "trong_3_ngay": 27,
+   "trong_7_ngay": 27,
+   "trong_14_ngay": 28,
+   "trung_vi_theo_kich_ban": {
+    "1": 0.0,
+    "2": 1.0,
+    "3": 0.0
+   }
+  }
+ },
+ "benchmark_phu_k_toan_cuc": {
+  "k": 385,
+  "tran_persona_test": 0.1317,
+  "ghi_chu": "KHONG phai ket qua chinh — giu so sanh voi hop dong cu",
+  "copula": 0.2779220779220779,
+  "vae": 0.42077922077922075,
+  "max_percentile": 0.38701298701298703
+ },
+ "bootstrap": {
+  "n_lan": 10000,
+  "seed": 7,
+  "don_vi": "user",
+  "nen": "copula",
+  "ghi_chu": "chinh sach top-N/ngay AP LAI ben trong tung luot tai lay mau",
+  "vae": {
+   "quan_sat": 0.032926829268292684,
+   "trung_binh_boot": 0.02755008497674935,
+   "ci95": [
+    0.0036674816625916896,
+    0.05121951219512194
+   ],
+   "p_hai_phia": 0.0216,
+   "co_bang_chung": true
+  },
+  "max_percentile": {
+   "quan_sat": 0.03658536585365854,
+   "trung_binh_boot": 0.036794859769582126,
+   "ci95": [
+    0.017324068661478686,
+    0.056029232643118154
+   ],
+   "p_hai_phia": 0.0002,
+   "co_bang_chung": true
+  }
+ },
+ "stop_rule_ap_dung": {
+  "nhanh": "chenh_duong_va_CI_loai_0",
+  "ket_luan": "XAC NHAN ngoai mau. Giao A.",
+  "nguon_luat": "dang_ky_p9.json -> stop_rule",
+  "rang_buoc": "KHONG chon lai model, KHONG doi nguong, KHONG mo test lan hai. Khong can Holm moi — P9 chi co MOT chinh sach so voi baseline."
+ },
+ "vi_pham_giao_thuc": false
+}

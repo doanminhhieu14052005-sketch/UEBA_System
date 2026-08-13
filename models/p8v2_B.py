@@ -44,13 +44,9 @@ CK = RA / "diem" / "p8v2_B__oof.npz"
 CK_FOLD = RA / "diem" / "p8v2_B__oof_dang_chay.npz"    # checkpoint TUNG FOLD, xem `main`
 
 
-def chon_top_n_ngay(day: np.ndarray, diem: np.ndarray, n: int) -> np.ndarray:
-    """Top-`n` moi ngay lich. Dong hang -> chi so nho hon truoc (tat dinh)."""
-    ra = []
-    for d in np.unique(day):
-        i = np.flatnonzero(day == d)
-        ra.append(i[np.argsort(-diem[i], kind="stable")[:n]])
-    return np.sort(np.concatenate(ra))
+# ⚠️ `chon_top_n_ngay` da GOM ve `ueba/hop_nhat.py` — ban nay tung bi chep o BA noi.
+#    Ba ban da duoc kiem la tuong duong (ke ca khi dong diem hang loat) truoc khi gom.
+from ueba.hop_nhat import chon_top_n_ngay                      # noqa: E402
 
 
 def _cham(dev, idx, y, kb, kp, u) -> dict:

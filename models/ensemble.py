@@ -891,6 +891,229 @@ def dang_ky_p8e(chi_xem: bool = False) -> dict:
 
 
 
+DANG_KY_P9 = RA / "dang_ky_p9.json"
+
+# ── Duong THUC THI THAT cua chinh sach A. Sua bat ky tep nao trong day sau khi dang ky
+#    => dang ky HET HIEU LUC, phai tao mat moi truoc khi mo nhan.
+#    ⚠️ KHONG bam toan du an: bam thua thi moi lan sua mot tep khong lien quan cung lam
+#       dang ky het han, va nguoi ta se bat dau bo qua canh bao do. Bam THIEU thi nguy
+#       hiem hon — ket qua doi ma dang ky van "hop le".
+TEP_DUONG_THUC_THI = [
+    "models/p9_cham.py", "models/p9_cham_diem.py",
+    "ueba/hop_nhat.py", "ueba/store.py", "ueba/preprocess.py", "ueba/metrics.py",
+    "ueba/danh_gia.py", "ueba/phan_chung.py", "ueba/config.py", "ueba/panel.py",
+    "ueba/models/co_ban.py", "ueba/models/cdf.py", "ueba/models/tai_tao.py",
+    "features/feature_manifest.csv", "features/tien_xu_ly.json",
+]
+
+
+def _bam_nguon() -> dict:
+    """md5 tung tep tren duong thuc thi cua A. Tep chua co (p9_cham...) -> `None`."""
+    goc = Path(__file__).resolve().parent.parent
+    ra = {}
+    for t in TEP_DUONG_THUC_THI:
+        p = goc / t
+        ra[t] = (hashlib.md5(p.read_bytes()).hexdigest()[:16] if p.exists() else None)
+    return ra
+
+
+def _so_lieu_p9_khong_nhan() -> dict:
+    """`N_test`, `hash_hang` va co mau — tinh o TIEN TRINH KHONG NHAN.
+
+    ⚠️ ⚠️ `N_test` phai suy tu NGAN SACH TREN MOT O nhan so O MOI NGAY, khong phai tu so
+    USER. `5 * n_user/1000` tinh co ra dung so cho ca dev (3) va test (2) — nhung do la
+    MAY: risk set loai burn-in va ngay khong lam viec **khac nhau theo tung user**, nen
+    khong phai moi user gop mot o moi ngay. Dung cong thuc user se sai o bat ky tap nao
+    co phan bo tenure khac.
+    ⚠️ Ca ham dung `nap_khong_nhan` -> khoa duoc `N_test` va `hash_hang` cua TEST **truoc
+    khi mo nhan**.
+    """
+    dk = _doc_dang_ky()
+    B = dk["ngan_sach_chinh_alert_moi_ngay"]
+    ra = {}
+    for tap in ("dev", "test"):
+        d = store.nap_khong_nhan(dk["nhanh"], tap)
+        ra[tap] = {"n_o": len(d), "n_ngay": int(d["day"].nunique()),
+                   "n_user": int(d["user"].nunique()),
+                   "tran_ngay": hop_nhat.tran_ngay_cho_tap(d, B),
+                   "hash_hang": hop_nhat.hash_hang(d)}
+    return ra
+
+
+DANG_KY_P9_ND = {
+    "ly_do": ("P9 — mo locked test DUNG MOT LAN cho chinh sach A da thang o P8-v2. "
+              "Noi tiep p8e, KHONG sua nguoc."),
+
+    "chinh_sach_duy_nhat": {
+        "ma": "A",
+        "cong_thuc": "max_percentile(copula_goc, vae_goc) -> top-N/ngay",
+        "copula": {"ma_tran": "goc", "contamination": 1},
+        "vae": {"ma_tran": "goc", "seed": [1, 2, 3, 4, 5], "epochs": 1000,
+                "patience": 20, "validation": "10% theo USER, ben trong FIT"},
+        "nhanh": ["g3", "g5"],
+        "tien_xu_ly": "TienXuLy.fit tren DEV",
+        "hieu_chinh_phan_vi": "moc = diem tren CHINH tap FIT (dev)",
+        "gop": "max_percentile",
+        "risk_score": "KHONG dung",
+        "chinh_sach_phat": "top-N/ngay",
+        "burn_in_danh_gia": 90,
+    },
+
+    # ── PHA HOA: giu nguyen quy tac lich su ──────────────────────────────
+    # ⚠️ ⚠️ A duoc do tren development bang `kind="stable"` — dong diem thi GIU THU TU
+    #    DONG. Doi sang "user tang dan theo chu cai" se lam chinh sach mang sang P9
+    #    KHONG CON LA chinh sach da thang, va muon doi thi phai chay lai A, B, bootstrap
+    #    va toan bo so P8-v2. => KHONG DOI.
+    #    Da kiem: `nap` va `nap_khong_nhan` cho CUNG thu tu dong o ca dev lan test, nen
+    #    `p9_cham` dung loader khong-nhan ma van giu dung pha hoa.
+    "pha_hoa": {
+        "quy_tac": "giu THU TU DONG cua risk set chuan (kind='stable')",
+        "khong_doi_vi": ("Doi tie rule sau khi A da duoc chon = chinh sach P9 khac chinh "
+                         "sach da thang tren development."),
+        "khoa_bang": "hash_hang cua dev va test, ghi o `so_lieu`",
+    },
+
+    "khong_con_lua_chon_model_sau_P9": True,
+    "ket_qua_chinh": "top-N/ngay",
+    "benchmark_phu": {"k": 385, "ghi_chu": "giu so sanh voi hop dong cu; KHONG phai ket qua chinh"},
+
+    # ── TOLERANCE TAI LAP — dang ky TRUOC khi do ────────────────────────
+    "tolerance_tai_lap": {
+        "chay_tren": "dev, hai tien trinh sach, qua `_diem_toan_dev`",
+        "spearman_toi_thieu": 0.9999,
+        "overlap_top_n_toi_thieu": 0.995,
+        "dinh_nghia_overlap": "|I1 giao I2| / |I1|  (hai luot cung ngan sach)",
+        "ty_le_ngay_khac_toi_da": 0.01,
+        "max_lech_phan_vi": 0.005,
+        "ly_do_nguong": ("Phep kiem chay tren DEV (~1.229 alert). 0,5% x 1.229 ~ 6 o. "
+                         "Hieu ung can do la +4,31 diem ~ 53 o tren dev => 6 o ~ 0,5 diem, "
+                         "du nho so voi hieu ung."),
+        "luat": {
+            "bit_exact": "dat, chay P9",
+            "dat_toan_bo_tolerance": "chay P9 VA bao do lech do duoc trong docs/P9.md",
+            "khong_dat": ("CHAN P9. Sua tinh tat dinh, tao MAT DANG KY MOI voi hash code "
+                          "moi, chay lai phep khong nhan. KHONG sua dang_ky_p9 cu."),
+        },
+    },
+
+    "bootstrap": {"n_lan": 10000, "don_vi": "user", "seed": 7,
+                  "ghi_chu": "chinh sach top-N/ngay AP LAI ben trong tung luot tai lay mau"},
+
+    # ── STOP RULE — khai TRUOC ba ket cuc ───────────────────────────────
+    "stop_rule": {
+        "chenh_duong_va_CI_loai_0": "XAC NHAN ngoai mau. Giao A.",
+        "chenh_duong_nhung_CI_chua_0": "KHONG du bang chung. Giao `copula` don. Bao ca hai so.",
+        "chenh_am_hoac_bang_0": "KHONG xac nhan. Giao `copula` don. Ket qua am.",
+        "moi_ket_cuc": ("KHONG chon lai model, KHONG doi nguong, KHONG mo test lan hai. "
+                        "Khong can Holm moi — P9 chi co MOT chinh sach so voi baseline."),
+    },
+
+    "chi_so_bao_cao_bat_buoc": [
+        "precision top-N/ngay", "chenh vs copula + CI95 bootstrap 10.000",
+        "incident recall", "onset_operational_recall", "TTFA",
+        "macro", "recall kb1/kb2/kb3", "top5", "persona_excess",
+        "benchmark phu k=385 toan cuc",
+    ],
+
+    "quy_trinh": {
+        "hai_tien_trinh": ("p9_cham.py KHONG NHAN (chay lai duoc) -> p9_cham_diem.py CO "
+                           "NHAN (dung mot lan). Cung mot tien trinh thi loi hua 'khong "
+                           "nhin truoc' chi la QUY UOC, khong cuong che duoc."),
+        "marker": ("p9_da_mo.json tao EXCLUSIVE (O_EXCL) voi status='started' TRUOC khi nap "
+                   "nhan; doi 'completed' sau khi ghi p9.json. Check-then-write khong du: "
+                   "hai tien trinh co the cung kiem 'chua ton tai' roi cung ghi."),
+        "khong_co_mo_lai": ("Mo lai that su => TOAN BO P9 mang co VI PHAM GIAO THUC trong "
+                            "artefact va trong docs/P9.md. `--resume` chi dung khi TOAN BO "
+                            "hash cu khop."),
+        "join_nhan": "theo (user, day), assert one-to-one, khong thieu, khong thua, hash_hang khop",
+    },
+
+    "mon_no_ghi_lai": {
+        "cong_1_khong_tai_lap_giua_hai_tien_trinh": (
+            "KHONG nam tren duong di cua A (cong cu sang GD4). §7 muc 45 da khoanh vung: "
+            "duong ong chung tai lap bit-chinh-xac; cho hong khu tru o NhomDuongOng/iforest."),
+        "test_p6_tuong_lai_g2_flake": (
+            "`g2` KHONG thuoc ca_nhan = g3+g5. Quarantine bang xfail + BA test duong chung "
+            "minh A doc lap voi g2 (tests/test_p9.py). Giai toa do KIEM CHUNG."),
+    },
+
+    "khong_doi": [
+        "split_users.csv dong bang",
+        "features/tien_xu_ly.json va feature_manifest.csv",
+        "dang_ky_p8 / p8b / p8c / p8d / p8e — KHONG sua nguoc",
+        "§11b nhanh onset-only van chay o P10",
+        "KHONG mo lai dac trung, ho mo hinh hay du lieu",
+    ],
+}
+
+
+def dang_ky_p9(chi_xem: bool = False) -> dict:
+    """Phu luc thu sau — P9. Noi tiep chuoi bam cua p8e."""
+    if not DANG_KY_E.exists():
+        raise SystemExit("⛔ Chua co dang_ky_p8e.json — chay `--dang-ky-p8e` TRUOC.")
+    noi_dung = dict(DANG_KY_P9_ND)
+    noi_dung["dang_ky_p8e_goc"] = json.loads(
+        DANG_KY_E.read_text(encoding="utf-8"))["hash_dang_ky"]
+    noi_dung["so_lieu"] = _so_lieu_p9_khong_nhan()
+    noi_dung["source_hashes"] = _bam_nguon()
+    noi_dung["N_test"] = noi_dung["so_lieu"]["test"]["tran_ngay"]
+    h = _bam(noi_dung)
+
+    sl, cs = noi_dung["so_lieu"], noi_dung["chinh_sach_duy_nhat"]
+    print(f"\n  ══ PHU LUC DANG KY P9 — MO LOCKED TEST MOT LAN ══   hash {h[:16]}…")
+    print(f"  noi tiep p8e: {noi_dung['dang_ky_p8e_goc'][:16]}…\n")
+    print(f"  CHINH SACH DUY NHAT: {cs['cong_thuc']}")
+    print(f"     copula {cs['copula']['ma_tran']}/c{cs['copula']['contamination']}  ·  "
+          f"vae {cs['vae']['ma_tran']} {len(cs['vae']['seed'])} seed × {cs['vae']['epochs']} epoch  ·  "
+          f"nhanh {'+'.join(cs['nhanh'])}  ·  risk score: {cs['risk_score']}")
+    print(f"     pha hoa: {noi_dung['pha_hoa']['quy_tac']}\n")
+    print(f"  {'tap':<6}{'n_o':>9}{'n_ngay':>8}{'n_user':>8}{'tran/ngay':>11}   hash_hang")
+    for tap in ("dev", "test"):
+        s = sl[tap]
+        print(f"  {tap:<6}{s['n_o']:>9,}{s['n_ngay']:>8}{s['n_user']:>8}"
+              f"{s['tran_ngay']:>11}   {s['hash_hang']}")
+    print(f"\n  N_test = {noi_dung['N_test']}   (suy tu ngan sach tren MOT O × so O moi ngay, "
+          f"KHONG tu so user)")
+    tl = noi_dung["tolerance_tai_lap"]
+    print(f"\n  TOLERANCE TAI LAP (khoa TRUOC khi do):")
+    print(f"     Spearman >= {tl['spearman_toi_thieu']}  ·  overlap top-N >= "
+          f"{tl['overlap_top_n_toi_thieu']*100:.1f}%  ·  ngay khac <= "
+          f"{tl['ty_le_ngay_khac_toi_da']*100:.0f}%  ·  max|Δ| <= {tl['max_lech_phan_vi']}")
+    print(f"\n  STOP RULE:")
+    for k2, v in noi_dung["stop_rule"].items():
+        if k2 != "moi_ket_cuc":
+            print(f"     {k2:<32} -> {v}")
+    print(f"     >>> {noi_dung['stop_rule']['moi_ket_cuc']}")
+    thieu = [t for t, v in noi_dung["source_hashes"].items() if v is None]
+    print(f"\n  source_hashes: {len(noi_dung['source_hashes'])} tep tren duong thuc thi cua A")
+    if thieu:
+        print(f"     ⚠️ CHUA CO: {', '.join(thieu)}  -> phai viet xong TRUOC khi ghi dang ky")
+    print()
+
+    if chi_xem:
+        print("  (--xem: KHONG ghi, KHONG noi chuoi bam)\n")
+        return noi_dung
+    if thieu:
+        raise SystemExit(
+            f"⛔ {len(thieu)} tep tren duong thuc thi chua ton tai: {', '.join(thieu)}.\n"
+            "   Dang ky phai bam DUNG doan code se chay. Viet xong roi ghi dang ky.")
+
+    RA.mkdir(parents=True, exist_ok=True)
+    truoc = None
+    if LICH_SU.exists():
+        dong = [x for x in LICH_SU.read_text(encoding="utf-8").splitlines() if x.strip()]
+        truoc = json.loads(dong[-1])["hash"] if dong else None
+    with LICH_SU.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"thoi_diem": time.strftime("%Y-%m-%dT%H:%M:%S"), "hash": h,
+                            "hash_truoc": truoc, "loai": "p9_mo_locked_test",
+                            "python": platform.python_version()}, ensure_ascii=False) + "\n")
+    noi_dung["hash_dang_ky"] = h
+    DANG_KY_P9.write_text(json.dumps(noi_dung, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  da ghi {DANG_KY_P9.name} + noi vao {LICH_SU.name}\n")
+    return noi_dung
+
+
+
 def _doc_dang_ky() -> dict:
     if not DANG_KY.exists():
         raise SystemExit(
@@ -1838,6 +2061,8 @@ def main() -> int:
                     help="ghi phu luc dang ky P8d (doi hat giong GD4) — noi tiep p8c")
     ap.add_argument("--dang-ky-p8e", action="store_true",
                     help="ghi phu luc dang ky P8e (hop dong van hanh + pham vi P8-v2) — noi tiep p8d")
+    ap.add_argument("--dang-ky-p9", action="store_true",
+                    help="ghi phu luc dang ky P9 (mo locked test MOT LAN) — noi tiep p8e")
     ap.add_argument("--dang-ky-p8b", action="store_true",
                     help="phu luc dang ky VONG THAM DO (6 quyet dinh khoa bang so)")
     ap.add_argument("--xem", action="store_true", help="chi in, KHONG ghi va khong noi chuoi bam")
@@ -1867,6 +2092,9 @@ def main() -> int:
         return
     if a.dang_ky_p8e:
         dang_ky_p8e(chi_xem=a.xem)
+        return
+    if a.dang_ky_p9:
+        dang_ky_p9(chi_xem=a.xem)
         return
     if a.dung_khoa_risk_set:
         p = store.dung_khoa_risk_set()

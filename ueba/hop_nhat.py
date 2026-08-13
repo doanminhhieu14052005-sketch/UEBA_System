@@ -848,6 +848,38 @@ def tao_bo_cham_ensemble(cot_store: list[str], seeds=(1, 2, 3, 4, 5), epochs: in
 # ------------------------------------------------- 4. hang doi duoi TRAN NGAY
 
 
+def chon_top_n_ngay(day: np.ndarray, diem: np.ndarray, n: int) -> np.ndarray:
+    """★ CHINH SACH VAN HANH: moi NGAY LICH lay `n` o diem cao nhat. Tra ve chi so goc.
+
+    ⚠️ ⚠️ QUY TAC PHA HOA LA MOT PHAN CUA CHINH SACH, KHONG PHAI CHI TIET CAI DAT.
+    `kind="stable"` -> dong diem thi GIU THU TU DONG cua risk set. Do la quy tac ma
+    cau hinh **A** da duoc do tren development (`tang12_max.json`), nen doi no — vi du
+    sang "user tang dan theo chu cai" — se lam chinh sach mang sang P9 **khong con la**
+    chinh sach da thang. Muon doi thi phai chay lai A, B, bootstrap va toan bo so P8-v2.
+    ⇒ **KHONG DOI.** Thu tu dong duoc khoa bang `hash_hang` trong `dang_ky_p9.json`, va
+      hai loader (`nap` / `nap_khong_nhan`) da duoc kiem la cho CUNG thu tu.
+
+    ⚠️ Ham nay tung bi CHEP O BA NOI (`tang12_max.py` · `p8v2_B.py` · `bootstrap_10k.py`),
+    trong do mot ban dung pandas con hai ban dung `argsort`. Da kiem ba ban tuong duong
+    tren du lieu that VA tren diem tho dong hang hang loat, roi gom ve day. Hai ban cua
+    mot giao thuc la cach chac chan de chung lech nhau — §7 da ghi loi do nhieu lan.
+    """
+    t = pd.DataFrame({"_i": np.arange(len(diem)), "d": day, "s": diem})
+    return np.sort(t.sort_values(["d", "s"], ascending=[True, False], kind="stable")
+                   .groupby("d", sort=False).head(n)["_i"].to_numpy())
+
+
+def tran_ngay_cho_tap(df: pd.DataFrame, B: int) -> int:
+    """`N` cua top-N/ngay cho MOT tap bat ky, suy tu ngan sach tren MOT O.
+
+    ⚠️ ⚠️ KHONG suy theo SO USER. `5 * n_user/1000` tinh co ra dung so cho dev (3) va
+    test (2), nhung do la MAY: risk set loai burn-in va ngay khong lam viec **khac nhau
+    theo tung user**, nen khong phai moi user gop mot o moi ngay. Cong thuc dung la
+    ti le tren MOT O nhan so O MOI NGAY cua chinh tap do.
+    """
+    return max(1, int(round(_ty_le_ngan_sach(B) * len(df) / df["day"].nunique())))
+
+
 def hang_doi_theo_ngay(df: pd.DataFrame, s_tuc_thoi: np.ndarray, s_tich_luy: np.ndarray,
                        B: int = 5, cooldown_ngay: int = 0,
                        chia_le: tuple[int, int] | None = None) -> pd.DataFrame:

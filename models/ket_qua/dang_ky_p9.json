@@ -1,0 +1,136 @@
+{
+ "ly_do": "P9 — mo locked test DUNG MOT LAN cho chinh sach A da thang o P8-v2. Noi tiep p8e, KHONG sua nguoc.",
+ "chinh_sach_duy_nhat": {
+  "ma": "A",
+  "cong_thuc": "max_percentile(copula_goc, vae_goc) -> top-N/ngay",
+  "copula": {
+   "ma_tran": "goc",
+   "contamination": 1
+  },
+  "vae": {
+   "ma_tran": "goc",
+   "seed": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "epochs": 1000,
+   "patience": 20,
+   "validation": "10% theo USER, ben trong FIT"
+  },
+  "nhanh": [
+   "g3",
+   "g5"
+  ],
+  "tien_xu_ly": "TienXuLy.fit tren DEV",
+  "hieu_chinh_phan_vi": "moc = diem tren CHINH tap FIT (dev)",
+  "gop": "max_percentile",
+  "risk_score": "KHONG dung",
+  "chinh_sach_phat": "top-N/ngay",
+  "burn_in_danh_gia": 90
+ },
+ "pha_hoa": {
+  "quy_tac": "giu THU TU DONG cua risk set chuan (kind='stable')",
+  "khong_doi_vi": "Doi tie rule sau khi A da duoc chon = chinh sach P9 khac chinh sach da thang tren development.",
+  "khoa_bang": "hash_hang cua dev va test, ghi o `so_lieu`"
+ },
+ "khong_con_lua_chon_model_sau_P9": true,
+ "ket_qua_chinh": "top-N/ngay",
+ "benchmark_phu": {
+  "k": 385,
+  "ghi_chu": "giu so sanh voi hop dong cu; KHONG phai ket qua chinh"
+ },
+ "tolerance_tai_lap": {
+  "chay_tren": "dev, hai tien trinh sach, qua `_diem_toan_dev`",
+  "spearman_toi_thieu": 0.9999,
+  "overlap_top_n_toi_thieu": 0.995,
+  "dinh_nghia_overlap": "|I1 giao I2| / |I1|  (hai luot cung ngan sach)",
+  "ty_le_ngay_khac_toi_da": 0.01,
+  "max_lech_phan_vi": 0.005,
+  "ly_do_nguong": "Phep kiem chay tren DEV (~1.229 alert). 0,5% x 1.229 ~ 6 o. Hieu ung can do la +4,31 diem ~ 53 o tren dev => 6 o ~ 0,5 diem, du nho so voi hieu ung.",
+  "luat": {
+   "bit_exact": "dat, chay P9",
+   "dat_toan_bo_tolerance": "chay P9 VA bao do lech do duoc trong docs/P9.md",
+   "khong_dat": "CHAN P9. Sua tinh tat dinh, tao MAT DANG KY MOI voi hash code moi, chay lai phep khong nhan. KHONG sua dang_ky_p9 cu."
+  }
+ },
+ "bootstrap": {
+  "n_lan": 10000,
+  "don_vi": "user",
+  "seed": 7,
+  "ghi_chu": "chinh sach top-N/ngay AP LAI ben trong tung luot tai lay mau"
+ },
+ "stop_rule": {
+  "chenh_duong_va_CI_loai_0": "XAC NHAN ngoai mau. Giao A.",
+  "chenh_duong_nhung_CI_chua_0": "KHONG du bang chung. Giao `copula` don. Bao ca hai so.",
+  "chenh_am_hoac_bang_0": "KHONG xac nhan. Giao `copula` don. Ket qua am.",
+  "moi_ket_cuc": "KHONG chon lai model, KHONG doi nguong, KHONG mo test lan hai. Khong can Holm moi — P9 chi co MOT chinh sach so voi baseline."
+ },
+ "chi_so_bao_cao_bat_buoc": [
+  "precision top-N/ngay",
+  "chenh vs copula + CI95 bootstrap 10.000",
+  "incident recall",
+  "onset_operational_recall",
+  "TTFA",
+  "macro",
+  "recall kb1/kb2/kb3",
+  "top5",
+  "persona_excess",
+  "benchmark phu k=385 toan cuc"
+ ],
+ "quy_trinh": {
+  "hai_tien_trinh": "p9_cham.py KHONG NHAN (chay lai duoc) -> p9_cham_diem.py CO NHAN (dung mot lan). Cung mot tien trinh thi loi hua 'khong nhin truoc' chi la QUY UOC, khong cuong che duoc.",
+  "marker": "p9_da_mo.json tao EXCLUSIVE (O_EXCL) voi status='started' TRUOC khi nap nhan; doi 'completed' sau khi ghi p9.json. Check-then-write khong du: hai tien trinh co the cung kiem 'chua ton tai' roi cung ghi.",
+  "khong_co_mo_lai": "Mo lai that su => TOAN BO P9 mang co VI PHAM GIAO THUC trong artefact va trong docs/P9.md. `--resume` chi dung khi TOAN BO hash cu khop.",
+  "join_nhan": "theo (user, day), assert one-to-one, khong thieu, khong thua, hash_hang khop"
+ },
+ "mon_no_ghi_lai": {
+  "cong_1_khong_tai_lap_giua_hai_tien_trinh": "KHONG nam tren duong di cua A (cong cu sang GD4). §7 muc 45 da khoanh vung: duong ong chung tai lap bit-chinh-xac; cho hong khu tru o NhomDuongOng/iforest.",
+  "test_p6_tuong_lai_g2_flake": "`g2` KHONG thuoc ca_nhan = g3+g5. Quarantine bang xfail + BA test duong chung minh A doc lap voi g2 (tests/test_p9.py). Giai toa do KIEM CHUNG."
+ },
+ "khong_doi": [
+  "split_users.csv dong bang",
+  "features/tien_xu_ly.json va feature_manifest.csv",
+  "dang_ky_p8 / p8b / p8c / p8d / p8e — KHONG sua nguoc",
+  "§11b nhanh onset-only van chay o P10",
+  "KHONG mo lai dac trung, ho mo hinh hay du lieu"
+ ],
+ "dang_ky_p8e_goc": "7b792c9a4dfe6f70d52c7963d1234c1ea347c0d8846f212c444740082d5093ff",
+ "so_lieu": {
+  "dev": {
+   "n_o": 144416,
+   "n_ngay": 410,
+   "n_user": 584,
+   "tran_ngay": 3,
+   "hash_hang": "56a34a05258d"
+  },
+  "test": {
+   "n_o": 96915,
+   "n_ngay": 411,
+   "n_user": 395,
+   "tran_ngay": 2,
+   "hash_hang": "bf47b3a97ca0"
+  }
+ },
+ "source_hashes": {
+  "models/p9_cham.py": "f4e88bd019cd64d1",
+  "models/p9_cham_diem.py": "e56960765f5b2cb5",
+  "ueba/hop_nhat.py": "e2f25d81a50699c6",
+  "ueba/store.py": "fb1be23d5464cb32",
+  "ueba/preprocess.py": "148043ba338ac6fb",
+  "ueba/metrics.py": "311a6b1ff127b320",
+  "ueba/danh_gia.py": "268d7e625182709b",
+  "ueba/phan_chung.py": "2cc7e9b59b3f418f",
+  "ueba/config.py": "8614056ba81d4f91",
+  "ueba/panel.py": "7e0348d8a64a900a",
+  "ueba/models/co_ban.py": "24def41031e02da0",
+  "ueba/models/cdf.py": "54c07554dd782d5d",
+  "ueba/models/tai_tao.py": "fe14a3cb7fe7991c",
+  "features/feature_manifest.csv": "d82536a4a31b05c3",
+  "features/tien_xu_ly.json": "608782a4360b74ed"
+ },
+ "N_test": 2,
+ "hash_dang_ky": "df85715e80a932469e7dec757ba943a77ff0f61fe9cd03c7c6d4e5f31eede3a4"
+}

@@ -534,15 +534,35 @@ def main() -> int:
           "chặn P9 đó được **thu hẹp bằng số**.\n")
 
     w("\n---\n")
-    w("\n## §7 — Khuyến nghị hiện tại *(cho tới khi P8-v2 đóng và P9 xác nhận)*\n")
-    w("\n| | |")
+    # ⚠️ §7 la BANG TRANG THAI CHOT cua P8-v2, khong con la "khuyen nghi tam thoi".
+    #    P8-v2 dong 2026-08-13; moi dong duoi day la ket cuc DA QUYET, khong phai du dinh.
+    w("\n## §7 — Trạng thái chốt của P8-v2\n")
+    w("\n| | trạng thái |")
     w("|---|---|")
-    w("| **Baseline an toàn** | `copula` + **top-N/ngày** |")
-    w(f"| **Bỏ** tầng risk score cũ | trên `copula` nó làm precision **giảm** "
+    w("| **A** `max(copula_goc, vae_goc)` + top-N/ngày | ✅ **THẮNG, ĐƯỢC CHỌN** — chính sách "
+      "**duy nhất** mang sang P9 |")
+    w("| **B** `max(copula_goc, vae_rank)` | ❌ **LOẠI** — trượt 2/3 cổng, `p` 0,6248 |")
+    w(f"| tầng **risk score** | ❌ **LOẠI khỏi chính sách** — trên `copula` nó làm precision "
+      f"**giảm** "
       f"{so(abs((S['rui_ro__copula']['dang']['R3']['precision'] - S['rui_ro__copula']['doi_chung_chi_tuc_thoi']['precision']) * 100))} "
       f"điểm *(§1.1)* |")
-    w("| `max(copula, vae)` | **ứng viên trên development** — **chưa** gọi là khuyến nghị sản xuất |")
-    w("\nSau khi so **A** và **B** trên development, chọn **một** chính sách cuối mang sang P9.\n")
+    w("| **E1** hai hàng đợi · **E2** ba làn · **E3** gating · **Deep SVDD** · **RRCF** | "
+      "❌ **KHÔNG MỞ** |")
+    w("| `min_percentile` · `product` | ❌ chẩn đoán, `eligible_for_promotion: false` |")
+    w("| bootstrap **10.000** lượt | ✅ **XONG** *(§6c)* |")
+    w("| **P8-v2** | ✅ **EXPLORATORY, ĐÃ ĐÓNG** |")
+    w("\n**Baseline an toàn cho tới khi P9 xác nhận**: `copula` + top-N/ngày. `A` là **ứng "
+      "viên đã chọn trên development** — **chưa** phải khuyến nghị sản xuất; chỉ locked test "
+      "ở P9 mới quyết điều đó.\n")
+    w("\n★ **Hai thứ từng gọi là \"chặn P9\" được giải toả tường minh**, không im lặng bỏ qua:\n")
+    w("\n| | lý do |")
+    w("|---|---|")
+    w("| cổng ① không tái lập giữa hai tiến trình *(`ENSEMBLE-PLAN` §7 mục 32)* | **Không nằm "
+      "trên đường đi của A** — nó là công cụ sàng của GĐ4; A không dùng. §7 mục **45** đã "
+      "khoanh vùng: đường ống chung tái lập **bit-chính-xác**, chỗ hỏng khu trú ở "
+      "`NhomDuongOng`/`iforest`. ⇒ **món nợ phải ghi**, không phải rào chặn |")
+    w("| `test_p6_tuong_lai[g2]` flake | `g2` **không thuộc** `ca_nhan` = g3+g5. Giải toả "
+      "bằng **kiểm chứng**, không bằng tuyên bố — xem `tests/test_p9.py` |")
 
     w("\n---\n")
     w("\n## §8 — P9 kiểm gì *(amendment có kiểm soát cho bước 4)*\n")
@@ -648,12 +668,12 @@ def main() -> int:
           "**P11 với r5.2** là phép kiểm rẻ nhất cho câu hỏi đó, và nên chạy **trước** khi bất "
           "cứ con số nào của dự án được trình bày như năng lực phát hiện thật.\n")
 
-        w("\n### 11.4 Thứ tự đề nghị\n")
+        w("\n### 11.4 Thứ tự\n")
         w("\n| | | |")
         w("|---|---|---|")
-        w("| 1 | Bootstrap 10.000 → đóng P8-v2 với **A** | ~10 phút |")
-        w("| 2 | Sửa hai thứ chặn P9 | chưa ước lượng được |")
-        w("| 3 | **P9** — mở locked test **một lần**, chính sách **A** | |")
+        w("| 1 | Bootstrap 10.000 → **đóng P8-v2 với A** | ✅ **XONG** *(§6c)* |")
+        w("| 2 | Hai thứ từng gọi là chặn P9 | ✅ **giải toả tường minh** *(§7)* |")
+        w("| 3 | **P9** — mở locked test **một lần**, chính sách **A** | ⏳ **đang tới** — xem [`P9.md`](P9.md) |")
         w("| 4 | **P10** — nhánh onset-only §11b *(đã đăng ký 05/08)* | mũi duy nhất nhắm vào trục chưa nhúc nhích |")
         w("| 5 | **P11** — r5.2, kiểm `42/42` có sống ngoài r4.2 không | |")
     else:

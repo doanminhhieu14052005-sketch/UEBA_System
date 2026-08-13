@@ -1,0 +1,38 @@
+{
+ "loai": "p9_diem_test__khong_nhan",
+ "hash_dang_ky_p9": "df85715e80a932469e7dec757ba943a77ff0f61fe9cd03c7c6d4e5f31eede3a4",
+ "source_hashes": {
+  "models/p9_cham.py": "f4e88bd019cd64d1",
+  "models/p9_cham_diem.py": "e56960765f5b2cb5",
+  "ueba/hop_nhat.py": "e2f25d81a50699c6",
+  "ueba/store.py": "fb1be23d5464cb32",
+  "ueba/preprocess.py": "148043ba338ac6fb",
+  "ueba/metrics.py": "311a6b1ff127b320",
+  "ueba/danh_gia.py": "268d7e625182709b",
+  "ueba/phan_chung.py": "2cc7e9b59b3f418f",
+  "ueba/config.py": "8614056ba81d4f91",
+  "ueba/panel.py": "7e0348d8a64a900a",
+  "ueba/models/co_ban.py": "24def41031e02da0",
+  "ueba/models/cdf.py": "54c07554dd782d5d",
+  "ueba/models/tai_tao.py": "fe14a3cb7fe7991c",
+  "features/feature_manifest.csv": "d82536a4a31b05c3",
+  "features/tien_xu_ly.json": "608782a4360b74ed"
+ },
+ "hash_hang_test": "bf47b3a97ca0",
+ "n_o": 96915,
+ "N_test": 2,
+ "khoa": [
+  "user",
+  "day"
+ ],
+ "diem_md5": {
+  "copula": "4da52e19002bfda1",
+  "vae": "eb303ce68df08a2f",
+  "max_percentile": "f6701b448563f868"
+ },
+ "anh_xa_ten": {
+  "max_percentile": "khoa 'F1' cua tao_bo_cham_ensemble voi cach='F2'"
+ },
+ "thoi_diem": "2026-08-14T00:40:00",
+ "giay": 991.6
+}

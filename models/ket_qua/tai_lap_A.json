@@ -1,0 +1,76 @@
+{
+ "loai": "p9_tai_lap_A__khong_nhan",
+ "hash_dang_ky_p9": "df85715e80a932469e7dec757ba943a77ff0f61fe9cd03c7c6d4e5f31eede3a4",
+ "n_o": 144416,
+ "tran_ngay": 3,
+ "tolerance": {
+  "chay_tren": "dev, hai tien trinh sach, qua `_diem_toan_dev`",
+  "spearman_toi_thieu": 0.9999,
+  "overlap_top_n_toi_thieu": 0.995,
+  "dinh_nghia_overlap": "|I1 giao I2| / |I1|  (hai luot cung ngan sach)",
+  "ty_le_ngay_khac_toi_da": 0.01,
+  "max_lech_phan_vi": 0.005,
+  "ly_do_nguong": "Phep kiem chay tren DEV (~1.229 alert). 0,5% x 1.229 ~ 6 o. Hieu ung can do la +4,31 diem ~ 53 o tren dev => 6 o ~ 0,5 diem, du nho so voi hieu ung.",
+  "luat": {
+   "bit_exact": "dat, chay P9",
+   "dat_toan_bo_tolerance": "chay P9 VA bao do lech do duoc trong docs/P9.md",
+   "khong_dat": "CHAN P9. Sua tinh tat dinh, tao MAT DANG KY MOI voi hash code moi, chay lai phep khong nhan. KHONG sua dang_ky_p9 cu."
+  }
+ },
+ "muc": {
+  "copula": {
+   "bit_exact": true,
+   "n_o_lech": 0,
+   "spearman": 1.0,
+   "max_lech": 0.0,
+   "overlap_top_n": 1.0,
+   "n_top_n": 1229,
+   "n_ngay_khac": 0,
+   "ty_le_ngay_khac": 0.0,
+   "md5": [
+    "73e5109aa5efc779",
+    "73e5109aa5efc779"
+   ],
+   "dat": true
+  },
+  "vae": {
+   "bit_exact": true,
+   "n_o_lech": 0,
+   "spearman": 1.0,
+   "max_lech": 0.0,
+   "overlap_top_n": 1.0,
+   "n_top_n": 1229,
+   "n_ngay_khac": 0,
+   "ty_le_ngay_khac": 0.0,
+   "md5": [
+    "ec98f66f5651b21f",
+    "ec98f66f5651b21f"
+   ],
+   "dat": true
+  },
+  "max_percentile": {
+   "bit_exact": true,
+   "n_o_lech": 0,
+   "spearman": 1.0,
+   "max_lech": 0.0,
+   "overlap_top_n": 1.0,
+   "n_top_n": 1229,
+   "n_ngay_khac": 0,
+   "ty_le_ngay_khac": 0.0,
+   "md5": [
+    "da77d3642b4d456b",
+    "da77d3642b4d456b"
+   ],
+   "dat": true
+  }
+ },
+ "ket_luan": {
+  "dat": true,
+  "luat": {
+   "bit_exact": "dat, chay P9",
+   "dat_toan_bo_tolerance": "chay P9 VA bao do lech do duoc trong docs/P9.md",
+   "khong_dat": "CHAN P9. Sua tinh tat dinh, tao MAT DANG KY MOI voi hash code moi, chay lai phep khong nhan. KHONG sua dang_ky_p9 cu."
+  },
+  "hanh_dong": "bit_exact -> chay P9"
+ }
+}
