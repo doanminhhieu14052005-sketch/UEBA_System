@@ -84,7 +84,7 @@ def main() -> int:
     w("\n### 1.1 🔴 `+3,01` điểm của tầng risk score **đổi dấu** trên cấu hình thực sự giữ lại\n")
     w("\n`chay_rui_ro` luôn chạy trên `s_tt` = **ensemble F1**. Đo lại trên `copula` đơn, cùng "
       "ngân sách:\n")
-    w("\n| nền | đối chứng *(chỉ tức thời)* | R3 lai | chênh | onset | kb2 |")
+    w("\n| nền | đối chứng *(chỉ tức thời)* | R3 lai | chênh | `onset_op_recall` | kb2 |")
     w("|---|---:|---:|---:|---:|---:|")
     for kh, ten in (("rui_ro", "ensemble F1"), ("rui_ro__copula", "**`copula`**")):
         r = S.get(kh)
@@ -100,7 +100,7 @@ def main() -> int:
         w(f"\n⇒ Câu *\"thứ thật sự giảm FP là tầng risk score\"* **chỉ đúng cho một cấu hình "
           f"không còn tồn tại**. Trên cấu hình giữ lại nó thua ở **cả ba** trục.\n")
         w(f"\n★ Và `copula` đơn dưới top-N/ngày *("
-          f"{pc(rc['doi_chung_chi_tuc_thoi']['precision'])}% · onset "
+          f"{pc(rc['doi_chung_chi_tuc_thoi']['precision'])}% · `onset_op_recall` "
           f"{rc['doi_chung_chi_tuc_thoi']['onset_recall_n']}/"
           f"{rc['doi_chung_chi_tuc_thoi']['onset_recall_k']})* **hơn** đối chứng của ensemble "
           f"*({pc(re_['doi_chung_chi_tuc_thoi']['precision'])}% · "
@@ -157,7 +157,7 @@ def main() -> int:
     w("\n> `+4,72` điểm đo ở `k` toàn cục **không phải một chính sách vận hành** — ngày hôm nay "
       "không thể biết cảnh báo của mình có thuộc top-1.230 của cả tương lai hay không. Mục này "
       "kiểm xem nó có sống dưới top-N/ngày không.\n")
-    w("\n| | precision | onset | incident | macro | `top5` | `persona_excess` |")
+    w("\n| | precision | `onset_op_recall` | incident | macro | `top5` | `persona_excess` |")
     w("|---|---:|---:|---:|---:|---:|---:|")
     for ten, m in T["muc"].items():
         w(f"| `{ten}` | **{pc(m['precision'])}%** | {m['onset_recall_n']}/{m['onset_k']} | "
@@ -316,106 +316,136 @@ def main() -> int:
 
     # ══════════════════════════════════════════════════ §5
     w("\n---\n")
-    w("\n## \u00a75 \u2014 \U0001f534 C\u1ea3 B\u1ed8 7 R\u00c0O \u0111\u01b0\u1ee3c vi\u1ebft cho m\u1ed9t giao th\u1ee9c KH\u00c1C\n")
+    w("\n## §5 — Hợp đồng đo lường: **hai tầng**, chốt 2026-08-13\n")
     g = D["guardrail_oof"]["nguong"]
     G, P = D["toan_tu"]["muc"], T["muc"]
-    w("\n\u0110\u00e2y **kh\u00f4ng ph\u1ea3i** chuy\u1ec7n ri\u00eang r\u00e0o `top5`. H\u1ee3p \u0111\u1ed3ng \u0111o l\u01b0\u1eddng \u0111\u01b0\u1ee3c vi\u1ebft cho **`k` "
-      "to\u00e0n c\u1ee5c**; P8-v2 ch\u1ea5m d\u01b0\u1edbi **top-N/ng\u00e0y**. \u0110\u1ed1i chi\u1ebfu c\u00f9ng m\u1ed9t m\u00f4 h\u00ecnh `copula` \u1edf hai "
-      "giao th\u1ee9c:\n")
-    w(f"\n| `copula` | `k` to\u00e0n c\u1ee5c *(k = {n_(D['toan_tu']['k'])})* | top-N/ng\u00e0y *(tr\u1ea7n "
-      f"{T['chinh_sach']['tran_ngay']}/ng\u00e0y)* | ng\u01b0\u1ee1ng \u0111\u00e3 \u0111\u0103ng k\u00fd |")
-    w("|---|---:|---:|---|")
-    w(f"| **onset** | **{G['copula']['onset_n']}/{G['copula']['onset_k']}** "
-      f"*(precision@{G['copula']['onset_k']})* | "
-      f"**{P['copula']['onset_recall_n']}/{P['copula']['onset_k']}** *(**recall**)* | "
-      f"\u2265 {g['onset_toi_thieu_tren_42']}/42 |")
-    w(f"| **top5** | {pc(G['copula']['top5_ty_le'])}% | **{pc(P['copula']['top5_ty_le'])}%** "
-      f"| \u2264 {pc(g['top5_toi_da'], 0)}% \u2190 **`copula` TR\u01af\u1ee2T** |")
-    w(f"| macro | {pc(G['copula']['macro_recall'])}% | {pc(P['copula']['macro_recall'])}% | "
-      f"\u2265 {pc(g['macro_toi_thieu'], 0)}% |")
-    w(f"| precision | {pc(G['copula']['p_at_k'])}% | {pc(P['copula']['precision'])}% | "
-      f"\u2265 `copula` |")
-    w(f"\n\U0001f534 **`onset` l\u00e0 HAI \u0110\u1ea0I L\u01af\u1ee2NG KH\u00c1C NHAU c\u00f9ng m\u1ed9t t\u00ean.** "
-      f"{G['copula']['onset_n']}/42 l\u00e0 `precision@42` *(l\u1ea5y top-42 \u00f4, \u0111\u1ebfm \u00f4 kh\u1edfi ph\u00e1t)*; "
-      f"{P['copula']['onset_recall_n']}/42 l\u00e0 **recall** *(trong 42 ng\u00e0y kh\u1edfi ph\u00e1t, bao nhi\u00eau "
-      f"l\u1ecdt danh s\u00e1ch)*. `ensemble.py::chay_rui_ro` \u0111\u00e3 ghi \u0111\u00fang c\u1ea3nh b\u00e1o n\u00e0y \u1edf cu\u1ed1i h\u00e0m, v\u00e0 "
-      f"`models/dinh_bang.py` \u0111\u00e3 m\u1eafc l\u1ea1i m\u1ed9t l\u1ea7n *(\u00a77 m\u1ee5c 37)*.\n")
-    w(f"\n\U0001f534 **Tr\u1ea7n `top5` {pc(g['top5_toi_da'], 0)}% \u0111\u00e1nh tr\u01b0\u1ee3t CH\u00cdNH `copula`** d\u01b0\u1edbi ch\u00ednh "
-      f"s\u00e1ch v\u1eadn h\u00e0nh *({pc(P['copula']['top5_ty_le'])}%)*. Xu\u1ea5t x\u1ee9 c\u1ee7a n\u00f3: `ENSEMBLE-PLAN` "
-      f"d\u00f2ng 268 cho th\u1ea5y n\u00f3 \u0111\u01b0\u1ee3c \u0111\u1eb7t khi `copula` = **8,54%** v\u00e0 ensemble = **11,06%** \u1edf `k` "
-      f"to\u00e0n c\u1ee5c \u2014 t\u1ee9c *\"\u0111\u1eebng t\u1ec7 h\u01a1n ch\u1ed7 n\u00e0y m\u1ea5y\"*, **kh\u00f4ng c\u00f3 suy d\u1eabn v\u1eadn h\u00e0nh n\u00e0o**.\n")
-    # \u26a0\ufe0f DEM bang code, khong go tay: co bao nhieu RAO ma CHINH `copula` truot
-    #    duoi chinh sach van hanh? Neu >= 1 thi bo rao khong cham duoc ai ca.
-    truot_nen = []
-    if P["copula"]["top5_ty_le"] > g["top5_toi_da"]:
-        truot_nen.append(f"`top5` {pc(P['copula']['top5_ty_le'])}% > {pc(g['top5_toi_da'], 0)}%")
-    if P["copula"]["macro_recall"] < g["macro_toi_thieu"]:
-        truot_nen.append(f"`macro` {pc(P['copula']['macro_recall'])}% < "
-                         f"{pc(g['macro_toi_thieu'], 0)}%")
-    if truot_nen:
-        w(f"\n\U0001f534 \U0001f534 **KH\u00d4NG ph\u1ea3i m\u1ed9t r\u00e0o \u2014 l\u00e0 {len(truot_nen)}.** D\u01b0\u1edbi ch\u00ednh "
-          f"s\u00e1ch v\u1eadn h\u00e0nh, ch\u00ednh `copula` \u2014 **n\u1ec1n**, c\u1ea5u h\u00ecnh \u0111ang gi\u1eef l\u1ea1i \u2014 tr\u01b0\u1ee3t "
-          + " v\u00e0 ".join(truot_nen)
-          + ". M\u1ed9t b\u1ed9 r\u00e0o \u0111\u00e1nh tr\u01b0\u1ee3t ch\u00ednh **n\u1ec1n** c\u1ee7a n\u00f3 th\u00ec **kh\u00f4ng ch\u1ea5m "
-            "\u0111\u01b0\u1ee3c ai c\u1ea3** \u2014 k\u1ec3 c\u1ea3 `copula`, c\u1ea5u h\u00ecnh ta \u0111\u1ecbnh mang sang P9.\n")
-
-    w("\n\u21d2 \u0110\u00e2y l\u00e0 **c\u00f9ng l\u1edbp b\u1ec7nh v\u1edbi \u00a71.1** \u2014 \u0111\u1ed1i chi\u1ebfu v\u1edbi m\u1ed9t th\u1ee9 kh\u00f4ng c\u00f9ng h\u1ec7 quy chi\u1ebfu "
-      "\u2014 nh\u01b0ng \u1edf t\u1ea7ng **h\u1ee3p \u0111\u1ed3ng \u0111o l\u01b0\u1eddng**, kh\u00f4ng ph\u1ea3i t\u1ea7ng \u0111i\u1ec3m s\u1ed1. Vi\u1ec7c ph\u1ea3i l\u00e0m **kh\u00f4ng "
-      "ph\u1ea3i** v\u00e1 tr\u1ea7n 12%, m\u00e0 l\u00e0 **ph\u00e1t bi\u1ec3u l\u1ea1i c\u1ea3 7 r\u00e0o cho ch\u00ednh s\u00e1ch v\u1eadn h\u00e0nh**. \u0110\u00f3 l\u00e0 "
-      "**s\u1eeda khuy\u1ebft t\u1eadt**, kh\u00f4ng ph\u1ea3i **n\u1edbi r\u00e0o** \u2014 v\u00e0 ph\u1ea3i xong **tr\u01b0\u1edbc** khi ch\u1ea5m b\u1ea5t c\u1ee9 ai.\n")
-
-    w("\n---\n")
-    w("\n## \u00a76 \u2014 Ba ph\u01b0\u01a1ng \u00e1n ph\u1ea1m vi\n")
-    w("\n| | h\u1ecd \u1ee9ng vi\u00ean | Holm | GPU th\u00eam | ph\u01a1i nhi\u1ec5m so s\u00e1nh b\u1ed9i |")
-    w("|---|---|---|---:|---|")
-    w("| **A** \u2b50 | ch\u1ec9 `max_percentile` *(= `F2`)* | **kh\u00f4ng c\u1ea7n** \u2014 h\u1ecd 1 ph\u1ea7n t\u1eed | **0** | **kh\u00f4ng c\u00f3** |")
-    w("| B | + `vae_rank`, E1, E2 \u2192 4 | tr\u00ean 4 | ~2\u20134h | v\u1eeba |")
-    w("| C | + Deep SVDD \u2192 7 | tr\u00ean 7 | ~5\u20139h | cao |")
-    w("\n**Khuy\u1ebfn ngh\u1ecb A**, hai l\u00fd do:\n")
-    w("\n1. **`max` \u0111\u00e3 \u0111\u1ee7 t\u01b0 c\u00e1ch m\u00e0 kh\u00f4ng vay m\u01b0\u1ee3n g\u00ec.** \u0110\u0103ng k\u00fd **2026-08-06** \u2014 tr\u01b0\u1edbc G\u01103, "
-      "G\u01104, G\u01105. Qua **7/7** r\u00e0o \u1edf `k` to\u00e0n c\u1ee5c; h\u01a1n `copula` d\u01b0\u1edbi ch\u00ednh s\u00e1ch v\u1eadn h\u00e0nh v\u1edbi CI "
-      "lo\u1ea1i 0; th\u1eafng **3/3** ch\u00e2n tr\u1eddi backtest. H\u1ecd **m\u1ed9t** ph\u1ea7n t\u1eed \u21d2 **kh\u00f4ng c\u00f3 ph\u01a1i nhi\u1ec5m so "
-      "s\u00e1nh b\u1ed9i n\u00e0o**, con s\u1ed1 P9 gi\u1eef nguy\u00ean t\u01b0 c\u00e1ch ki\u1ec3m \u0111\u1ecbnh.")
-    w("2. **Tr\u1ee5c \u0111ang k\u1eb9t th\u00ec m\u1edf r\u1ed9ng kh\u00f4ng g\u1ee1 \u0111\u01b0\u1ee3c.** K\u1eb9t \u1edf **incident v\u00e0 onset**: 0 insider "
-      "m\u1edbi, TTFA kh\u00f4ng c\u1ea3i thi\u1ec7n, ph\u1ea7n t\u0103ng g\u1ea7n nh\u01b0 to\u00e0n kb2. Deep SVDD l\u00e0 **th\u00eam m\u1ed9t detector "
-      "tabular m\u1ee9c ng\u00e0y** \u2014 c\u00f9ng h\u1ecd b\u00e0i to\u00e1n, v\u00e0 kb2 chi\u1ebfm **89,1%** \u00f4 d\u01b0\u01a1ng n\u00ean m\u1ecdi ch\u1ec9 s\u1ed1 "
-      "m\u1ee9c-\u00f4 v\u1eabn b\u1ecb kb2 chi ph\u1ed1i. Kh\u00f4ng c\u00f3 l\u00fd do **c\u1ea5u tr\u00fac** n\u00e0o \u0111\u1ec3 tin n\u00f3 chuy\u1ec3n \u0111\u01b0\u1ee3c tr\u1ee5c "
-      "incident.\n")
-    w("\n\u2605 Mu\u1ed1n \u0111\u00e1nh \u0111\u00fang tr\u1ee5c \u0111ang k\u1eb9t th\u00ec vi\u1ec7c ph\u1ea3i l\u00e0m **kh\u00f4ng ph\u1ea3i th\u00eam model**, m\u00e0 l\u00e0 "
-      "**\u0111\u1ed5i \u0111\u01a1n v\u1ecb ch\u1ea5m** \u2014 ch\u1ea5m m\u1ee9c **incident/insider** thay v\u00ec m\u1ee9c `(user, ng\u00e0y)`. \u0110\u00f3 l\u00e0 "
-      "m\u1ed9t thay \u0111\u1ed5i **h\u1ee3p \u0111\u1ed3ng**, kh\u00f4ng ph\u1ea3i m\u1ed9t \u1ee9ng vi\u00ean, v\u00e0 thu\u1ed9c `P10'` ho\u1eb7c mu\u1ed9n h\u01a1n.\n")
-
-    w("\n---\n")
-    w("\n## \u00a77 \u2014 S\u1ed5 ph\u01a1i nhi\u1ec5m: m\u1ecdi th\u1ee9 \u0110\u00c3 B\u1eca NH\u00ccN\n")
-    w("\nPh\u1ea3i khai nguy\u00ean v\u1eb9n trong `dang_ky_p8e.json`. Kh\u00f4ng \u0111\u01b0\u1ee3c gi\u1ea3 v\u1edd b\u1eaft \u0111\u1ea7u t\u1eeb s\u1ed1 kh\u00f4ng.\n")
-    w("\n| ngu\u1ed3n | n\u1ed9i dung |")
-    w("|---|---|")
-    w(f"| `dinh_bang.json` | \u0111\u01b0\u1eddng `p@k` **{len(D['k_quet'])}** m\u1ed1c `k` \u00b7 paired bootstrap "
-      f"{n_(D['n_boot'])} l\u01b0\u1ee3t \u1edf t\u1eebng m\u1ed1c \u00b7 \u0111\u1ed9 \u1ed5n \u0111\u1ecbnh d\u1ea5u |")
-    w(f"| \u2014 | **{len(D['toan_tu']['muc'])}** to\u00e1n t\u1eed h\u1ee3p nh\u1ea5t v\u1edbi \u0111\u1ee7 7 r\u00e0o \u00b7 ph\u00e2n r\u00e3 **4 l\u00e0n** "
-      f"k\u00e8m alert/FP/precision |")
-    w("| \u2014 | `lift_role` v\u00e0 role modal theo `k` \u00b7 b\u1ea3ng **attack lift theo role** \u00b7 3 con s\u1ed1 contamination |")
-    w("| `truc_rank.json` | `copula` 4 t\u1ed5 h\u1ee3p + `vae` 2 t\u1ed5 h\u1ee3p, tr\u1ee5c `goc|rank`, **kh\u00f4ng nh\u00e3n** |")
-    w(f"| `tang12_max.json` | 4 to\u00e1n t\u1eed d\u01b0\u1edbi top-N/ng\u00e0y \u00b7 bootstrap "
-      f"{n_(T['bootstrap_chinh_sach']['n_lan'])} l\u01b0\u1ee3t \u00b7 quy TP th\u00eam \u00b7 TTFA \u00b7 4 l\u00e0n \u00b7 "
-      f"**backtest 4 ch\u00e2n tr\u1eddi** cho `max` **v\u00e0** `copula` |")
-    w("\n\u26a0\ufe0f Trong \u0111\u00f3 **`max`/`F2` \u0111\u00e3 \u0111\u0103ng k\u00fd tr\u01b0\u1edbc** t\u1eeb 2026-08-06 n\u00ean kh\u00f4ng ph\u1ea3i l\u1ef1a ch\u1ecdn "
-      "m\u1edbi. `min_percentile` v\u00e0 `product` th\u00ec **kh\u00f4ng** \u2014 ch\u00fang v\u00e0o nh\u00f3m ch\u1ea9n \u0111o\u00e1n, "
-      "`eligible_for_promotion: false`, v\u00e0 **kh\u00f4ng \u0111\u01b0\u1ee3c th\u0103ng c\u1ea5p**.\n")
-
-    w("\n---\n")
-    w("\n## \u00a78 \u2014 Vi\u1ec7c ti\u1ebfp theo, theo th\u1ee9 t\u1ef1\n")
-    w("\n| # | vi\u1ec7c | ai quy\u1ebft |")
+    w("\n| tầng | vai trò | ràng buộc |")
     w("|---|---|---|")
-    w("| 1 | **Ph\u00e1t bi\u1ec3u l\u1ea1i 7 r\u00e0o cho top-N/ng\u00e0y** \u2014 s\u1eeda khuy\u1ebft t\u1eadt, kh\u00f4ng n\u1edbi r\u00e0o | \U0001f534 **b\u1ea1n duy\u1ec7t b\u1ea3n so\u1ea1n** |")
-    w("| 2 | Ch\u1ed1t ph\u1ea1m vi **A / B / C** | \U0001f534 **b\u1ea1n** |")
-    w("| 3 | Ghi `dang_ky_p8e.json` \u2014 h\u1ecd \u1ee9ng vi\u00ean \u00b7 lu\u1eadt th\u1eafng \u00b7 **khai \u00a77** | \u2014 |")
-    w(f"| 4 | Ch\u1ea1y l\u1ea1i bootstrap **10.000** l\u01b0\u1ee3t *(hi\u1ec7n {n_(T['bootstrap_chinh_sach']['n_lan'])})* "
-      f"\u2014 **sau** khi \u0111\u0103ng k\u00fd, v\u00e0 **kh\u00f4ng s\u1eeda lu\u1eadt** d\u00f9 k\u1ebft qu\u1ea3 th\u1ebf n\u00e0o | \u2014 |")
-    w("| 5 | \u0110\u00f3ng P8-v2 \u2192 P9 | \u2014 |")
-    w("\n\u26a0\ufe0f B\u01b0\u1edbc **1** l\u00e0 ch\u1ed7 d\u1ec5 v\u00f4 t\u00ecnh **n\u1edbi r\u00e0o** nh\u1ea5t \u2014 t\u00f4i so\u1ea1n, b\u1ea1n duy\u1ec7t, kh\u00f4ng t\u1ef1 "
-      "quy\u1ebft. B\u01b0\u1edbc **4** ph\u1ea3i sau b\u01b0\u1edbc **3**: ch\u1ea1y 10.000 r\u1ed3i m\u1edbi \u0111\u0103ng k\u00fd l\u00e0 nh\u00ecn k\u1ebft qu\u1ea3 th\u00eam "
-      "m\u1ed9t l\u1ea7n n\u1eefa tr\u01b0\u1edbc khi \u0111\u00f3ng lu\u1eadt.\n")
+    w("| **`k` toàn cục** | **benchmark xếp hạng lịch sử** — để đối chiếu với các bước trước | "
+      "7 rào cũ **giữ nguyên và chỉ có hiệu lực ở đây**. Kết quả cũ **không xoá, không sửa** |")
+    w("| **top-N/ngày** | 🔴 **hợp đồng vận hành CHÍNH** — căn cứ chọn chính sách mang sang P9 | "
+      "5 mục ở §5.2 |")
+    w("| backtest cuốn | **phép kiểm độ bền theo thời gian** của top-N/ngày | **không** phải "
+      "hợp đồng thứ ba; không dùng để chọn lại sau khi mở test |")
+    w("\n### 5.1 🔴 Hai đại lượng `onset` — đổi tên dứt khoát\n")
+    w("\nTrước đây cả hai cùng tên `onset`, và bộ sinh đã in nhầm một lần *(§7 mục 37)*. "
+      "Từ nay **không dùng chữ `onset` trần** ở bất cứ đâu:\n")
+    w("\n| tên mới | giá trị `copula` | định nghĩa | thuộc tầng |")
+    w("|---|---:|---|---|")
+    w(f"| **`onset_head_precision_at_42`** | **{G['copula']['onset_n']}/{G['copula']['onset_k']}** | "
+      f"lấy top-{G['copula']['onset_k']} ô, đếm bao nhiêu ô là ngày khởi phát | `k` toàn cục |")
+    w(f"| **`onset_operational_recall`** | **{P['copula']['onset_recall_n']}/{P['copula']['onset_k']}** | "
+      f"trong {P['copula']['onset_k']} ngày khởi phát, bao nhiêu lọt danh sách | top-N/ngày |")
+    w("\n⚠️ Khoá trong artefact **giữ nguyên** (`onset_n`, `onset_recall_n`) để không phá "
+      "`check_doc` và chuỗi lịch sử; chỉ **tên hiển thị** đổi. Cùng cách đã làm với "
+      "`F1`→`mean_percentile` và `F2`→`max_percentile`.\n")
+    w("\n### 5.2 Hợp đồng vận hành — **năm** mục, không phải bộ 7 rào thứ hai\n")
+    w("\n| # | mục | loại |")
+    w("|---|---|---|")
+    w("| 1 | **primary**: precision dưới top-N/ngày **cao hơn `copula`** | cổng |")
+    w("| 2 | `incident recall` không suy giảm quá **biên đăng ký trước** | cổng |")
+    w("| 3 | `onset_operational_recall` không suy giảm quá **biên đăng ký trước** | cổng |")
+    w("| 4 | `macro` và recall riêng **kb1/kb2/kb3** | **báo cáo bắt buộc** |")
+    w("| 5 | `top5` và `persona_excess` | **chỉ số an toàn/báo cáo** — chưa đặt ngưỡng tuyệt "
+      "đối mới khi chưa có căn cứ vận hành |")
+    w(f"\n★ Đây là lý do bộ 7 rào cũ **không** được mang sang: dưới top-N/ngày chính `copula` "
+      f"cho `top5` **{pc(P['copula']['top5_ty_le'])}%** *(trần cũ {pc(g['top5_toi_da'], 0)}%)* và "
+      f"`macro` **{pc(P['copula']['macro_recall'])}%** *(sàn cũ {pc(g['macro_toi_thieu'], 0)}%)* — "
+      f"một bộ rào đánh trượt chính **nền** của nó thì không chấm được ai. Trần `12%` vốn được "
+      f"đặt khi `copula` = 8,54% ở `k` toàn cục *(`ENSEMBLE-PLAN` dòng 268)*, **không có suy "
+      f"dẫn vận hành nào**.\n")
+    w("\n🔴 **Còn một số CHƯA chốt**: *biên đăng ký trước* của mục 2 và 3. Không có nó thì "
+      "`dang_ky_p8e.json` chưa ghi được.\n")
+
+    w("\n---\n")
+    w("\n## §6 — Phạm vi P8-v2: **đúng hai cấu hình**\n")
+    w("\nMột **ablation một biến**. Câu hỏi: *thay đổi cấu trúc điểm không nhãn đã thấy ở "
+      "`VAE-rank` có chuyển thành hiệu quả vận hành không?*\n")
+    w("\n| | chính sách | trạng thái |")
+    w("|---|---|---|")
+    w("| **A** | `max(copula_goc, vae_goc)` + top-N/ngày | ✅ **đã đo** |")
+    w("| **B** | `max(copula_goc, vae_rank)` + top-N/ngày | ⏳ **chưa chạy** — chờ đăng ký |")
+    w("\nGiữ nguyên **mọi thứ khác**: đặc trưng · fold theo user · 5 seed · epoch · hiệu chỉnh "
+      "output về phân vị · ngân sách · cách đánh giá. **Chỉ** thay ma trận đầu vào của VAE từ "
+      "`goc` sang `rank`.\n")
+    w("\n**Không mở** trong P8-v2: `E1` hai hàng đợi · `E2` ba làn · `E3` gating · Deep SVDD · "
+      "RRCF · `min`/`product` *(chẩn đoán, không thăng cấp)*.\n")
+    w("\n⚠️ Căn cứ không nhãn của `vae_rank` *(`truc_rank.json`)*: Spearman `goc`↔`rank` chỉ "
+      "**0,911036**, trùng top-`k` **153/275**, và `top5` **0,2691 → 0,1964** — từ **trượt** "
+      "cổng dồn cảnh báo thành **đạt**. Đó là lý do B đáng thử, và là **giả thuyết duy nhất** "
+      "P8-v2 mở thêm.\n")
+
+    w("\n---\n")
+    w("\n## §7 — Khuyến nghị hiện tại *(cho tới khi P8-v2 đóng và P9 xác nhận)*\n")
+    w("\n| | |")
+    w("|---|---|")
+    w("| **Baseline an toàn** | `copula` + **top-N/ngày** |")
+    w(f"| **Bỏ** tầng risk score cũ | trên `copula` nó làm precision **giảm** "
+      f"{so(abs((S['rui_ro__copula']['dang']['R3']['precision'] - S['rui_ro__copula']['doi_chung_chi_tuc_thoi']['precision']) * 100))} "
+      f"điểm *(§1.1)* |")
+    w("| `max(copula, vae)` | **ứng viên trên development** — **chưa** gọi là khuyến nghị sản xuất |")
+    w("\nSau khi so **A** và **B** trên development, chọn **một** chính sách cuối mang sang P9.\n")
+
+    w("\n---\n")
+    w("\n## §8 — P9 kiểm gì *(amendment có kiểm soát cho bước 4)*\n")
+    w("\n**Không** đổi split · **không** mở nhãn trước · **không** sửa dữ liệu locked test.\n")
+    w("\nĐăng ký **trước** khi mở test:\n")
+    w("\n| # | nội dung |")
+    w("|---|---|")
+    w("| 1 | **Một** chính sách thắng duy nhất từ A/B |")
+    w("| 2 | **top-N/ngày là kết quả vận hành chính** |")
+    w("| 3 | `k`=385 toàn cục **vẫn tính** để giữ khả năng so với hợp đồng cũ — nhưng là **benchmark phụ** |")
+    w("| 4 | Backtest **không** dùng để chọn lại sau khi mở test |")
+    w("| 5 | Mọi metric tính trong **cùng một lần** mở locked test; sau đó **không** chỉnh model, ngưỡng hay luật thắng |")
+    w("\n⚠️ Đây là **amendment có kiểm soát** cho bước 4 vì lý do **cấu trúc**, **không** phải "
+      "viết lại bước 4. Hợp đồng cũ phải được **lưu nguyên** và phần bổ sung ghi rõ là bổ sung. "
+      "**Không** mở lại đặc trưng, họ mô hình hay dữ liệu.\n")
+
+    w("\n---\n")
+    w("\n## §9 — Bốn điều bắt buộc nói kèm mọi con số\n")
+    w(f"\n**a. `{P['copula']['incident'][0]}/{P['copula']['incident'][1]}` incident KHÔNG có "
+      f"nghĩa \"đã phát hiện toàn bộ tấn công\".** Nó có nghĩa: trên development, với ngân sách "
+      f"hiện tại, mỗi insider có **ít nhất một** ngày độc hại lọt danh sách. Một hit trong một "
+      f"cửa sổ dài cũng tính là phát hiện incident. ⇒ Chỉ số này **đã bão hoà** và **không còn "
+      f"phân biệt được các mô hình**. Vẫn phải đo TTFA, `onset_operational_recall` và từng kịch bản.\n")
+    w("\n**b. Con số đó có nguy cơ được làm dễ bởi chính cấu trúc CERT r4.2**: dữ liệu mô "
+      "phỏng · tỉ lệ insider cao · kb2 dài nên có nhiều cơ hội bị bắt. Caveat này phải nằm "
+      "**cả trong hồ sơ kỹ thuật lẫn bản báo cáo ngắn cho mentor**.\n")
+    w("\n**c. `max(copula, vae)` là ensemble thật về mặt kỹ thuật**, nhưng **chỉ** được trình "
+      "bày là *ensemble cải thiện xếp hạng ngày độc hại / precision*. **Chưa** được nói nó phát "
+      "hiện thêm incident hoặc phát hiện sớm hơn.\n")
+    q = T["quy_TP_them"]
+    w(f"\n**d. Không bỏ kết quả tổng, nhưng bắt buộc đặt cạnh bảng kb1/kb2/kb3 và macro.** "
+      f"Phải nói rõ **{q['tp_them_theo_kich_ban'].get('2', 0)}/{q['n_tp_them']}** TP bổ sung "
+      f"thuộc **kb2**; chỉ đưa precision tổng thì kb2 sẽ chi phối con số.\n")
+
+    w("\n---\n")
+    w("\n## §10 — Sổ phơi nhiễm: mọi thứ ĐÃ BỊ NHÌN\n")
+    w("\nPhải khai nguyên vẹn trong `dang_ky_p8e.json`.\n")
+    w("\n| nguồn | nội dung |")
+    w("|---|---|")
+    w(f"| `dinh_bang.json` | đường `p@k` **{len(D['k_quet'])}** mốc `k` · paired bootstrap "
+      f"{n_(D['n_boot'])} lượt ở từng mốc · độ ổn định dấu |")
+    w(f"| — | **{len(D['toan_tu']['muc'])}** toán tử hợp nhất với đủ 7 rào · phân rã **4 làn** "
+      f"kèm alert/FP/precision |")
+    w("| — | `lift_role` và role modal theo `k` · **attack lift theo role** · 3 con số contamination |")
+    w("| `truc_rank.json` | `copula` 4 tổ hợp + `vae` 2 tổ hợp, trục `goc`/`rank`, **không nhãn** |")
+    w(f"| `tang12_max.json` | 4 toán tử dưới top-N/ngày · bootstrap "
+      f"{n_(T['bootstrap_chinh_sach']['n_lan'])} lượt · quy TP thêm · TTFA · 4 làn · "
+      f"**backtest 4 chân trời** cho `max` **và** `copula` |")
+    w("\n⚠️ `max`/`F2` **đã đăng ký trước** từ 2026-08-06 nên không phải lựa chọn mới. "
+      "`min_percentile` và `product` thì **không** — chẩn đoán, `eligible_for_promotion: false`.\n")
+
+    w("\n---\n")
+    w("\n## §11 — Việc tiếp theo\n")
+    w("\n| # | việc | trạng thái |")
+    w("|---|---|---|")
+    w("| 1 | Chốt **biên suy giảm** cho `incident recall` và `onset_operational_recall` | 🔴 **chờ bạn** |")
+    w("| 2 | Ghi `dang_ky_p8e.json` — hai cấu hình A/B · hợp đồng vận hành §5.2 · amendment §8 · khai §10 | chờ (1) |")
+    w("| 3 | Chạy **B** = `max(copula, vae_rank)`, OOF 5 fold × 5 seed | ⏳ **chưa chạy** — chờ (2) |")
+    w("| 4 | So A ↔ B, chọn **một**, đóng P8-v2 | chờ (3) |")
+    w("| 5 | P9 — mở locked test **một lần** | chờ (4) |")
+    w("\n🔴 **Không chạy B có nhãn trước khi (2) chốt.**\n")
 
     OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"  -> {OUT.relative_to(GOC)}   ({len(L)} dong"

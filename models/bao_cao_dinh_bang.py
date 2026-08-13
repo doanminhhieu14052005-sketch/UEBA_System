@@ -139,7 +139,7 @@ def main() -> int:
 
     w(f"| `p@k` | ≥ copula {pc(d['copula']['p_at_k'])}% | {pc(d['copula']['p_at_k'])}% | "
       + " | ".join(o("p@k", t, f"{pc(d[t]['p_at_k'])}%") for t in ("vae", "F1")) + " |")
-    w(f"| **`onset`** *(precision@{d['copula']['onset_k']})* | "
+    w(f"| **`onset_head_precision_at_42`** | "
       f"≥ {ng['onset_toi_thieu_tren_42']}/{d['copula']['onset_k']} | "
       f"{d['copula']['onset_n']}/{d['copula']['onset_k']} | "
       + " | ".join(o("onset", t, f"{d[t]['onset_n']}/{d[t]['onset_k']}")
@@ -200,7 +200,7 @@ def main() -> int:
     w(f"\n> ⚠️ `max_percentile` **đã đăng ký trước** làm giả thuyết `P10'` ngày 2026-08-06. "
       f"`min_percentile` và `product` thì **không** — chúng là **chẩn đoán**, "
       f"`eligible_for_promotion: false`.\n")
-    w("\n| toán tử | `p@k` | onset | `top5` | `lift_role` | **`persona_excess`** | role modal | thăng cấp |")
+    w("\n| toán tử | `p@k` | `onset_head_p@42` | `top5` | `lift_role` | **`persona_excess`** | role modal | thăng cấp |")
     w("|---|---:|---:|---:|---:|---:|---|:--|")
     for ten, m in T["muc"].items():
         pe = m["persona_excess"]
@@ -328,10 +328,10 @@ def main() -> int:
     w("|---|---|---|")
     # ⚠️ `onset` doc tu metric DA DANG KY (precision@42), khong tu `D["duong"]`.
     dd = g["metric_dang_ky"]
-    w(f"| **`copula`** | onset **{dd['copula']['onset_n']}/{dd['copula']['onset_k']}**, "
+    w(f"| **`copula`** | `onset_head_p@42` **{dd['copula']['onset_n']}/{dd['copula']['onset_k']}**, "
       f"phân tán (lift {so(dd['copula']['lift_role'])}×) | `p@k` đầu bảng thấp |")
     w(f"| **`vae`** | `p@k` đầu bảng, phủ **{D['duong']['100']['vae']['n_insider']}"
-      f"/{D['k_onset']}** insider ngay ở `k`=100 | onset **{dd['vae']['onset_n']}"
+      f"/{D['k_onset']}** insider ngay ở `k`=100 | `onset_head_p@42` **{dd['vae']['onset_n']}"
       f"/{dd['vae']['onset_k']}**, dồn (lift {so(dd['vae']['lift_role'])}×) |")
     w("\n1. **Hai hàng đợi thay vì gộp điểm** — `hop_nhat.hang_doi_theo_ngay` đã làm đúng "
       "việc này cho tức thời/tích luỹ. `copula` gánh onset, `vae` gánh độ phủ, mỗi bên một "

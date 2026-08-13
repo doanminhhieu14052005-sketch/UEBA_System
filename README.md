@@ -373,4 +373,24 @@ sinh tự động, không con số nào gõ tay. Hồ sơ bước 7 **đã đón
   incident — số ngày khởi phát mỗi cửa sổ TEST chỉ **5·10·1·1**, quá nhỏ để đo.
   🔴 Nền so sánh ban đầu là **ensemble F1 — cấu hình đã loại**; đã chạy thêm nền `copula` đơn
   *(`--backtest-copula`)*, vì so với cấu hình không còn tồn tại là lặp lại đúng khuyết tật Tầng 0.
-- ⏳ Đăng ký `p8e` · Tầng 1.1 · Tầng 2–3.
+**Phạm vi chốt 2026-08-13 — P8-v2 KHÔNG phình thêm:**
+
+- **Hợp đồng đo lường hai tầng.** `k` toàn cục = **benchmark xếp hạng lịch sử**, giữ nguyên 7 rào
+  cũ và **chỉ có hiệu lực ở đó**. **top-N/ngày = hợp đồng vận hành chính**, căn cứ chọn chính
+  sách mang sang P9. Backtest cuốn chỉ là **phép kiểm độ bền**, không phải hợp đồng thứ ba.
+  Kết quả `k` toàn cục cũ **không xoá, không sửa**.
+- 🔴 **Hai đại lượng `onset` được đổi tên dứt khoát**: `onset_head_precision_at_42` *(9/42, toàn
+  cục)* và `onset_operational_recall` *(35/42, top-N/ngày)*. **Không dùng chữ `onset` trần** nữa.
+- **Hợp đồng vận hành chỉ có 5 mục**, không phải bộ 7 rào thứ hai: primary precision > `copula` ·
+  incident recall không suy giảm quá biên · `onset_operational_recall` không suy giảm quá biên ·
+  macro + kb1/kb2/kb3 **báo cáo bắt buộc** · `top5` và `persona_excess` là **chỉ số an toàn**,
+  chưa đặt ngưỡng tuyệt đối mới.
+- **Phạm vi: đúng HAI cấu hình** — **A** `max(copula_goc, vae_goc)` *(đã đo)* và **B**
+  `max(copula_goc, vae_rank)` *(chưa chạy)*. Một **ablation một biến**: chỉ đổi ma trận đầu vào
+  của VAE. **Không** mở E1/E2/E3/Deep SVDD/RRCF.
+- **Khuyến nghị hiện tại**: baseline an toàn `copula` + top-N/ngày · **bỏ** tầng risk score cũ ·
+  `max` mới là **ứng viên trên development**, chưa phải khuyến nghị sản xuất.
+- **P9 = amendment có kiểm soát cho bước 4**: giữ nguyên split và benchmark `k`=385, **bổ sung**
+  top-N/ngày làm hợp đồng vận hành trước khi mở test. Không mở lại đặc trưng, họ mô hình, dữ liệu.
+- ⏳ **Chặn**: chưa chốt **biên suy giảm** cho incident recall và `onset_operational_recall` ⇒
+  `dang_ky_p8e.json` chưa ghi được ⇒ **chưa chạy B có nhãn**.

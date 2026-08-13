@@ -80,7 +80,7 @@ Nếu *"ưu tiên đầu bảng"* là nguyên tắc vận hành thì kết luậ
 | rào | ngưỡng | `copula` | `vae` | `F1` |
 |---|---|---:|---:|---:|
 | `p@k` | ≥ copula 24,72% | 24,72% | 27,72% ✓ | 24,88% ✓ |
-| **`onset`** *(precision@42)* | ≥ 8/42 | 9/42 | 5/42 ✗ | 9/42 ✓ |
+| **`onset_head_precision_at_42`** | ≥ 8/42 | 9/42 | 5/42 ✗ | 9/42 ✓ |
 | `incident` | ≥ 41/42 | 42/42 | 42/42 ✓ | 42/42 ✓ |
 | `macro` | ≥ 65% | 68,31% | 68,58% ✓ | 66,34% ✓ |
 | `kb` giảm | ≤ 10 điểm | — | -2,0 -7,1 +8,3 | -2,0 -0,4 +8,3 |
@@ -125,7 +125,7 @@ Nếu *"ưu tiên đầu bảng"* là nguyên tắc vận hành thì kết luậ
 > ⚠️ `max_percentile` **đã đăng ký trước** làm giả thuyết `P10'` ngày 2026-08-06. `min_percentile` và `product` thì **không** — chúng là **chẩn đoán**, `eligible_for_promotion: false`.
 
 
-| toán tử | `p@k` | onset | `top5` | `lift_role` | **`persona_excess`** | role modal | thăng cấp |
+| toán tử | `p@k` | `onset_head_p@42` | `top5` | `lift_role` | **`persona_excess`** | role modal | thăng cấp |
 |---|---:|---:|---:|---:|---:|---|:--|
 | `copula` | 24,72% | 9/42 | 9,43% | 1,19× | **1,08×** | Salesman | ✅ |
 | `vae` | 27,72% | 5/42 | 14,80% | 5,55× | **2,48×** | ITAdmin | ✅ |
@@ -232,8 +232,8 @@ Nếu *"ưu tiên đầu bảng"* là nguyên tắc vận hành thì kết luậ
 
 | | mạnh | yếu |
 |---|---|---|
-| **`copula`** | onset **9/42**, phân tán (lift 1,19×) | `p@k` đầu bảng thấp |
-| **`vae`** | `p@k` đầu bảng, phủ **30/42** insider ngay ở `k`=100 | onset **5/42**, dồn (lift 5,55×) |
+| **`copula`** | `onset_head_p@42` **9/42**, phân tán (lift 1,19×) | `p@k` đầu bảng thấp |
+| **`vae`** | `p@k` đầu bảng, phủ **30/42** insider ngay ở `k`=100 | `onset_head_p@42` **5/42**, dồn (lift 5,55×) |
 
 1. **Hai hàng đợi thay vì gộp điểm** — `hop_nhat.hang_doi_theo_ngay` đã làm đúng việc này cho tức thời/tích luỹ. `copula` gánh onset, `vae` gánh độ phủ, mỗi bên một phần ngân sách. Không gộp thì không có phép trung bình nào pha loãng. **Rẻ nhất, dùng lại máy móc đã có.**
 2. **Gộp có trần theo user/role** — chặn phần dồn của `vae` tại chỗ, thay vì để nó vào rồi hy vọng `copula` pha loãng.
