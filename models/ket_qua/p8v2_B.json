@@ -1,0 +1,138 @@
+{
+ "loai": "p8v2_cau_hinh_B",
+ "hash_dang_ky_p8e": "7b792c9a4dfe6f70d52c7963d1234c1ea347c0d8846f212c444740082d5093ff",
+ "chinh_sach": {
+  "ten": "top-N moi ngay",
+  "B": 5,
+  "tran_ngay": 3,
+  "n_ngay": 410
+ },
+ "ma_tran_vae": "rank",
+ "ma_tran_copula": "goc",
+ "n_fold": 5,
+ "fold": [
+  {
+   "fold": 0,
+   "n_user_test": 119,
+   "n_o_test": 28435,
+   "n_duong_test": 132
+  },
+  {
+   "fold": 1,
+   "n_user_test": 118,
+   "n_o_test": 29717,
+   "n_duong_test": 124
+  },
+  {
+   "fold": 2,
+   "n_user_test": 117,
+   "n_o_test": 28971,
+   "n_duong_test": 132
+  },
+  {
+   "fold": 3,
+   "n_user_test": 115,
+   "n_o_test": 29059,
+   "n_duong_test": 94
+  },
+  {
+   "fold": 4,
+   "n_user_test": 115,
+   "n_o_test": 28234,
+   "n_duong_test": 99
+  }
+ ],
+ "muc": {
+  "copula": {
+   "n_canh_bao": 1229,
+   "precision": 0.1887713588283157,
+   "tp": 232,
+   "onset_operational_recall": 35,
+   "onset_k": 42,
+   "incident": [
+    42,
+    42
+   ],
+   "macro_recall": 0.6307648700505842,
+   "recall_kich_ban": {
+    "1": 0.8775510204081632,
+    "2": 0.34807692307692306,
+    "3": 0.6666666666666666
+   },
+   "top5_ty_le": 0.12205044751830757,
+   "role_modal": "Salesman",
+   "lift_role": 1.0413417540189494
+  },
+  "vae_rank": {
+   "n_canh_bao": 1229,
+   "precision": 0.13751017087062653,
+   "tp": 169,
+   "onset_operational_recall": 30,
+   "onset_k": 42,
+   "incident": [
+    40,
+    42
+   ],
+   "macro_recall": 0.5262733298447584,
+   "recall_kich_ban": {
+    "1": 0.7551020408163265,
+    "2": 0.2403846153846154,
+    "3": 0.5833333333333334
+   },
+   "top5_ty_le": 0.18633034987794955,
+   "role_modal": "ITAdmin",
+   "lift_role": 7.171783617353703
+  },
+  "max(copula,vae_rank)": {
+   "n_canh_bao": 1229,
+   "precision": 0.1741253051261188,
+   "tp": 214,
+   "onset_operational_recall": 34,
+   "onset_k": 42,
+   "incident": [
+    41,
+    42
+   ],
+   "macro_recall": 0.585927960927961,
+   "recall_kich_ban": {
+    "1": 0.8571428571428571,
+    "2": 0.3173076923076923,
+    "3": 0.5833333333333334
+   },
+   "top5_ty_le": 0.13425549227013833,
+   "role_modal": "ITAdmin",
+   "lift_role": 5.007517555312052
+  }
+ },
+ "bootstrap_chinh_sach": {
+  "n_lan": 1000,
+  "seed": 7,
+  "don_vi": "user",
+  "nen": "copula",
+  "vae_rank": {
+   "quan_sat": -0.051261187957689164,
+   "ci95": [
+    -0.07160438692509732,
+    -0.011409247222056598
+   ],
+   "co_bang_chung": true
+  },
+  "max(copula,vae_rank)": {
+   "quan_sat": -0.014646053702196904,
+   "ci95": [
+    -0.02281988590057049,
+    0.013843648208469062
+   ],
+   "co_bang_chung": false
+  }
+ },
+ "cham_hop_dong_van_hanh": {
+  "nguon_luat": "dang_ky_p8e.json -> hop_dong_van_hanh",
+  "dat": false,
+  "truot": [
+   "1_primary",
+   "2_incident_recall"
+  ],
+  "ghi_chu": "Muc 4 (macro, kb1/kb2/kb3) va muc 5 (top5, persona_excess) la BAO CAO, KHONG phai cong — xem `muc`."
+ }
+}

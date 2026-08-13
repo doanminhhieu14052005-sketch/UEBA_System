@@ -392,5 +392,28 @@ sinh tự động, không con số nào gõ tay. Hồ sơ bước 7 **đã đón
   `max` mới là **ứng viên trên development**, chưa phải khuyến nghị sản xuất.
 - **P9 = amendment có kiểm soát cho bước 4**: giữ nguyên split và benchmark `k`=385, **bổ sung**
   top-N/ngày làm hợp đồng vận hành trước khi mở test. Không mở lại đặc trưng, họ mô hình, dữ liệu.
-- ⏳ **Chặn**: chưa chốt **biên suy giảm** cho incident recall và `onset_operational_recall` ⇒
-  `dang_ky_p8e.json` chưa ghi được ⇒ **chưa chạy B có nhãn**.
+- ✅ **`dang_ky_p8e.json` ĐÃ GHI** — hash `7b792c9a4dfe`, **mắt thứ 7** của chuỗi băm, chuỗi
+  nguyên vẹn. Biên: incident **0** *(không được mất incident nào)* · `onset_operational_recall`
+  **−1** *(≥ 34/42)*. Luật chốt **TRƯỚC** khi B chạy.
+- 🔴 **KẾT QUẢ: A thắng, B bị loại** *(OOF 5 fold, top-3/ngày)*:
+
+  | chính sách | precision | `onset_op` | incident | macro | `top5` |
+  |---|---:|---:|---:|---:|---:|
+  | `copula` *(nền)* | 18,88% | 35/42 | **42/42** | 63,08% | 12,21% |
+  | **A** `max(copula, vae_goc)` | **23,19%** | 35/42 | **42/42** | 64,38% | 13,26% |
+  | **B** `max(copula, vae_rank)` | 17,41% | 34/42 | 41/42 | 58,59% | 13,43% |
+
+  B trượt **2/3** cổng: precision **dưới nền**, và incident **41/42** *(biên = 0)*. Paired
+  bootstrap B **−1,46** CI95 [−2,28, +1,38]; `vae_rank` đơn **−5,13** CI95 **[−7,16, −1,14]**
+  — **trọn dưới 0**, bằng chứng **suy giảm**.
+- 🔴 🔴 **Tín hiệu không nhãn đã đánh lừa, và theo hướng ngược hẳn.** `truc_rank` đo `vae_rank`
+  **giảm** dồn cảnh báo *(top5 0,2691 → 0,1964, trượt → đạt)*; dưới nhãn nó là **18,63%**,
+  **cao hơn** `vae_goc` **14,97%**. Sàng không nhãn chạy trên lát probe GĐ4; đây là OOF-theo-user
+  dưới top-N/ngày — **không suy được từ cái nọ sang cái kia**. Lần thứ **ba** *(`ENSEMBLE-PLAN`
+  §7 mục **43**)*.
+- ★ **Ba lần độc lập mở rộng họ mô hình, ba lần âm**: GĐ5 `copula+hbos` −14,065 · GĐ3
+  `copula+vae` trung bình cộng +0,16 CI chứa 0 · P8-v2 B `copula+vae_rank` −1,46 trượt 2/3 cổng.
+  ⇒ Thứ duy nhất mua được gì là một **phép gộp** (`max`), **không** phải một mô hình mới.
+- ⏳ Còn lại: bootstrap **10.000** lượt → đóng P8-v2 với **A** · hai thứ chặn P9 · rồi P9.
+  Hướng sau đó: **P10 nhánh onset-only §11b** *(trục phát hiện sớm chưa từng nhúc nhích)* và
+  **P11 r5.2** *(kiểm `42/42` có sống ngoài r4.2 không)*. Chi tiết: `docs/P8-V2.md` §11.

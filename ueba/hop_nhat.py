@@ -32,6 +32,7 @@ phat hien cao nhat dong thoi FP thap nhat"*. Buoc 6 moi tra loi ve dau; ve sau n
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 
 import numpy as np
@@ -763,7 +764,7 @@ def chon_thanh_phan(diem: dict[str, np.ndarray], hat_giong: str, n_o: int,
 
 def tao_bo_cham_ensemble(cot_store: list[str], seeds=(1, 2, 3, 4, 5), epochs: int = 1000,
                          cach: str = "F1", chi_copula: bool = False,
-                         tra_thanh_phan: bool = False):
+                         tra_thanh_phan: bool = False, ma_tran_vae: str = "goc"):
     """Tra ve `tao_bo_cham(dev_fit) -> cham(dev_ap) -> phan vi ensemble`.
 
     ⚠️ ⚠️ CHU KY NAY LA MOT GUARDRAIL, khong phai tien nghi. Ham chi nhan duoc `dev_fit`,
@@ -781,20 +782,44 @@ def tao_bo_cham_ensemble(cot_store: list[str], seeds=(1, 2, 3, 4, 5), epochs: in
     from .models import tao
     from .preprocess import TienXuLy
 
+    # ⚠️ ⚠️ `ma_tran_vae` la BIEN DUY NHAT cua ablation P8-v2 (dang ky p8e §pham_vi).
+    #    `copula` LUON chay tren ma tran `goc`; chi VAE doi sang `rank`. Ly do co that:
+    #    `copula` Gauss = Phi^-1 cua THU HANG BIEN nen `rank(rank(x)) = rank(x)` — doi
+    #    ma tran cho no la mot phep KHONG LAM GI (Spearman 0,9946-0,9991, §7 muc 39).
+    #    Doi ca hai se lam ablation KHONG con mot bien.
+    assert ma_tran_vae in ("goc", "rank"), ma_tran_vae
+    from .models.co_ban import MaTranThuHang
+
     def _tao(dev_fit: pd.DataFrame):
         assert set(pd.unique(dev_fit["tap"])) <= {"dev"}, "chi duoc fit tren development"
         s = TienXuLy.fit(dev_fit, cot_store)
-        X = s.ap_dung(dev_fit).to_numpy(np.float64)
+        Xdf = s.ap_dung(dev_fit)
+        X = Xdf.to_numpy(np.float64)
         mc = tao("copula").fit(X)
         moc_c = mc.diem(X)
+        # ⚠️ `MaTranThuHang` la mot dataclass CO `fit` — no HOC phan phoi tham chieu tu du
+        #    lieu. Fit no o day nghia la fit tren CHINH lat FIT cua fold/horizon nay, dung
+        #    quy tac R3. Fit mot lan tren toan dev roi cat ra la de mo hinh nhin tuong lai.
+        R = MaTranThuHang.fit(Xdf) if ma_tran_vae == "rank" else None
+        Xv = R.ap_dung(Xdf).to_numpy(np.float64) if R is not None else X
         mv, moc_v = {}, {}
         if not chi_copula:
-            for sd in seeds:
+            # ⚠️ ⚠️ IN TIEN DO TUNG SEED. `m.ghi_log = False` tat log cua VAE (dung — log
+            #    epoch cua 25 lan fit thi khong doc duoc gi), nhung khi do CA HAM im lang
+            #    ~18 phut moi fold. Mot vong 90 phut chi in 5 dong thi khong phan biet duoc
+            #    "dang chay" voi "treo", va nguoi chay se giet no vi tuong hong — chinh
+            #    dieu `oof_ensemble` da ghi chu va van xay ra o tang nay.
+            t_s = time.time()
+            for i, sd in enumerate(seeds, 1):
                 m = tao("vae", epochs=epochs, seed=sd)
                 m.ghi_log = False
-                m.fit(X, user=dev_fit["user"].to_numpy())     # validation ⊂ FIT
+                m.fit(Xv, user=dev_fit["user"].to_numpy())    # validation ⊂ FIT
                 mv[sd] = m
-                moc_v[sd] = m.diem(X)
+                moc_v[sd] = m.diem(Xv)
+                tb = (time.time() - t_s) / i
+                print(f"           seed {i}/{len(seeds)} xong  ({tb / 60:.1f} phut/seed"
+                      + (f"  ·  con ~{tb * (len(seeds) - i) / 60:.0f} phut)"
+                         if i < len(seeds) else ")"), flush=True)
 
         def cham(dev_ap: pd.DataFrame):
             """⚠️ `tra_thanh_phan=True` tra ve CA copula/vae/F1 tren CUNG mot lat.
@@ -804,11 +829,14 @@ def tao_bo_cham_ensemble(cot_store: list[str], seeds=(1, 2, 3, 4, 5), epochs: in
             dung thi copula phai duoc cham tren CHINH fold do — nen `cham` phai tra ve
             thanh phan chu khong chi diem da gop.
             """
-            Xa = s.ap_dung(dev_ap).to_numpy(np.float64)
+            Xadf = s.ap_dung(dev_ap)
+            Xa = Xadf.to_numpy(np.float64)
             pv = {"copula": thu_hang_giua(mc.diem(Xa), moc=moc_c)}
             if mv:
+                # ⚠️ Ap DUNG ban `R` da fit tren FIT — khong fit lai tren `dev_ap`.
+                Xav = R.ap_dung(Xadf).to_numpy(np.float64) if R is not None else Xa
                 pv["vae"] = np.mean(
-                    [thu_hang_giua(mv[sd].diem(Xa), moc=moc_v[sd]) for sd in seeds], axis=0)
+                    [thu_hang_giua(mv[sd].diem(Xav), moc=moc_v[sd]) for sd in seeds], axis=0)
             f = gop(pv, cach)
             return ({**pv, "F1": f} if tra_thanh_phan else f)
 

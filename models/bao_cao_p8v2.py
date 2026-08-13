@@ -44,6 +44,10 @@ def n_(x) -> str:
     return f"{int(x):,}".replace(",", ".")
 
 
+def _on_txt(T) -> str:
+    m = T["muc"]["copula"]
+    return f"{m['onset_recall_n']}/{m['onset_k']}"
+
 def main() -> int:
     T = json.loads((RA / "tang12_max.json").read_text(encoding="utf-8"))
     D = json.loads((RA / "dinh_bang.json").read_text(encoding="utf-8"))
@@ -54,10 +58,17 @@ def main() -> int:
     w("# P8-v2 — kết quả\n")
     w("> ⚠️ **Tệp này được SINH tự động** bằng `python models/bao_cao_p8v2.py` từ "
       "`tang12_max.json` + `dinh_bang.json` + `ensemble.json`. Không con số nào gõ tay.\n")
-    w("\n> 🔴 **P8-v2 ĐANG CHẠY — đây không phải kết luận.** Hồ sơ của bước 7 đã đóng nằm ở "
-      "[`ENSEMBLE-PLAN.md`](ENSEMBLE-PLAN.md) và [`KET-QUA-GD4-GD5.md`](KET-QUA-GD4-GD5.md); "
-      "tệp này **chỉ** chứa việc mở lại. `dang_ky_p8e.json` **chưa được ghi**, nên chưa ứng "
-      "viên nào đủ tư cách thăng cấp.\n")
+    _e = RA / "dang_ky_p8e.json"
+    _hE = json.loads(_e.read_text(encoding="utf-8"))["hash_dang_ky"] if _e.exists() else None
+    w("\n> Hồ sơ của bước 7 đã đóng nằm ở [`ENSEMBLE-PLAN.md`](ENSEMBLE-PLAN.md) và "
+      "[`KET-QUA-GD4-GD5.md`](KET-QUA-GD4-GD5.md); tệp này **chỉ** chứa việc mở lại.\n")
+    if _hE:
+        w(f"\n> ✅ **`dang_ky_p8e.json` đã ghi** — hash `{_hE[:12]}…`, mắt thứ **7** của chuỗi "
+          "băm. Hợp đồng vận hành và luật thắng **chốt TRƯỚC** khi cấu hình B chạy.\n")
+        w("\n> 🔴 P8-v2 là **EXPLORATORY**. Xác nhận duy nhất là **locked test ở P9**.\n")
+    else:
+        w("\n> 🔴 `dang_ky_p8e.json` **chưa được ghi**, nên chưa ứng viên nào đủ tư cách "
+          "thăng cấp.\n")
 
     # ══════════════════════════════════════════════════ §0
     w("\n---\n")
@@ -375,6 +386,73 @@ def main() -> int:
       "cổng dồn cảnh báo thành **đạt**. Đó là lý do B đáng thử, và là **giả thuyết duy nhất** "
       "P8-v2 mở thêm.\n")
 
+    # ══════════════════════════════════════════════════ §6b — KET QUA B
+    _fB = RA / "p8v2_B.json"
+    if _fB.exists():
+        Bc = json.loads(_fB.read_text(encoding="utf-8"))
+        mA, mB = T["muc"], Bc["muc"]
+        w("\n---\n")
+        w("\n## §6b — Kết quả: **A thắng, B bị loại**\n")
+        w(f"\n*(OOF {Bc['n_fold']} fold theo user · top-{Bc['chinh_sach']['tran_ngay']}/ngày · "
+          f"đăng ký `p8e` `{Bc['hash_dang_ky_p8e'][:12]}…`)*\n")
+        w("\n| chính sách | precision | `onset_op_recall` | incident | macro | `top5` | kb1/kb2/kb3 |")
+        w("|---|---:|---:|---:|---:|---:|---|")
+
+        def _kb(m):
+            k = m.get("recall_kich_ban", {})
+            return " / ".join(f"{k[x] * 100:.0f}%" for x in sorted(k))
+
+        def _on(m):
+            return m.get("onset_recall_n", m.get("onset_operational_recall"))
+
+        for ten, m in ((" `copula` **(nền)**", mA["copula"]),
+                       ("**A** `max(copula, vae_goc)`", mA["max_percentile"]),
+                       (" `vae_goc`", mA["vae"]),
+                       ("**B** `max(copula, vae_rank)`", mB["max(copula,vae_rank)"]),
+                       (" `vae_rank`", mB["vae_rank"])):
+            w(f"| {ten} | {pc(m['precision'])}% | {_on(m)}/{m['onset_k']} | "
+              f"{m['incident'][0]}/{m['incident'][1]} | {pc(m['macro_recall'])}% | "
+              f"{pc(m['top5_ty_le'])}% | {_kb(m)} |")
+
+        bA = T["bootstrap_chinh_sach"]["max_percentile"]
+        bB = Bc["bootstrap_chinh_sach"]
+        w(f"\n**Paired bootstrap theo user** *({n_(bB['n_lan'])} lượt — chính sách top-N/ngày "
+          f"được **áp lại bên trong từng lượt tái lấy mẫu**)*:\n")
+        w("\n| so với `copula` | chênh | CI95 | bằng chứng |")
+        w("|---|---:|:---|:--|")
+        for ten, b in (("**A** `max(copula, vae_goc)`", bA),
+                       ("**B** `max(copula, vae_rank)`", bB["max(copula,vae_rank)"]),
+                       ("`vae_rank` đơn", bB["vae_rank"])):
+            w(f"| {ten} | {sg(b['quan_sat'] * 100)} | [{sg(b['ci95'][0] * 100)}, "
+              f"{sg(b['ci95'][1] * 100)}] | {'**có**' if b['co_bang_chung'] else '—'} |")
+
+        ch = Bc["cham_hop_dong_van_hanh"]
+        w(f"\n### 6b.1 Chấm hợp đồng vận hành — luật đọc thẳng từ `{ch['nguon_luat']}`\n")
+        w(f"\n> **B: `dat = {str(ch['dat']).lower()}`  ·  trượt `{'` `'.join(ch['truot'])}`**\n")
+        nB = mB["max(copula,vae_rank)"]
+        nn = mA["copula"]
+        w(f"\n- **mục 1 primary** — precision **{pc(nB['precision'])}%** < nền "
+          f"**{pc(nn['precision'])}%** ⇒ trượt.")
+        w(f"- **mục 2 incident** — **{nB['incident'][0]}/{nB['incident'][1]}** so với nền "
+          f"**{nn['incident'][0]}/{nn['incident'][1]}**, biên đã đăng ký = **0** ⇒ trượt.")
+        w(f"- mục 3 `onset_op_recall` — {_on(nB)}/{nB['onset_k']} ≥ 34/42 ⇒ đạt.\n")
+        w("\n★ Luật này **chốt trước khi B chạy**. Không có nó, kết quả rất dễ bị đọc thành "
+          "*\"B gần bằng A, thôi lấy B vì lý thuyết đẹp hơn\"* — chênh chỉ 1,46 điểm và CI "
+          "chứa 0.\n")
+
+        w("\n### 6b.2 🔴 Tín hiệu KHÔNG NHÃN đã đánh lừa — và theo hướng ngược hẳn\n")
+        w("\n`truc_rank.json` *(không nhãn, lát probe GĐ4, `k`=275)* đo được `vae_rank` **giảm** "
+          "dồn cảnh báo: `top5` **0,2691 → 0,1964**, từ **trượt** cổng thành **đạt**. Đó là căn "
+          "cứ **duy nhất** P8-v2 mở thêm giả thuyết B.\n")
+        w(f"\nDưới chính sách vận hành **có nhãn**, `top5` của `vae_rank` là "
+          f"**{pc(mB['vae_rank']['top5_ty_le'])}%** — **cao hơn** `vae_goc` "
+          f"**{pc(mA['vae']['top5_ty_le'])}%**. Ma trận thứ hạng làm nó **dồn NHIỀU hơn**, "
+          f"không ít hơn.\n")
+        w("\n⇒ Hai phép đo, hai giao thức, hai kết luận **ngược nhau**. Sàng không nhãn chạy "
+          "trên lát probe GĐ4 với một phép chia fit/probe; đây là OOF-theo-user dưới "
+          "top-N/ngày. **Không suy được từ cái nọ sang cái kia.** Đây là lần thứ **ba** dự án "
+          "gặp đúng bài học đó *(GĐ4 chọn `hbos`; `copula/rank` ≡ `copula/goc`; và lần này)*.\n")
+
     w("\n---\n")
     w("\n## §7 — Khuyến nghị hiện tại *(cho tới khi P8-v2 đóng và P9 xác nhận)*\n")
     w("\n| | |")
@@ -437,15 +515,63 @@ def main() -> int:
       "`min_percentile` và `product` thì **không** — chẩn đoán, `eligible_for_promotion: false`.\n")
 
     w("\n---\n")
-    w("\n## §11 — Việc tiếp theo\n")
-    w("\n| # | việc | trạng thái |")
-    w("|---|---|---|")
-    w("| 1 | Chốt **biên suy giảm** cho `incident recall` và `onset_operational_recall` | 🔴 **chờ bạn** |")
-    w("| 2 | Ghi `dang_ky_p8e.json` — hai cấu hình A/B · hợp đồng vận hành §5.2 · amendment §8 · khai §10 | chờ (1) |")
-    w("| 3 | Chạy **B** = `max(copula, vae_rank)`, OOF 5 fold × 5 seed | ⏳ **chưa chạy** — chờ (2) |")
-    w("| 4 | So A ↔ B, chọn **một**, đóng P8-v2 | chờ (3) |")
-    w("| 5 | P9 — mở locked test **một lần** | chờ (4) |")
-    w("\n🔴 **Không chạy B có nhãn trước khi (2) chốt.**\n")
+    w("\n## §11 — Hướng đi tiếp theo và đề xuất\n")
+    _fB = RA / "p8v2_B.json"
+    if _fB.exists():
+        w("\n### 11.1 Đóng P8-v2\n")
+        w("\n| # | việc | ghi chú |")
+        w("|---|---|---|")
+        w(f"| 1 | Bootstrap **10.000** lượt *(hiện {n_(T['bootstrap_chinh_sach']['n_lan'])})* | "
+          "**sau** đăng ký; **không** sửa luật thắng dù kết quả thế nào |")
+        w("| 2 | Chốt **A** là chính sách duy nhất mang sang P9 | B đã bị loại bởi luật đăng ký trước |")
+        w("| 3 | Ghi phần amendment P9 vào đăng ký | §8 |")
+
+        w("\n### 11.2 Hai thứ vẫn chặn P9\n")
+        w("\n| | trạng thái |")
+        w("|---|---|")
+        w("| `test_p6_tuong_lai[g2]` flake **1/3** ở chế độ chạy toàn bộ | chưa sửa. `g2` không "
+          "nằm trong cấu hình đã chốt nên không ảnh hưởng kết quả, nhưng vẫn chặn |")
+        w("| Cổng ① **chưa tái lập giữa hai tiến trình** — hai lượt GĐ4 khác nhau **2/56** | "
+          "chưa xác định nguyên nhân |")
+
+        w("\n### 11.3 🔴 Điều mà bốn vòng đo đã nói, và đề xuất rút ra\n")
+        w("\nBa lần **độc lập** dự án thử mở rộng họ mô hình, ba lần **âm**:\n")
+        w("\n| vòng | mở rộng gì | kết quả |")
+        w("|---|---|---|")
+        w("| GĐ4–GĐ5 | sàng **56** ứng viên không nhãn → `copula + hbos` | **−14,065** điểm, CI trọn dưới 0 |")
+        w("| GĐ3 | `copula + vae` bằng trung bình cộng | **+0,16**, CI chứa 0 |")
+        w("| P8-v2 B | `copula + vae_rank` | **−1,46**, CI chứa 0, **trượt 2/3 cổng** |")
+        w("\n⇒ **Đề xuất 1: dừng thêm mô hình.** Thứ duy nhất mua được gì là một **phép gộp** "
+          "*(`max`)*, không phải một mô hình mới. Deep SVDD/RRCF/DAGMM/flow đều nằm cùng họ "
+          "bài toán *(tabular, mức ngày)* và không có lý do **cấu trúc** nào để tin chúng "
+          "khác kết cục.\n")
+        w(f"\n**Đề xuất 2: trục còn lại là PHÁT HIỆN SỚM, và nó chưa từng nhúc nhích.** "
+          f"`copula` cho `onset_op_recall` **{_on_txt(T)}**; không mô hình nào, không phép gộp "
+          f"nào vượt được. Cùng lúc `incident` **đã bão hoà 42/42** nên không còn dư địa. "
+          f"Nghĩa là ràng buộc nằm ở **đặc trưng**, không ở **mô hình** — và dự án **đã đăng "
+          f"ký sẵn** một mũi nhắm đúng chỗ đó: **nhánh onset-only §11b**, đóng băng từ "
+          f"2026-08-05, chạy ở **P10**.\n")
+        w("\n**Đề xuất 3: đổi ĐƠN VỊ CHẤM là thay đổi hợp đồng, không phải thêm ứng viên.** "
+          "Mọi chỉ số mức-ô đang bị kb2 chi phối *(89,1% ô dương)*. Muốn đo *phát hiện* thay "
+          "vì *xếp hạng ngày* thì phải chấm ở mức **incident/insider** và lấy **TTFA** làm "
+          "chỉ số chính. Đó là việc của `P10'` hoặc muộn hơn, và phải đăng ký riêng.\n")
+        w("\n**Đề xuất 4: `42/42` cần đối chứng ngoài trước khi tin.** Nó nhiều khả năng là "
+          "hiện vật của CERT r4.2 *(mô phỏng · insider 7,19% so với <0,1% thực tế · kb2 dài)*. "
+          "**P11 với r5.2** là phép kiểm rẻ nhất cho câu hỏi đó, và nên chạy **trước** khi bất "
+          "cứ con số nào của dự án được trình bày như năng lực phát hiện thật.\n")
+
+        w("\n### 11.4 Thứ tự đề nghị\n")
+        w("\n| | | |")
+        w("|---|---|---|")
+        w("| 1 | Bootstrap 10.000 → đóng P8-v2 với **A** | ~10 phút |")
+        w("| 2 | Sửa hai thứ chặn P9 | chưa ước lượng được |")
+        w("| 3 | **P9** — mở locked test **một lần**, chính sách **A** | |")
+        w("| 4 | **P10** — nhánh onset-only §11b *(đã đăng ký 05/08)* | mũi duy nhất nhắm vào trục chưa nhúc nhích |")
+        w("| 5 | **P11** — r5.2, kiểm `42/42` có sống ngoài r4.2 không | |")
+    else:
+        w("\n| # | việc | trạng thái |")
+        w("|---|---|---|")
+        w("| 1 | Chạy **B** = `max(copula, vae_rank)` | ⏳ chưa chạy |")
 
     OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"  -> {OUT.relative_to(GOC)}   ({len(L)} dong"
