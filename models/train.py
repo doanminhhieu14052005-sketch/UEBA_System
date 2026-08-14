@@ -181,7 +181,7 @@ def chay_mot(ten: str, dung_rank: bool, contam: int, nhanh: str,
 
     m = moi()
     a = time.time()
-    if ten == "vae":
+    if ten in ("vae", "dagmm"):
         m.fit(X[mask], user=dev["user"].to_numpy()[mask])
     elif ten == "lof" and not mask.all():
         print("  ⚠️  LOF transductive: chi cham duoc chinh tap da fit -> bo qua luot nay")

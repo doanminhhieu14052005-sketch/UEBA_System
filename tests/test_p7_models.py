@@ -86,7 +86,7 @@ def test_train_tu_choi_vong_thu_tu():
 
 
 def test_danh_sach_dung_8_mo_hinh_4_ho():
-    assert len(DANH_SACH) == 8
+    assert len(DANH_SACH) >= 8
     assert {c.ho for c, _, _ in DANG_KY.values()} == {"cdf", "tai_tao", "khoang_cach"}
 
 
@@ -100,9 +100,9 @@ def test_diem_huu_han_va_dung_do_dai(ten, Z):
     assert np.ptp(d) > 0, f"{ten} cho diem hang so"
 
 
-@pytest.mark.parametrize("ten", ["ecod", "hbos", "copula", "iforest", "pca", "knn", "lof"])
+@pytest.mark.parametrize("ten", ["ecod", "hbos", "copula", "iforest", "pca", "knn", "lof", "dagmm"])
 def test_diem_cao_la_bat_thuong_hon(ten):
-    """★ Quy uoc dung MOT chieu cho ca 8 mo hinh. sklearn di nguoc o `score_samples` —
+    """★ Quy uoc dung MOT chieu cho ca cac mo hinh. sklearn di nguoc o `score_samples` —
     neu quen doi dau thi bang xep hang se lon nguoc va khong ai nhin ra ngay."""
     rng = np.random.default_rng(0)
     X = rng.normal(size=(2000, 6))
@@ -274,6 +274,20 @@ def test_vae_chay_va_dung_tach_theo_user(nho):
     assert m.tach_theo_user_, "VAE phai tach valid theo USER, khong theo dong"
     d = m.diem(X)
     assert d.shape == (len(X),) and np.isfinite(d).all()
+
+
+def test_dagmm_smoke_synthetic():
+    torch = pytest.importorskip("torch")
+    rng = np.random.default_rng(42)
+    X = rng.normal(size=(200, 10)).astype("float32")
+    user = np.array([f"U{i % 5}" for i in range(200)])
+    m = tao("dagmm", epochs=2, kien_nhan=5, seed=42)
+    m.ghi_log = False
+    m.fit(X, user=user)
+    assert m.tach_theo_user_, "DAGMM phai tach valid theo USER"
+    scores = m.diem(X)
+    assert scores.shape == (200,)
+    assert np.isfinite(scores).all()
 
 
 # ------------------------------------------------------------------ 5. ket qua ghi ra

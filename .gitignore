@@ -1,0 +1,21 @@
+# Du lieu CERT cuc bo: raw CSV, parquet trung gian va panel. Khong commit du lieu nguon.
+/data/
+
+# Moi truong va cache Python cuc bo.
+/.venv/
+/.pytest_cache/
+**/__pycache__/
+*.py[cod]
+
+# Artefact kiem thu cuc bo.
+.coverage
+htmlcov/
+
+# Ket qua train/evaluate va file phat sinh cua dashboard local.
+/models/ket_qua/
+/.codex/
+/dashboard/web/node_modules/
+/dashboard/web/dist/
+/dashboard/web/*.tsbuildinfo
+/dashboard/web/vite.config.js
+/dashboard/web/vite.config.d.ts
