@@ -69,7 +69,7 @@ def _nap():
     # ⚠️ KHOA BAI HOC: hai danh sach nay KHAC nhau. Neu mot ngay chung bang nhau thi phai
     #    xem lai — co the tien xu ly da ngung bo cot, va cach danh nhan cot phai kiem lai.
     assert len(Xdf.columns) != len(phan_chung.cot_cua_nhanh(cf["chinh_sach"]["nhanh"])), (
-        "cot_cua_nhanh va cot sau tien xu ly gio BANG NHAU — xem lai cach danh ten dong gop")
+        "cot_cua_nhanh va cot sau tien xu ly gio BANG NHAU - xem lai cach danh ten dong gop")
     return cf, s, mc, df, Xdf
 
 
@@ -89,7 +89,7 @@ def _tang0(df: pd.DataFrame, user: str, ngay: str) -> dict:
 
     ra = {"user": user, "ngay": ngay, "role": str(vai), "tenure": int(o["tenure"]),
           "n_ngay_neo": int(len(neo)), "n_dong_nghiep_cung_role_hom_do": int(len(dong)),
-          "ghi_chu": ("Hanh vi DA TONG HOP theo (user, ngay) — khong phai log tho. Chi dem "
+          "ghi_chu": ("Hanh vi DA TONG HOP theo (user, ngay) - khong phai log tho. Chi dem "
                       "gop; khong ten mien, khong ten tep (quy tac R1)."),
           "kenh": {}}
     for k in KENH:
@@ -134,7 +134,7 @@ def _tang23(cf: dict, df: pd.DataFrame, i: int) -> dict:
     hang = int(np.flatnonzero(thu == i)[0]) + 1
     bien = float(pm[thu[N]]) if len(thu) > N else float("nan")
     return {
-        "nguon": ("DOC TU `p9__test.npz`, khong tinh lai — `VAE.diem()` khong tat dinh nen "
+        "nguon": ("DOC TU `p9__test.npz`, khong tinh lai - `VAE.diem()` khong tat dinh nen "
                   "cham mot dong rieng se cho so khac (cong G0)."),
         "p_copula": float(pc[i]), "p_vae": float(pv[i]), "p_max": float(pm[i]),
         "model_quyet_dinh": ("both" if pc[i] == pv[i] else "copula" if pc[i] > pv[i] else "vae"),
@@ -211,7 +211,7 @@ def _gop_vae(cf: dict, Xdf: pd.DataFrame, i: int, moc: np.lib.npyio.NpzFile,
     o = np.argsort(-tb, kind="stable")
     return {
         "cong_thuc": "(x - x_hat)^2 / exp(logvar_x), trung binh qua L mau va qua ca 5 seed",
-        "da_bo": ("So hang 0,5*logvar_x cua NLL bi BO khoi bang vi no HANG SO THEO DONG — no "
+        "da_bo": ("So hang 0,5*logvar_x cua NLL bi BO khoi bang vi no HANG SO THEO DONG - no "
                   "khong giai thich duoc vi sao O NAY diem cao."),
         "seed": list(seeds),
         "phan_vi_tinh_lai_tung_seed": pct_seed,
@@ -220,7 +220,7 @@ def _gop_vae(cf: dict, Xdf: pd.DataFrame, i: int, moc: np.lib.npyio.NpzFile,
         "gop_lon_nhat": [{"cot": cot[j], "sai_so_chuan_hoa": float(tb[j])} for j in o[:8]],
         "canh_bao": ("`p_vae` la TRUNG BINH CUA PHAN VI, ma phan vi la bien doi HANG don dieu "
                      "cua NLL tho. Dong gop theo cot song trong khong gian NLL nen chung KHONG "
-                     "cong tuyen tinh len trung binh phan vi — bang nay giai thich NLL THO. "
+                     "cong tuyen tinh len trung binh phan vi - bang nay giai thich NLL THO. "
                      "Va no la uoc luong Monte-Carlo (L mau), chay tren CPU voi seed co dinh, "
                      "nen phan vi tinh lai co the lech nhe so voi phan vi da luu."),
     }
@@ -251,34 +251,35 @@ def _in(r: dict) -> None:
     print("\nTANG 0 - hanh vi DA TONG HOP theo user-ngay (khong phai log tho)")
     print(f"  {'kenh':<22} {'ngay nay':>10} {'neo user':>10} {'tv role':>9} {'x neo':>7}")
     for k, v in t0["kenh"].items():
-        ln = f"{v['lan_so_voi_neo']:.1f}×" if v["lan_so_voi_neo"] else "—"
+        ln = f"{v['lan_so_voi_neo']:.1f}x" if v["lan_so_voi_neo"] else "-"
         print(f"  {k:<22} {v['ngay_nay']:>10,.0f} {v['neo_cua_chinh_user']:>10,.0f} "
               f"{v['trung_vi_role']:>9,.0f} {ln:>7}")
-    print(f"\nTẦNG 2 — điểm  (đọc từ artefact)")
+    print(f"\nTANG 2 - diem  (doc tu artefact)")
     print(f"  p_copula {t23['p_copula']:.6f}   p_vae {t23['p_vae']:.6f}   "
-          f"p_max {t23['p_max']:.6f}   ⇒ {t23['model_quyet_dinh']}")
-    print(f"   phân vị so với tập fit, KHÔNG phải xác suất")
-    print(f"\nTẦNG 3 — vị trí trong ngày")
-    print(f"  hang {t23['hang_trong_ngay']}/{t23['n_o_trong_ngay']}  ·  ngan sach N={t23['N']}")
-    print(f"  diem vi tri N+1 {t23['diem_vi_tri_N+1']:.6f}  ·  margin {t23['margin']:+.6f}")
-    print(f"  ⇒ {' ĐƯỢC PHÁT' if t23['duoc_phat'] else ' KHÔNG được phát'}")
+          f"p_max {t23['p_max']:.6f}   -> {t23['model_quyet_dinh']}")
+    print(f"   phan vi so voi tap fit, KHONG phai xac suat")
+    print(f"\nTANG 3 - vi tri trong ngay")
+    print(f"  hang {t23['hang_trong_ngay']}/{t23['n_o_trong_ngay']}  |  ngan sach N={t23['N']}")
+    print(f"  diem vi tri N+1 {t23['diem_vi_tri_N+1']:.6f}  |  margin {t23['margin']:+.6f}")
+    print(f"  -> {' DUOC PHAT' if t23['duoc_phat'] else ' KHONG duoc phat'}")
     g = r["tang4_dong_gop"]["copula"]
-    print(f"\nTẦNG 4 — đóng góp vào điểm bất thường  (copula, Mahalanobis {g['diem_tho']:.1f})")
-    print(f"  dương {g['tong_duong']:+.1f} · âm {g['tong_am']:+.1f} · "
-          f"{g['n_cot_duong']}/{g['n_cot']} cột dương · sai số phân rã {g['sai_so_phan_ra']:.1e}")
+    print(f"\nTANG 4 - dong gop vao diem bat thuong  (copula, Mahalanobis {g['diem_tho']:.1f})")
+    print(f"  duong {g['tong_duong']:+.1f} | am {g['tong_am']:+.1f} | "
+          f"{g['n_cot_duong']}/{g['n_cot']} cot duong | sai so phan ra {g['sai_so_phan_ra']:.1e}")
     for x in g["gop_lon_nhat"][:6]:
         print(f"    {x['cot'][:36]:<36} {x['dong_gop']:>+9.1f}  z={x['z']:+.2f}")
     am = g["gop_am_nhat"][0]
     print(f"  dong gop AM lon nhat: {am['cot'][:34]} {am['dong_gop']:+.1f} (z={am['z']:+.2f})")
     print("     -> mot cot rat lech ma LAM GIAM diem")
     v = r["tang4_dong_gop"]["vae"]
-    print(f"\n  vae — sai số tái tạo chuẩn hoá, gộp {len(v['seed'])} seed:")
+    print(f"\n  vae - sai so tai tao chuan hoa, gop {len(v['seed'])} seed:")
     for x in v["gop_lon_nhat"][:5]:
         print(f"    {x['cot'][:36]:<36} {x['sai_so_chuan_hoa']:>9.3f}")
     n = r["tang5_nhan"]
-    nh = (f"KB{n['kich_ban']}" + (" · NGÀY KHỞI PHÁT" if n["ngay_khoi_phat"] else "")
-          ) if n["y_event"] else "KHÔNG có nhãn độc hại"
-    print(f"\nTẦNG 5 — nhãn (đọc sau cùng):  {nh}\n")
+    # ⚠️ ASCII thuan — xem chu thich dau tep ve loi terminal ve lai.
+    nh = (f"KB{n['kich_ban']}" + (" - NGAY KHOI PHAT" if n["ngay_khoi_phat"] else "")
+          ) if n["y_event"] else "KHONG co nhan doc hai"
+    print(f"\nTANG 5 - nhan (doc sau cung):  {nh}\n")
 
 
 def main() -> int:
@@ -307,7 +308,7 @@ def main() -> int:
     for user, ngay, nhan in ds:
         k = np.flatnonzero((u_ == user) & (d_ == np.datetime64(ngay)))
         if not len(k):
-            print(f"   bỏ qua {user} {ngay} — không có trong tập test")
+            print(f"   bo qua {user} {ngay} - khong co trong tap test")
             continue
         i = int(k[0])
         t23 = _tang23(cf, df, i)

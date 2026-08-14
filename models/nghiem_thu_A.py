@@ -106,7 +106,7 @@ def main() -> int:
     goc = np.load(RA / "diem" / "p9__test.npz")
     side = json.loads((RA / "diem" / "p9__test.json").read_text(encoding="utf-8"))
 
-    print(f"\n  NGHIEM THU bundle policy_A   ·   KHONG NHAN\n", flush=True)
+    print(f"\n  NGHIEM THU bundle policy_A   |   KHONG NHAN\n", flush=True)
 
     # ── SHA256SUMS phai khop ─────────────────────────────────────────────
     ok_sha, sai = True, []
@@ -154,13 +154,13 @@ def main() -> int:
     # ⚠️ Tach lam hai dong: terminal 80 cot, va day la output chieu truoc mentor. Mot dong
     #    vuot bien gap dong se lam terminal ve lai va sinh ra cac manh lap.
     print(f"\n  danh sach alert (top-{N}/ngay): {len(A):,} vs {len(B):,}")
-    print(f"  giong het: {A == B}  ·  chong lan {len(A & B)/max(len(A),1)*100:.2f}%")
+    print(f"  giong het: {A == B}  |  chong lan {len(A & B)/max(len(A),1)*100:.2f}%")
 
     ra["dat"] = bool(tat_ca and A == B)
     ra["ket_luan"] = (
-        "DAT — bundle la ban tai dung DUNG chinh sach da duoc P9 xac nhan."
+        "DAT - bundle la ban tai dung DUNG chinh sach da duoc P9 xac nhan."
         if ra["dat"] else
-        "KHONG DAT — thu duoc dong goi KHONG phai chinh sach da xac nhan. Moi tuyen bo dua "
+        "KHONG DAT - thu duoc dong goi KHONG phai chinh sach da xac nhan. Moi tuyen bo dua "
         "tren P9 KHONG ap dung cho bundle nay.")
     OUT.write_text(json.dumps(ra, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n  >>> {ra['ket_luan']}")

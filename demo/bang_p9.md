@@ -1,6 +1,6 @@
 # Kết quả P9 — bảng ngắn
 
-Test: **96.915** ô · **395** user · **385** ô dương · **28** insider · top-2/ngày
+Test: **96.915** ô | **395** user | **385** ô dương | **28** insider | top-2/ngày
 
 | | `copula` (nền) | **A** |
 |---|---:|---:|
@@ -19,4 +19,4 @@ Test: **96.915** ô · **395** user · **385** ô dương · **28** insider · t
 
 **A − `copula` = +3,66 điểm**, CI95 **[+1,73, +5,60]**, `p` **0,0002**
 
-🔴 `28/28` incident **đã bão hoà** — không còn phân biệt được mô hình. A là cải thiện **xếp hạng ngày độc hại**, **không** phải phát hiện thêm hay phát hiện sớm hơn.
+🔴 `28/28` incident **đã bão hoà** - không còn phân biệt được mô hình. A là cải thiện **xếp hạng ngày độc hại**, **không** phải phát hiện thêm hay phát hiện sớm hơn.

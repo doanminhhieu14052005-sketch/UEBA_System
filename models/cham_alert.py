@@ -95,7 +95,7 @@ def kiem_dau_vao(df: pd.DataFrame, sc: dict) -> None:
     """Sau cong an toan. TU CHOI chu khong sua lang le."""
     xau = sorted(set(df.columns) & set(COT_NHAN))
     _tu_choi(bool(xau), f"dau vao mang COT NHAN {xau}. Day la bo cham, khong duoc thay nhan. "
-                        "(KHONG drop — du an da mac loi loader sach dau ra ma van doc nhan.)")
+                        "(KHONG drop - du an da mac loi loader sach dau ra ma van doc nhan.)")
     _tu_choi(not {"user", "day"} <= set(df.columns), "thieu khoa `user` hoac `day`")
     thieu = [c for c in sc["cot"] if c not in df.columns]
     _tu_choi(bool(thieu), f"THIEU {len(thieu)} cot dac trung: {thieu[:6]}…")
@@ -212,14 +212,14 @@ def main() -> int:
     n_hoa = int((ra["margin"].abs() < 1e-12).sum())
     print(f"\n  che do        {ten_cd}")
     print(f"  thiet bi      {mv[seeds[0]].thiet_bi_}"
-          + ("   ⚠️ CPU: KHONG tai dung duoc P9 (RNG CUDA khac RNG CPU)"
+          + ("    CPU: KHONG tai dung duoc P9 (RNG CUDA khac RNG CPU)"
              if mv[seeds[0]].thiet_bi_ == "cpu" else ""))
     print(f"  da sap dong   {da_sap}" + ("   (thu tu tep vao la tuy y nen phai sap)" if da_sap else ""))
-    print(f"  vao           {len(df):,} o · {df['day'].nunique()} ngay")
-    print(f"  ra            {len(ra):,} alert · copula {int((ra['model_quyet_dinh']=='copula').sum()):,}"
-          f" · vae {int((ra['model_quyet_dinh']=='vae').sum()):,}")
+    print(f"  vao           {len(df):,} o | {df['day'].nunique()} ngay")
+    print(f"  ra            {len(ra):,} alert | copula {int((ra['model_quyet_dinh']=='copula').sum()):,}"
+          f" | vae {int((ra['model_quyet_dinh']=='vae').sum()):,}")
     print(f"  dong diem o bien N: {n_hoa}"
-          + ("   (quy tac pha hoa co anh huong that)" if n_hoa else "   (khong o nao — pha hoa khong anh huong)"))
+          + ("   (quy tac pha hoa co anh huong that)" if n_hoa else "   (khong o nao - pha hoa khong anh huong)"))
     print(f"  -> {a.ra}   ({time.time()-t0:.0f}s)\n")
     return 0
 

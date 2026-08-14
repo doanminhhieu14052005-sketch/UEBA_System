@@ -1,36 +1,36 @@
 {
  "loai": "nghiem_thu_tang_demo",
  "n_lap": 3,
- "ghi_chu": "So ARTEFACT, khong so `output_terminal.txt` — tep do chua thoi gian chay nen luon khac. Thoi gian o day la thoi gian MAY; thoi gian NOI phai bam gio khi dien thu that.",
+ "ghi_chu": "So ARTEFACT, khong so `output_terminal.txt` - tep do chua thoi gian chay nen luon khac. Thoi gian o day la thoi gian MAY; thoi gian NOI phai bam gio khi dien thu that.",
  "artefact_theo_doi": 8,
  "artefact_lech": [],
  "tat_dinh": true,
  "thoi_gian_giay": {
   "nghiem_thu_A": {
-   "min": 6.8,
-   "trung_vi": 6.98,
-   "max": 7.02
+   "min": 6.69,
+   "trung_vi": 6.77,
+   "max": 6.84
   },
   "cham_alert_locked_replay": {
-   "min": 6.41,
-   "trung_vi": 6.5,
-   "max": 6.76
+   "min": 6.34,
+   "trung_vi": 6.39,
+   "max": 6.44
   },
   "demo_chon_ca": {
-   "min": 5.4,
-   "trung_vi": 5.42,
-   "max": 7.27
+   "min": 5.14,
+   "trung_vi": 5.22,
+   "max": 5.26
   },
   "demo_trace": {
-   "min": 8.5,
-   "trung_vi": 8.66,
-   "max": 9.05
+   "min": 8.2,
+   "trung_vi": 8.26,
+   "max": 8.54
   },
   "demo_hinh": {
-   "min": 0.98,
-   "trung_vi": 1.05,
-   "max": 1.05
+   "min": 0.91,
+   "trung_vi": 0.91,
+   "max": 2.32
   }
  },
- "tong_giay_chay_truc_tiep": 27.6
+ "tong_giay_chay_truc_tiep": 26.6
 }

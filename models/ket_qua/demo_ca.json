@@ -1,7 +1,7 @@
 {
  "loai": "chot_ca_demo__mo_ta_hau_nghiem",
- "quy_tac": "DUNG quy tac da dang ky o p9_error_analysis.py: diem cao nhat · gan bien N/N+1 nhat · mot ca rut bang seed 20260814. Khong them bac tu do nao.",
- "canh_bao": "Test da mo dung mot lan o P9. Day la MO TA hau nghiem — khong chon lai model, khong doi nguong, khong tinh chi so so sanh moi.",
+ "quy_tac": "DUNG quy tac da dang ky o p9_error_analysis.py: diem cao nhat | gan bien N/N+1 nhat | mot ca rut bang seed 20260814. Khong them bac tu do nao.",
+ "canh_bao": "Test da mo dung mot lan o P9. Day la MO TA hau nghiem - khong chon lai model, khong doi nguong, khong tinh chi so so sanh moi.",
  "N": 2,
  "n_alert": 820,
  "chin_ca": {

@@ -71,7 +71,7 @@ def main() -> int:
     if not (DEMO / "vao_test.parquet").exists():
         raise SystemExit("⛔ Chưa có demo/vao_test.parquet — chạy `models/demo_chuan_bi.py`")
 
-    print(f"\n  đo thời gian máy, {N_LAP} lượt mỗi lệnh\n", flush=True)
+    print(f"\n  do thoi gian may, {N_LAP} luot moi lenh\n", flush=True)
     thoi_gian, bam = {}, []
     for lap in range(N_LAP):
         for ten in LENH:
@@ -87,7 +87,7 @@ def main() -> int:
     ra = {
         "loai": "nghiem_thu_tang_demo",
         "n_lap": N_LAP,
-        "ghi_chu": ("So ARTEFACT, khong so `output_terminal.txt` — tep do chua thoi gian "
+        "ghi_chu": ("So ARTEFACT, khong so `output_terminal.txt` - tep do chua thoi gian "
                     "chay nen luon khac. Thoi gian o day la thoi gian MAY; thoi gian NOI "
                     "phai bam gio khi dien thu that."),
         "artefact_theo_doi": len(bam[0]),
@@ -104,13 +104,13 @@ def main() -> int:
         sum(ra["thoi_gian_giay"][k]["trung_vi"] for k in truc_tiep), 1)
 
     OUT.write_text(json.dumps(ra, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"  artefact theo dõi: {ra['artefact_theo_doi']}")
-    print(f"  {'✅ TẤT ĐỊNH — ' + str(N_LAP) + ' lượt cho artefact giống hệt' if ra['tat_dinh'] else '🔴 LỆCH: ' + str(lech)}")
-    print(f"\n  {'lệnh':<28} {'min':>7} {'trung vị':>9} {'max':>7}")
+    print(f"  artefact theo doi: {ra['artefact_theo_doi']}")
+    print(f"  {' TAT DINH - ' + str(N_LAP) + ' luot cho artefact giong het' if ra['tat_dinh'] else ' LECH: ' + str(lech)}")
+    print(f"\n  {'lenh':<28} {'min':>7} {'trung vi':>9} {'max':>7}")
     for k, v in ra["thoi_gian_giay"].items():
         sao = " ←" if k in truc_tiep else ""
         print(f"  {k:<28} {v['min']:>6.2f}s {v['trung_vi']:>8.2f}s {v['max']:>6.2f}s{sao}")
-    print(f"\n  bốn lệnh chạy trực tiếp: {ra['tong_giay_chay_truc_tiep']} giây máy")
+    print(f"\n  bon lenh chay truc tiep: {ra['tong_giay_chay_truc_tiep']} giay may")
     print(f"  -> {OUT.relative_to(GOC)}   ({time.time()-t0:.0f}s)\n")
     return 0 if ra["tat_dinh"] else 1
 

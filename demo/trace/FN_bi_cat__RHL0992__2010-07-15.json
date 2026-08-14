@@ -10,7 +10,7 @@
   "tenure": 135,
   "n_ngay_neo": 60,
   "n_dong_nghiep_cung_role_hom_do": 7,
-  "ghi_chu": "Hanh vi DA TONG HOP theo (user, ngay) — khong phai log tho. Chi dem gop; khong ten mien, khong ten tep (quy tac R1).",
+  "ghi_chu": "Hanh vi DA TONG HOP theo (user, ngay) - khong phai log tho. Chi dem gop; khong ten mien, khong ten tep (quy tac R1).",
   "kenh": {
    "n_logon_logon": {
     "ngay_nay": 3.0,
@@ -104,7 +104,7 @@
   }
  },
  "tang23_diem_va_vi_tri": {
-  "nguon": "DOC TU `p9__test.npz`, khong tinh lai — `VAE.diem()` khong tat dinh nen cham mot dong rieng se cho so khac (cong G0).",
+  "nguon": "DOC TU `p9__test.npz`, khong tinh lai - `VAE.diem()` khong tat dinh nen cham mot dong rieng se cho so khac (cong G0).",
   "p_copula": 0.9987466762685575,
   "p_vae": 0.9996842455129625,
   "p_max": 0.9996842455129625,
@@ -194,7 +194,7 @@
   },
   "vae": {
    "cong_thuc": "(x - x_hat)^2 / exp(logvar_x), trung binh qua L mau va qua ca 5 seed",
-   "da_bo": "So hang 0,5*logvar_x cua NLL bi BO khoi bang vi no HANG SO THEO DONG — no khong giai thich duoc vi sao O NAY diem cao.",
+   "da_bo": "So hang 0,5*logvar_x cua NLL bi BO khoi bang vi no HANG SO THEO DONG - no khong giai thich duoc vi sao O NAY diem cao.",
    "seed": [
     1,
     2,
@@ -245,7 +245,7 @@
      "sai_so_chuan_hoa": 99.3680362701416
     }
    ],
-   "canh_bao": "`p_vae` la TRUNG BINH CUA PHAN VI, ma phan vi la bien doi HANG don dieu cua NLL tho. Dong gop theo cot song trong khong gian NLL nen chung KHONG cong tuyen tinh len trung binh phan vi — bang nay giai thich NLL THO. Va no la uoc luong Monte-Carlo (L mau), chay tren CPU voi seed co dinh, nen phan vi tinh lai co the lech nhe so voi phan vi da luu."
+   "canh_bao": "`p_vae` la TRUNG BINH CUA PHAN VI, ma phan vi la bien doi HANG don dieu cua NLL tho. Dong gop theo cot song trong khong gian NLL nen chung KHONG cong tuyen tinh len trung binh phan vi - bang nay giai thich NLL THO. Va no la uoc luong Monte-Carlo (L mau), chay tren CPU voi seed co dinh, nen phan vi tinh lai co the lech nhe so voi phan vi da luu."
   }
  },
  "tang5_nhan": {

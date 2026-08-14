@@ -6,18 +6,19 @@ BẢN LƯU OUTPUT DEMO — dùng khi chạy live gặp lỗi
 $ python models/nghiem_thu_A.py
 
 
-  NGHIEM THU bundle policy_A   ·   KHONG NHAN
+  NGHIEM THU bundle policy_A   |   KHONG NHAN
 
   SHA256SUMS: KHOP
-  copula           bit-exact True   o lech       0  max|Δ| 0.000000000  md5 KHOP
-  vae              bit-exact True   o lech       0  max|Δ| 0.000000000  md5 KHOP
-  max_percentile   bit-exact True   o lech       0  max|Δ| 0.000000000  md5 KHOP
+  copula          bit-exact True  o lech      0 max|d| 0.000000 md5 KHOP
+  vae             bit-exact True  o lech      0 max|d| 0.000000 md5 KHOP
+  max_percentile  bit-exact True  o lech      0 max|d| 0.000000 md5 KHOP
 
-  danh sach alert (top-2/ngay): 820 vs 820  ·  giong het: True  ·  chong lan 100.00%
+  danh sach alert (top-2/ngay): 820 vs 820
+  giong het: True  |  chong lan 100.00%
 
-  >>> DAT — bundle la ban tai dung DUNG chinh sach da duoc P9 xac nhan.
+  >>> DAT - bundle la ban tai dung DUNG chinh sach da duoc P9 xac nhan.
   -> models\ket_qua\nghiem_thu_A.json   (3s)
-   (7.1 giây)
+   (6.7 giây)
 ------------------------------------------------------------------------------
 
 $ python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.parquet --che-do locked-replay --ra demo/alerts_p9_replay.csv
@@ -26,35 +27,35 @@ $ python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.pa
   che do        locked-replay (N=2)
   thiet bi      cuda
   da sap dong   False
-  vao           96,915 o · 411 ngay
-  ra            820 alert · copula 489 · vae 331
+  vao           96,915 o | 411 ngay
+  ra            820 alert | copula 489 | vae 331
   dong diem o bien N: 1   (quy tac pha hoa co anh huong that)
-  -> E:\VIN_SOC\Tasks\phase2-ueba\demo\alerts_p9_replay.csv   (3s)
-   (6.9 giây)
+  -> E:\VIN_SOC\Tasks\phase2-ueba\demo\alerts_p9_replay.csv   (2s)
+   (6.2 giây)
 ------------------------------------------------------------------------------
 
 $ python models/demo_chon_ca.py
 
 
-  chấm xong: 820 alert / 96,915 ô · N = 2   (chưa đọc nhãn)
+  cham xong: 820 alert / 96,915 o | N = 2   (chua doc nhan)
 
-  NGÀY DEMO 2010-07-15 — 393 ô · 5 ô dương · N = 2
-  hạng  user      role                       p_max  model   nhãn         phát?
-     1  JGT0221   ITAdmin                   1.0000  copula  KB3 ONSET    ✅ PHÁT
-     2  JMB0308   Salesman                  0.9998  vae     KB1          ✅ PHÁT
-     3  RHL0992   IndustrialEngineer        0.9997  vae     KB2          ← BỊ CẮT
-     4  RKD0604   Salesman                  0.9988  vae     —            
-     5  GZC0735   Salesman                  0.9987  copula  —            
-     6  CBB0365   ITAdmin                   0.9986  copula  —            
+  NGAY DEMO 2010-07-15 - 393 o | 5 o duong | N = 2
+  hang user      role                  p_max model   nhan        ?
+     1 JGT0221   ITAdmin              1.0000 copula  KB3 ONSET   PHAT
+     2 JMB0308   Salesman             0.9998 vae     KB1         PHAT
+     3 RHL0992   IndustrialEngineer   0.9997 vae     KB2         CAT
+     4 RKD0604   Salesman             0.9988 vae     -           
+     5 GZC0735   Salesman             0.9987 copula  -           
+     6 CBB0365   ITAdmin              0.9986 copula  -           
 
-  TP: copula đơn 2/2  ·  A 2/2
-  user      KB    hạng copula   hạng A
-  JGT0221   KB3              1        1   ✅ onset
-  JMB0308   KB1              6        2   
-  RHL0992   KB2              2        3   
-  AAF0535   KB2             28        8   
-  LCC0819   KB2             46       11   
+  TP trong ngay: copula don 2/2  |  A 2/2
+  user      KB    hang copula   hang A  khoi phat
+  JGT0221   KB3              1        1  co
+  JMB0308   KB1              6        2  
+  RHL0992   KB2              2        3  
+  AAF0535   KB2             28        8  
+  LCC0819   KB2             46       11  
 
   -> models\ket_qua\demo_ca.json
-   (5.9 giây)
+   (5.3 giây)
 ------------------------------------------------------------------------------

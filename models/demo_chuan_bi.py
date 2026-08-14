@@ -51,8 +51,8 @@ def main() -> int:
 
     import torch
     if not torch.cuda.is_available():
-        print("\n  ⚠️ ⚠️ KHÔNG THẤY CUDA. `locked-replay` sẽ cho TẬP Ô KHÁC với P9.\n"
-              "     Xem `models/ket_qua/cpu_vs_cuda.json`. Dừng.\n")
+        print("\n    KHONG THAY CUDA. `locked-replay` se cho TAP O KHAC voi P9.\n"
+              "     Xem `models/ket_qua/cpu_vs_cuda.json`. Dung.\n")
         return 1
 
     vao = DEMO / "vao_test.parquet"
@@ -90,9 +90,9 @@ def main() -> int:
         return f"{x:+.{n}f}".replace(".", ",")
 
     L = [f"# Kết quả P9 — bảng ngắn", "",
-         f"Test: **{p9['co_mau_test']['n_o']:,}** ô · **{p9['co_mau_test']['n_user']}** user · "
-         f"**{p9['co_mau_test']['n_o_duong']}** ô dương · **{p9['co_mau_test']['n_insider']}** "
-         f"insider · top-{p9['chinh_sach'].get('N', 2)}/ngày".replace(",", "."), "",
+         f"Test: **{p9['co_mau_test']['n_o']:,}** ô | **{p9['co_mau_test']['n_user']}** user | "
+         f"**{p9['co_mau_test']['n_o_duong']}** ô dương | **{p9['co_mau_test']['n_insider']}** "
+         f"insider | top-{p9['chinh_sach'].get('N', 2)}/ngày".replace(",", "."), "",
          "| | `copula` (nền) | **A** |", "|---|---:|---:|",
          f"| cảnh báo | {c['n_canh_bao']} | {m['n_canh_bao']} |",
          f"| precision | {pc(c['precision'])}% | **{pc(m['precision'])}%** |",
@@ -107,12 +107,12 @@ def main() -> int:
     L += ["", f"**A − `copula` = {sg(b['quan_sat']*100)} điểm**, CI95 "
           f"**[{sg(b['ci95'][0]*100)}, {sg(b['ci95'][1]*100)}]**, "
           f"`p` **{b['p_hai_phia']:.4f}".replace(".", ",") + "**", "",
-          "🔴 `28/28` incident **đã bão hoà** — không còn phân biệt được mô hình. A là cải thiện "
+          "🔴 `28/28` incident **đã bão hoà** - không còn phân biệt được mô hình. A là cải thiện "
           "**xếp hạng ngày độc hại**, **không** phải phát hiện thêm hay phát hiện sớm hơn."]
     (DEMO / "bang_p9.md").write_text("\n".join(L), encoding="utf-8")
 
     print(f"\n  -> {DEMO.relative_to(GOC)}   ({time.time()-t0:.0f}s)")
-    print(f"  ⚠️ Chạy lại `models/bao_cao_demo.py` nếu con số đổi.\n")
+    print(f"   Chay lai `models/bao_cao_demo.py` neu con so doi.\n")
     return 0
 
 

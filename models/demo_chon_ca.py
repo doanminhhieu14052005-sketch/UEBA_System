@@ -68,7 +68,7 @@ def main() -> int:
     I = set(hop_nhat.chon_top_n_ngay(day, pm, N).tolist())
     hang, margin = _xep_hang(day, pm, N)
     hang_c, _ = _xep_hang(day, pc, N)
-    print(f"\n  chấm xong: {len(I):,} alert / {len(pm):,} ô · N = {N}   (chưa đọc nhãn)\n")
+    print(f"\n  cham xong: {len(I):,} alert / {len(pm):,} o | N = {N}   (chua doc nhan)\n")
 
     # ── 2. CHI BAY GIO MOI DOC NHAN ──────────────────────────────────────
     tst = store.nap(cf["chinh_sach"]["nhanh"], "test")
@@ -96,9 +96,9 @@ def main() -> int:
                 "margin_so_voi_N+1": float(margin[i])}
 
     ra = {"loai": "chot_ca_demo__mo_ta_hau_nghiem",
-          "quy_tac": ("DUNG quy tac da dang ky o p9_error_analysis.py: diem cao nhat · gan bien "
-                      f"N/N+1 nhat · mot ca rut bang seed {SEED}. Khong them bac tu do nao."),
-          "canh_bao": ("Test da mo dung mot lan o P9. Day la MO TA hau nghiem — khong chon lai "
+          "quy_tac": ("DUNG quy tac da dang ky o p9_error_analysis.py: diem cao nhat | gan bien "
+                      f"N/N+1 nhat | mot ca rut bang seed {SEED}. Khong them bac tu do nao."),
+          "canh_bao": ("Test da mo dung mot lan o P9. Day la MO TA hau nghiem - khong chon lai "
                        "model, khong doi nguong, khong tinh chi so so sanh moi."),
           "N": N, "n_alert": len(I), "chin_ca": {}}
     for ten, t in (("TP", tp), ("FP", fp), ("FN", fn)):
@@ -132,7 +132,7 @@ def main() -> int:
     OUT.write_text(json.dumps(ra, ensure_ascii=False, indent=1), encoding="utf-8")
 
     nd = ra["ngay_demo"]
-    print(f"  NGAY DEMO {nd['ngay']} - {nd['n_o']} o · {nd['n_o_duong']} o duong · N = {N}")
+    print(f"  NGAY DEMO {nd['ngay']} - {nd['n_o']} o | {nd['n_o_duong']} o duong | N = {N}")
     # ⚠️ Terminal 80 cot. Giu MOI dong duoi 76 COT va KHONG dat emoji trong dong bang:
     #    `✅` chiem 2 cot nhung chi dem 1 ky tu -> lech con tro o bien gap dong -> terminal
     #    ve lai va sinh ra cac manh lap. Da gap that khi chay demo.
@@ -142,7 +142,7 @@ def main() -> int:
         co = "PHAT" if b["hang_trong_ngay"] <= N else ("CAT" if b["hang_trong_ngay"] == N + 1 else "")
         print(f"  {b['hang_trong_ngay']:>4} {b['user']:<9} {b['role'][:19]:<19} "
               f"{b['p_max']:>7.4f} {b['model_quyet_dinh']:<7} {nh:<11} {co}")
-    print(f"\n  TP trong ngay: copula don {nd['tp_copula_don']}/{N}  ·  A {nd['tp_A']}/{N}")
+    print(f"\n  TP trong ngay: copula don {nd['tp_copula_don']}/{N}  |  A {nd['tp_A']}/{N}")
     print(f"  {'user':<9} {'KB':<4} {'hang copula':>12} {'hang A':>8}  khoi phat")
     for b in nd["o_duong_trong_ngay"]:
         print(f"  {b['user']:<9} KB{b['kich_ban']:<3} {b['hang_neu_copula_don']:>12} "

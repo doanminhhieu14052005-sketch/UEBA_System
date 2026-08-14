@@ -196,3 +196,33 @@ def test_ca_demo_khop_voi_demo_ca_json():
 def test_hash_hang_khop_lat_da_dang_ky():
     for r in _traces():
         assert r["tang23_diem_va_vi_tri"]["hash_hang_khop"]
+
+
+# ══════════════════════════════════ 6. output terminal phai an toan
+@pytest.mark.parametrize("script,tham_so", [
+    ("demo_chon_ca.py", []),
+    ("nghiem_thu_A.py", []),
+    ("demo_trace.py", ["--tu-demo-ca"]),
+])
+@can_trace
+def test_output_thuan_ascii_va_duoi_76_cot(script, tham_so):
+    """🔴 Output nay duoc CHIEU TRUOC MENTOR. No phai THUAN ASCII.
+
+    ⚠️ ⚠️ LOI DA GAP THAT: bang bi "lap" khi chay tren PowerShell. Nguyen nhan KHONG phai do
+    dai dong ma la **emoji co variation selector** — `⚠️` = U+26A0 + U+FE0F, tuc HAI code
+    point, ma console ve **0 hoac 1 cot**. Python va terminal dem khac nhau -> lech vi tri
+    con tro -> terminal ve lai cac manh da in.
+
+    Va gioi han 76 cot vi terminal mac dinh 80 cot; dong sat bien gap dong lam lech them.
+
+    ⇒ Emoji duoc phep o **chu thich ma nguon** va trong **tai lieu .md**, KHONG BAO GIO
+      trong `print()`.
+    """
+    r = subprocess.run([sys.executable, str(GOC / "models" / script), *tham_so],
+                       cwd=GOC, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=3600)
+    assert r.returncode == 0, r.stdout + r.stderr
+    la = sorted({c for c in r.stdout if ord(c) > 126})
+    assert not la, f"{script} in ky tu ngoai ASCII: {la}"
+    qua = [(i, len(l)) for i, l in enumerate(r.stdout.splitlines(), 1) if len(l) > 76]
+    assert not qua, f"{script} co dong vuot 76 cot: {qua[:5]}"

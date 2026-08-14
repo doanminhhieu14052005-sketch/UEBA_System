@@ -350,10 +350,7 @@ benchmark global `k=581`. Tám mô hình phải được so trên cùng cấu h�
 PCA có precision cao nhất nhưng không bắt được ngày khởi phát nào. Copula được chọn vì cân bằng giữa
 precision, onset, incident và mức tập trung theo role.
 
-⚠️ **Con số Copula ở §7.2 khác bảng này** *(24,96% so với 18,59%)* vì đó là một **nhánh feature khác**:
-bảng trên dùng nhánh đầy đủ để so tám mô hình cho công bằng, còn cấu hình được chốt dùng nhánh
-**cá nhân g3+g5**. Hai con số không mâu thuẫn — chúng đo hai lát dữ liệu khác nhau. Mọi precision trong
-báo cáo này đều phải đọc kèm **tập** và **giao thức**.
+
 
 ### 7.2. Cấu hình Copula được chốt
 
