@@ -580,3 +580,87 @@ giá trị lệch**, tất cả là lỗi thật của người viết.
 development. **P11 r5.2** — chưa tải dữ liệu thô, và **58 GB có thể không đủ** *(r4.2 đã
 chiếm 26 GB, r5.2 có 2.000 user)*.
 
+---
+
+## 🎬 Tầng demo — bằng chứng thực thi *(2026-08-14)*
+
+> Hướng dẫn thao tác: **[`docs/DEMO.md`](docs/DEMO.md)** — sinh tự động, chỉ chứa lệnh và
+> điểm cần nói. **Không** lặp lại nội dung nghiên cứu của báo cáo.
+
+Demo chứng minh đúng một điều: policy cuối **không phải một con số trong slide** — nó là
+một thư mục chạy được, tự chứng minh được nó đúng là policy đã xác nhận, và **giải thích
+được** vì sao một cảnh báo cụ thể được phát ra.
+
+### Bốn lệnh, 20,8 giây máy *(đo thật, trung vị 3 lượt)*
+
+| lệnh | đo được | chứng minh |
+|---|---:|---|
+| `nghiem_thu_A.py` | 7,6s | bundle **đúng là** policy đã xác nhận |
+| `cham_alert.py --che-do locked-replay` | 7,2s | chấm lại ra **820** cảnh báo |
+| `demo_chon_ca.py` | 6,0s | bảng một ngày cụ thể |
+| `demo_trace.py --tu-demo-ca` | 9,6s | lần vết một ô qua **sáu tầng** |
+
+Không lệnh nào phải huấn luyện lại ⇒ demo chạy trực tiếp được. 🔴 Nhưng `locked-replay`
+**bắt buộc CUDA** — trên CPU nó vẫn in ra đúng số cảnh báo nhưng **tập ô khác**
+*(chồng lấn 99,24%)*. Đúng con số, sai tuyên bố.
+
+### Ngày demo: 2010-07-15 — chọn theo quy tắc đã đăng ký, không bằng mắt
+
+![cơ chế top-N mỗi ngày](demo/assets/hinh2_top_n_ngay.png)
+
+**393** ô được chấm, ngân sách **top-2**, và **5** ô là ngày tấn công thật.
+Hạng 1 do `copula` quyết định, hạng 2 do `vae` — **hai model đều đóng góp**, thấy được
+trong một ngày. Hạng 3 là một ngày tấn công **thật** và nó **bị cắt**, chênh
+0,000143: không phải model sai, là **hết suất**.
+
+★ **Và ngày này không phải ngày A thắng đẹp.** Cả `copula` đơn lẫn A đều bắt
+2/2. Thứ A đổi là **thứ hạng** của 5 ô dương:
+**1→1** · **6→2** · **2→3** · **28→8** · **46→11**.
+Đúng caveat bắt buộc số 3 — *A cải thiện xếp hạng, không phải phát hiện* — nhưng mentor
+**nhìn thấy** thay vì nghe nói.
+
+### `demo_trace.py` — sáu tầng, và hai lỗi thật bắt được khi dựng
+
+Hành vi **đã tổng hợp** trong ngày → feature theo họ → điểm từng model → vị trí trong ngày
+→ **đóng góp vào điểm bất thường** → *cuối cùng mới đến* nhãn. Thứ tự **cưỡng chế bằng cấu
+trúc**: hàm chấm không nhận `y_event`, có test dùng `ast` kiểm trên cây cú pháp.
+
+🔴 **Tên cột sai.** Tiền xử lý bỏ 53 → 42 cột, mà tôi đánh nhãn đóng góp bằng
+`cot_cua_nhanh` *(53 tên)*. Bảng in ra tên **sai** từ cột bị bỏ đầu tiên trở đi — và trông
+**rất hợp lý**. Đúng loại lỗi đi thẳng vào demo dưới dạng một giải thích tự tin mà sai.
+
+🔴 **Không tất định.** `set(c) - set(uu)` có thứ tự lặp khác nhau **giữa các tiến trình**,
+nên khi hai cột cùng giá trị thì hai lượt chọn ra hai cột khác nhau. *(Không phải VAE —
+VAE đã chặn bằng `manual_seed`.)*
+
+★ Phân rã Mahalanobis **cộng đúng** *(sai số 2,3e-13)*, và phân vị tính lại **trùng khít**
+điểm đã lưu. Phép kiểm thứ hai mới là phép kiểm thật — một phân rã có thể tự nhất quán mà
+vẫn đang giải thích một mô hình **khác**.
+
+★ Tầng 4 tìm được chi tiết dạy được: `n_events_chuan_truot` có `z` = **+4,32** *(cột lệch
+nhất)* nhưng đóng góp **−41,5**. Một cột rất lệch mà **làm giảm** điểm — bằng chứng cụ thể
+rằng *"đặc trưng này gây ra cảnh báo"* là **sai** với `copula`.
+
+### Hai hình
+
+![các chặng đã đo](demo/assets/hinh1_cac_chang.png)
+
+Hình này **cố ý không** vẽ thành phễu thu hẹp đơn điệu. Lịch sử thật không phải một đường
+đi lên: **ba lần mở rộng họ mô hình đều âm**, và thứ duy nhất mua được gì là một **phép
+gộp**. Mỗi chặng vì vậy mang nhãn kết quả ngay trên hình.
+
+⚠️ **Ba lỗi bố cục chỉ thấy khi mở ảnh ra**, không thấy khi đọc code: chữ đè lên thanh ·
+phụ đề đè tiêu đề · nhãn tràn hai mép và mũi tên cắt ngang hình.
+
+### Nghiệm thu
+
+`models/demo_nghiem_thu.py` chạy **3 lượt** và so **8 artefact**
+*(danh sách cảnh báo · trace JSON · hai hình)*: ✅ **tất định**, giống hệt từng byte.
+⚠️ Phép so **không** đụng `output_terminal.txt` — tệp đó chứa thời gian chạy nên so nó sẽ
+cho một kết quả **lệch giả**.
+
+**240 pytest + 1 xpassed** · `check_doc` **1.372/1.372, 0 vấn đề**.
+
+⏳ Còn lại: **bấm giờ khi diễn thử** — con số ở trên là thời gian **máy**, phần lớn 4–6 phút
+là thời gian **nói**.
+

@@ -1230,7 +1230,7 @@ def checks_ban_giao(P9, EA, NT, CV, G0):
 # ⚠️ `DEMO.md` sinh tu dong nen cong nay khong bat duoc "go tay" o do. Thu no bat la
 #    **tai lieu CU** — bo sinh doi ma tai lieu chua chay lai. Voi mot tep se duoc DOC TO
 #    TRUOC MENTOR thi do la che do hong dang canh nhat.
-def checks_demo(D, P9, NT, CV):
+def checks_demo(D, P9, NT, CV, NN):
     nd, N = D["ngay_demo"], D["N"]
     m = P9["muc"]["max_percentile"]
     ck = [
@@ -1243,7 +1243,14 @@ def checks_demo(D, P9, NT, CV):
         ("DEMO cpu chong lan", pct(CV["chong_lan"], 2)),
         ("DEMO A precision", pct(m["precision"], 2)),
         ("DEMO A macro", pct(m["macro_recall"], 2)),
+        # ⚠️ Thoi gian TRONG TAI LIEU phai la thoi gian DA DO, khong phai uoc luong.
+        #    Ban dau §2 go tay "~7s" — cong nay bit lo do lai.
+        ("DEMO n_lap nghiem thu", str(NN["n_lap"])),
+        ("DEMO artefact theo doi", str(NN["artefact_theo_doi"])),
+        ("DEMO tong giay truc tiep", so(NN["tong_giay_chay_truc_tiep"], 1)),
     ]
+    for k, v in NN["thoi_gian_giay"].items():
+        ck.append((f"DEMO thoi gian {k}", so(v["trung_vi"], 1)))
     # ⚠️ Moi o cua bang "ngay demo" phai xuat hien — day la bang se duoc chieu len man hinh.
     for x in nd["bang_top"][:3]:
         ck += [(f"DEMO hang {x['hang_trong_ngay']} user", x["user"]),
@@ -1324,7 +1331,8 @@ CAP = [
      [ROOT / "phase2-ueba" / "models" / "ket_qua" / "demo_ca.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
-      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json"], checks_demo),
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "demo_nghiem_thu.json"], checks_demo),
 ]
 
 

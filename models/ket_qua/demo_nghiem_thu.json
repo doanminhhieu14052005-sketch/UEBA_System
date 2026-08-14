@@ -1,0 +1,36 @@
+{
+ "loai": "nghiem_thu_tang_demo",
+ "n_lap": 3,
+ "ghi_chu": "So ARTEFACT, khong so `output_terminal.txt` — tep do chua thoi gian chay nen luon khac. Thoi gian o day la thoi gian MAY; thoi gian NOI phai bam gio khi dien thu that.",
+ "artefact_theo_doi": 8,
+ "artefact_lech": [],
+ "tat_dinh": true,
+ "thoi_gian_giay": {
+  "nghiem_thu_A": {
+   "min": 7.1,
+   "trung_vi": 7.61,
+   "max": 7.97
+  },
+  "cham_alert_locked_replay": {
+   "min": 6.58,
+   "trung_vi": 7.21,
+   "max": 7.39
+  },
+  "demo_chon_ca": {
+   "min": 5.48,
+   "trung_vi": 5.95,
+   "max": 6.22
+  },
+  "demo_trace": {
+   "min": 8.78,
+   "trung_vi": 9.61,
+   "max": 9.94
+  },
+  "demo_hinh": {
+   "min": 1.06,
+   "trung_vi": 1.11,
+   "max": 1.14
+  }
+ },
+ "tong_giay_chay_truc_tiep": 20.8
+}

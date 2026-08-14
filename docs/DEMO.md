@@ -26,13 +26,18 @@ Hai hình dùng trong buổi *(sinh bằng `python models/demo_hinh.py`)* nằm 
 
 ---
 
-## §2 — Ba lệnh, tổng ~20 giây máy chạy
+## §2 — Bốn lệnh, tổng **30,4 giây** máy chạy
 
-| # | Lệnh | Thời gian | Chứng minh điều gì |
+*(Thời gian đo thật, trung vị 3 lượt — `models/demo_nghiem_thu.py`. Đây là thời gian **máy**; thời gian **nói** phải bấm giờ khi diễn thử.)*
+
+| # | Lệnh | Đo được | Chứng minh điều gì |
 |---|---|---:|---|
-| 1 | `python models/nghiem_thu_A.py` | ~7s | bundle **đúng là** policy đã xác nhận ở P9 |
-| 2 | `python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.parquet --che-do locked-replay --ra demo/alerts_p9_replay.csv` | ~7s | chấm lại và ra **820** cảnh báo |
-| 3 | `python models/demo_chon_ca.py` | ~6s | lần vết một ngày cụ thể |
+| 1 | `python models/nghiem_thu_A.py` | 7,6s | bundle **đúng là** policy đã xác nhận ở P9 |
+| 2 | `python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.parquet --che-do locked-replay --ra demo/alerts_p9_replay.csv` | 7,2s | chấm lại và ra **820** cảnh báo |
+| 3 | `python models/demo_chon_ca.py` | 6,0s | bảng một ngày cụ thể |
+| 4 | `python models/demo_trace.py --tu-demo-ca` | 9,6s | lần vết một ô qua sáu tầng |
+
+*(`models/demo_hinh.py` — 1,1s — chạy ở bước chuẩn bị, không chạy trước mentor.)*
 
 ⚠️ **Không mở cả tệp CSV** trước mentor — chỉ bảng tóm tắt và vài dòng đầu.
 
@@ -176,9 +181,22 @@ Bundle nhận một feature store cùng schema và chạy. Nhưng **chưa** tr�
 ## §8 — Trước khi vào phòng
 
 - [ ] `python models/demo_chuan_bi.py` chạy sạch, có CUDA
+- [ ] `python models/demo_nghiem_thu.py` báo **TẤT ĐỊNH**
 - [ ] `demo/output_terminal.txt` mở được *(bản dự phòng)*
 - [ ] `demo/bang_p9.md` mở sẵn ở một tab
 - [ ] Terminal cỡ chữ **đủ lớn**, thư mục làm việc đúng
 - [ ] Bấm giờ thử **một lượt** — quá 7 phút thì **cắt §3.4 ca giới hạn**, **không** cắt phần kết quả và bốn giới hạn
 
-*Nguồn: `demo_ca.json` · `p9.json` · `nghiem_thu_A.json` · `cpu_vs_cuda.json`.*
+---
+
+## §9 — Nghiệm thu tầng demo
+
+`models/demo_nghiem_thu.py` chạy **3 lượt** toàn bộ chuỗi và so **8 artefact**: danh sách cảnh báo · các trace JSON · hai hình.
+
+> ✅ **TẤT ĐỊNH** — cả 3 lượt cho artefact giống hệt từng byte.
+
+⚠️ Phép so **không** đụng `demo/output_terminal.txt` — tệp đó chứa thời gian chạy nên luôn khác giữa hai lượt; so nó sẽ cho một kết quả *lệch giả*.
+
+**Còn lại một việc chỉ bạn làm được: bấm giờ khi diễn thử.** Con số ở §2 là thời gian **máy**; phần lớn 4–6 phút là thời gian **nói**. Quá 7 phút thì cắt **§3.4 ca giới hạn**, **không** cắt phần kết quả và bốn giới hạn.
+
+*Nguồn: `demo_ca.json` · `p9.json` · `nghiem_thu_A.json` · `cpu_vs_cuda.json` · `demo_nghiem_thu.json`.*

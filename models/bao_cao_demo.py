@@ -47,6 +47,8 @@ def main() -> int:
     p9 = json.loads((RA / "p9.json").read_text(encoding="utf-8"))
     nt = json.loads((RA / "nghiem_thu_A.json").read_text(encoding="utf-8"))
     cv = json.loads((RA / "cpu_vs_cuda.json").read_text(encoding="utf-8"))
+    nn = json.loads((RA / "demo_nghiem_thu.json").read_text(encoding="utf-8"))
+    tg = nn["thoi_gian_giay"]
     nd, N = d["ngay_demo"], d["N"]
     c, m = p9["muc"]["copula"], p9["muc"]["max_percentile"]
     b = p9["bootstrap"]["max_percentile"]
@@ -77,13 +79,24 @@ def main() -> int:
         "`DAT` là xong.", "",
         "Hai hình dùng trong buổi *(sinh bằng `python models/demo_hinh.py`)* nằm ở "
         "`demo/assets/` — mở sẵn ở một tab, đừng vẽ lại giữa buổi.", "",
-        "---", "", f"## §2 — Ba lệnh, tổng ~20 giây máy chạy", "",
-        "| # | Lệnh | Thời gian | Chứng minh điều gì |", "|---|---|---:|---|",
-        "| 1 | `python models/nghiem_thu_A.py` | ~7s | bundle **đúng là** policy đã xác nhận ở P9 |",
+        "---", "",
+        f"## §2 — Bốn lệnh, tổng **{so(sum(tg[k]['trung_vi'] for k in ('nghiem_thu_A', 'cham_alert_locked_replay', 'demo_chon_ca', 'demo_trace')), 1)} giây** máy chạy",
+        "",
+        f"*(Thời gian đo thật, trung vị {nn['n_lap']} lượt — `models/demo_nghiem_thu.py`. Đây là "
+        "thời gian **máy**; thời gian **nói** phải bấm giờ khi diễn thử.)*", "",
+        "| # | Lệnh | Đo được | Chứng minh điều gì |", "|---|---|---:|---|",
+        f"| 1 | `python models/nghiem_thu_A.py` | {so(tg['nghiem_thu_A']['trung_vi'], 1)}s | "
+        "bundle **đúng là** policy đã xác nhận ở P9 |",
         "| 2 | `python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.parquet "
-        "--che-do locked-replay --ra demo/alerts_p9_replay.csv` | ~7s | chấm lại và ra "
+        f"--che-do locked-replay --ra demo/alerts_p9_replay.csv` | "
+        f"{so(tg['cham_alert_locked_replay']['trung_vi'], 1)}s | chấm lại và ra "
         f"**{n_(nt['danh_sach_alert']['n_bundle'])}** cảnh báo |",
-        "| 3 | `python models/demo_chon_ca.py` | ~6s | lần vết một ngày cụ thể |", "",
+        f"| 3 | `python models/demo_chon_ca.py` | {so(tg['demo_chon_ca']['trung_vi'], 1)}s | "
+        "bảng một ngày cụ thể |",
+        f"| 4 | `python models/demo_trace.py --tu-demo-ca` | {so(tg['demo_trace']['trung_vi'], 1)}s | "
+        "lần vết một ô qua sáu tầng |", "",
+        f"*(`models/demo_hinh.py` — {so(tg['demo_hinh']['trung_vi'], 1)}s — chạy ở bước chuẩn bị, "
+        "không chạy trước mentor.)*", "",
         "⚠️ **Không mở cả tệp CSV** trước mentor — chỉ bảng tóm tắt và vài dòng đầu.", "",
         "---", "", "## §3 — Kịch bản, 4–6 phút", "",
         "### 0:00–0:40 — Mở đầu", "",
@@ -230,12 +243,24 @@ def main() -> int:
         f"{N}/ngày cố định trên cửa sổ test** — đổi `N` thì phải đo lại.", "",
         "---", "", "## §8 — Trước khi vào phòng", "",
         "- [ ] `python models/demo_chuan_bi.py` chạy sạch, có CUDA",
+        "- [ ] `python models/demo_nghiem_thu.py` báo **TẤT ĐỊNH**",
         "- [ ] `demo/output_terminal.txt` mở được *(bản dự phòng)*",
         "- [ ] `demo/bang_p9.md` mở sẵn ở một tab",
         "- [ ] Terminal cỡ chữ **đủ lớn**, thư mục làm việc đúng",
         "- [ ] Bấm giờ thử **một lượt** — quá 7 phút thì **cắt §3.4 ca giới hạn**, "
         "**không** cắt phần kết quả và bốn giới hạn", "",
-        f"*Nguồn: `demo_ca.json` · `p9.json` · `nghiem_thu_A.json` · `cpu_vs_cuda.json`.*", "",
+        "---", "", "## §9 — Nghiệm thu tầng demo", "",
+        f"`models/demo_nghiem_thu.py` chạy **{nn['n_lap']} lượt** toàn bộ chuỗi và so "
+        f"**{nn['artefact_theo_doi']} artefact**: danh sách cảnh báo · các trace JSON · hai hình.", "",
+        f"> {'✅ **TẤT ĐỊNH** — cả ' + str(nn['n_lap']) + ' lượt cho artefact giống hệt từng byte.' if nn['tat_dinh'] else '🔴 **LỆCH**: ' + ', '.join(nn['artefact_lech'])}",
+        "",
+        "⚠️ Phép so **không** đụng `demo/output_terminal.txt` — tệp đó chứa thời gian chạy nên "
+        "luôn khác giữa hai lượt; so nó sẽ cho một kết quả *lệch giả*.", "",
+        "**Còn lại một việc chỉ bạn làm được: bấm giờ khi diễn thử.** Con số ở §2 là thời gian "
+        "**máy**; phần lớn 4–6 phút là thời gian **nói**. Quá 7 phút thì cắt **§3.4 ca giới "
+        "hạn**, **không** cắt phần kết quả và bốn giới hạn.", "",
+        f"*Nguồn: `demo_ca.json` · `p9.json` · `nghiem_thu_A.json` · `cpu_vs_cuda.json` · "
+        f"`demo_nghiem_thu.json`.*", "",
     ]
 
     OUT.write_text("\n".join(L), encoding="utf-8")
