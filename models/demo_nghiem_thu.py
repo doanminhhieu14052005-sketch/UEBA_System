@@ -37,7 +37,7 @@ LENH = {
         "--vao", "demo/vao_test.parquet", "--ra", "demo/alerts_p9_replay.csv",
         "--che-do", "locked-replay"],
     "demo_chon_ca": ["models/demo_chon_ca.py"],
-    "demo_trace": ["models/demo_trace.py", "--tu-demo-ca"],
+    "demo_trace": ["models/demo_trace.py", "--tu-demo-ca", "--tat-ca"],
     "demo_hinh": ["models/demo_hinh.py"],
 }
 

@@ -121,7 +121,10 @@ def main() -> int:
         f"| 3 | `python models/demo_chon_ca.py` | {so(tg['demo_chon_ca']['trung_vi'], 1)}s | "
         "bảng một ngày cụ thể |",
         f"| 4 | `python models/demo_trace.py --tu-demo-ca` | {so(tg['demo_trace']['trung_vi'], 1)}s | "
-        "lần vết một ô qua sáu tầng |", "",
+        "lần vết **một** ô qua sáu tầng |", "",
+        "⚠️ Lệnh 4 mặc định in **một ca** *(~49 dòng)*. Ca giới hạn ở §3.4 xem bằng "
+        "`--ca FN_bi_cat`. Cờ `--tat-ca` in cả ba *(~147 dòng)* — **đừng dùng khi trình bày**: "
+        "5 màn hình cuộn là lúc console dễ vẽ lại vùng scrollback và bảng trông như bị lặp.", "",
         f"*(`models/demo_hinh.py` — {so(tg['demo_hinh']['trung_vi'], 1)}s — chạy ở bước chuẩn bị, "
         "không chạy trước mentor.)*", "",
         "⚠️ **Không mở cả tệp CSV** trước mentor — chỉ bảng tóm tắt và vài dòng đầu.", "",
@@ -198,7 +201,8 @@ def main() -> int:
         "sửa — **bất thường không đồng nghĩa với độc hại**. Một hệ thống UEBA xếp hạng mức bất "
         "thường; việc còn FP ở đầu bảng là **kết quả mong đợi của bài toán**, và đó chính là lý "
         "do phải đo bằng ngân sách chứ không bằng ngưỡng.\"*", "",
-        f"**Lựa chọn B — FN sát biên**: dùng luôn hạng {N+1} của bảng trên. Ngắn hơn, và nối "
+        f"**Lựa chọn B — FN sát biên** *(`python models/demo_trace.py --tu-demo-ca --ca FN_bi_cat`)*: "
+        f"dùng luôn hạng {N+1} của bảng trên. Ngắn hơn, và nối "
         "thẳng vào câu chuyện vừa kể.", "",
         "### 4:40–5:30 — Kết quả và giới hạn *(mở `demo/bang_p9.md` hoặc §13 của báo cáo)*", "",
         "| | `copula` *(nền)* | **A** |", "|---|---:|---:|",

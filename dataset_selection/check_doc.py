@@ -1293,6 +1293,33 @@ def checks_mentor(P9, EA, NT, CV, G0):
 
 
 
+# ══════════════════════════════════════════════════════════════════════════════════
+# chan_doan_fpr.json  ->  docs/CHAN-DOAN-FPR.md
+def checks_fpr(D):
+    b1, b2 = D["1_duong_cong_ngan_sach"], D["2_hieu_chuan_theo_so_chieu"]
+    b3, b4 = D["3_phan_vi_trong_user"], D["4_cau_truc_phu_thuoc"]
+    ck = [("FPR n_o", vn(D["co_mau"]["n_o"])),
+          ("FPR n_user", vn(D["co_mau"]["n_user"])),
+          ("FPR rho k va diem", so(b2["rho_k_va_diem_tho"], 4)),
+          ("FPR k alert", so(b2["k_trung_vi_cua_alert"], 0)),
+          ("FPR tp trong-user", so(b3["tp_trung_vi"], 4)),
+          ("FPR fp trong-user", so(b3["fp_trung_vi"], 4)),
+          ("FPR rho tho", so(b4["rho_tho_lech_va_fp"], 4)),
+          ("FPR rho lech-k", so(b4["rho_lech_va_so_cot_song"], 4)),
+          ("FPR rho k-fp", so(b4["rho_so_cot_song_va_fp"], 4))]
+    for x in b1["bang"]:
+        ck += [(f"FPR N={x['N']} alert", vn(x["n_alert"])),
+               (f"FPR N={x['N']} fp", vn(x["fp"])),
+               (f"FPR N={x['N']} precision", pct(x["precision"], 2))]
+    g = b1.get("diem_goi")
+    if g:
+        ck += [("FPR fp_giam", vn(g["fp_giam"])),
+               ("FPR fp_giam_ty_le", pct(g["fp_giam_ty_le"], 1)),
+               ("FPR precision_tang", so(g["precision_tang_diem"], 2))]
+    return ck
+
+
+
 CAP = [
     (DOCS / "CERT-R42.md", [HERE / "cert_r42_summary.json"], checks_cert),
     (DOCS / "Weaknesses.md", [HERE / "weakness_summary.json"], checks_weak),
@@ -1364,6 +1391,7 @@ CAP = [
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_mentor),
+    (DOCS / "CHAN-DOAN-FPR.md", [ROOT / "phase2-ueba" / "models" / "ket_qua" / "chan_doan_fpr.json"], checks_fpr),
     (DOCS / "DEMO.md",
      [ROOT / "phase2-ueba" / "models" / "ket_qua" / "demo_ca.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",

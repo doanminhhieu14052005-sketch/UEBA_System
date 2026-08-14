@@ -1,0 +1,298 @@
+{
+ "loai": "chan_doan_fpr__DEVELOPMENT__mo_ta",
+ "canh_bao": "Chay tren DEVELOPMENT voi diem OOF da co. Thuan chan doan: KHONG chon cau hinh, KHONG dat nguong moi, KHONG dung locked test.",
+ "co_mau": {
+  "n_o": 144416,
+  "n_duong": 581,
+  "n_am": 143835,
+  "n_user": 584,
+  "n_ngay": 410,
+  "n_cot": 42
+ },
+ "1_duong_cong_ngan_sach": {
+  "chinh_sach": "A = max(copula, vae), OOF 5 fold",
+  "bang": [
+   {
+    "N": 1,
+    "n_alert": 410,
+    "tp": 120,
+    "fp": 290,
+    "precision": 0.2926829268292683,
+    "fpr_co_dien": 0.002016199117043835,
+    "incident": [
+     39,
+     42
+    ],
+    "onset": [
+     25,
+     42
+    ]
+   },
+   {
+    "N": 2,
+    "n_alert": 820,
+    "tp": 218,
+    "fp": 602,
+    "precision": 0.2658536585365854,
+    "fpr_co_dien": 0.004185351270553065,
+    "incident": [
+     42,
+     42
+    ],
+    "onset": [
+     35,
+     42
+    ],
+    "fp_them_moi_tp_them": 3.183673469387755
+   },
+   {
+    "N": 3,
+    "n_alert": 1229,
+    "tp": 285,
+    "fp": 944,
+    "precision": 0.23189585028478438,
+    "fpr_co_dien": 0.006563075746515104,
+    "incident": [
+     42,
+     42
+    ],
+    "onset": [
+     35,
+     42
+    ],
+    "fp_them_moi_tp_them": 5.104477611940299
+   },
+   {
+    "N": 4,
+    "n_alert": 1636,
+    "tp": 333,
+    "fp": 1303,
+    "precision": 0.20354523227383864,
+    "fpr_co_dien": 0.009058991205200402,
+    "incident": [
+     42,
+     42
+    ],
+    "onset": [
+     36,
+     42
+    ],
+    "fp_them_moi_tp_them": 7.479166666666667
+   },
+   {
+    "N": 5,
+    "n_alert": 2043,
+    "tp": 373,
+    "fp": 1670,
+    "precision": 0.18257464512971122,
+    "fpr_co_dien": 0.011610525949873118,
+    "incident": [
+     42,
+     42
+    ],
+    "onset": [
+     37,
+     42
+    ],
+    "fp_them_moi_tp_them": 9.175
+   }
+  ],
+  "y_nghia": "Duoi top-N/ngay so alert la HANG SO theo cau tao. Nen FPR co dien (FP/tong am) chi chay trong mot dai rat hep va KHONG phai truc dieu khien duoc. Tang precision o CUNG N chi doi FP lay TP 1:1 — tai analyst khong doi. Cach DUY NHAT giam SO FP that su la giam N.",
+  "diem_goi": {
+   "N_hien_tai": 3,
+   "N_goi": 2,
+   "fp_giam": 342,
+   "fp_giam_ty_le": 0.3622881355932203,
+   "tp_mat": 67,
+   "precision_tang_diem": 3.3957808251801005,
+   "incident_khong_doi": true,
+   "onset_khong_doi": true,
+   "ghi_chu": "TP mat deu la NGAY LAP LAI cua incident da bat — incident recall va onset khong suy giam mot don vi nao."
+  }
+ },
+ "2_hieu_chuan_theo_so_chieu": {
+  "n_cot_toan_bo": 42,
+  "n_cot_song_trung_vi": 28,
+  "rho_k_va_diem_tho": 0.9842105263157893,
+  "p": 3.1778177848672564e-14,
+  "bang": [
+   {
+    "k": 23,
+    "n_o": 7766,
+    "diem_tho_trung_vi": 14.416599003531825
+   },
+   {
+    "k": 24,
+    "n_o": 16208,
+    "diem_tho_trung_vi": 11.790530394200097
+   },
+   {
+    "k": 26,
+    "n_o": 18670,
+    "diem_tho_trung_vi": 16.565221955080972
+   },
+   {
+    "k": 27,
+    "n_o": 25056,
+    "diem_tho_trung_vi": 15.948295026817085
+   },
+   {
+    "k": 28,
+    "n_o": 5349,
+    "diem_tho_trung_vi": 23.62300368483439
+   },
+   {
+    "k": 29,
+    "n_o": 4331,
+    "diem_tho_trung_vi": 21.805866285852037
+   },
+   {
+    "k": 30,
+    "n_o": 7620,
+    "diem_tho_trung_vi": 26.601651208590404
+   },
+   {
+    "k": 31,
+    "n_o": 4144,
+    "diem_tho_trung_vi": 32.08893536277476
+   },
+   {
+    "k": 32,
+    "n_o": 7061,
+    "diem_tho_trung_vi": 30.151922671922513
+   },
+   {
+    "k": 33,
+    "n_o": 5031,
+    "diem_tho_trung_vi": 37.46784139059744
+   },
+   {
+    "k": 34,
+    "n_o": 3944,
+    "diem_tho_trung_vi": 58.23868492815766
+   },
+   {
+    "k": 35,
+    "n_o": 3596,
+    "diem_tho_trung_vi": 44.495188882152206
+   },
+   {
+    "k": 36,
+    "n_o": 6107,
+    "diem_tho_trung_vi": 54.89421333309629
+   },
+   {
+    "k": 37,
+    "n_o": 1782,
+    "diem_tho_trung_vi": 63.728429164289395
+   },
+   {
+    "k": 38,
+    "n_o": 7140,
+    "diem_tho_trung_vi": 63.41528788136213
+   },
+   {
+    "k": 39,
+    "n_o": 6319,
+    "diem_tho_trung_vi": 64.7784318436043
+   },
+   {
+    "k": 40,
+    "n_o": 959,
+    "diem_tho_trung_vi": 69.71836508599876
+   },
+   {
+    "k": 41,
+    "n_o": 2705,
+    "diem_tho_trung_vi": 67.65173434520008
+   },
+   {
+    "k": 42,
+    "n_o": 10321,
+    "diem_tho_trung_vi": 71.74736150727196
+   }
+  ],
+  "k_trung_vi_cua_alert": 39.0,
+  "k_trung_vi_dan_so": 28.0,
+  "y_nghia": "Mahalanobis tinh tren DU cot, nhung mot user dien hinh chi co mot phan so cot thuc su bien thien. User nhieu chieu song duoc diem cao hon MOT CACH HE THONG, bat ke co bat thuong hay khong. `thu_hang_giua` chuyen sang phan vi TOAN CUC nen bao toan thu tu — khong sua duoc dieu do. Day la LOI HIEU CHUAN, khong phai phat hien ve hanh vi.",
+  "canh_bao_do": "`diem_tho` o day tinh IN-SAMPLE (fit toan dev roi cham chinh no) — chi dung de do HINH DANG cua quan he k <-> diem. KHONG duoc dung de so precision voi bat ky cau hinh OOF nao; do lac quan in-sample cua `copula` da do duoc la +0,65 diem."
+ },
+ "3_phan_vi_trong_user": {
+  "tp_trung_vi": 0.9646464646464646,
+  "fp_trung_vi": 0.9765625,
+  "fp_duoi_0_50_ty_le": 0.022245762711864406,
+  "loc_theo_q": [
+   {
+    "q": 0.8,
+    "n_alert": 1119,
+    "tp": 273,
+    "precision": 0.24396782841823056,
+    "tp_mat": 12
+   },
+   {
+    "q": 0.9,
+    "n_alert": 973,
+    "tp": 236,
+    "precision": 0.24254881808838644,
+    "tp_mat": 49
+   },
+   {
+    "q": 0.95,
+    "n_alert": 788,
+    "tp": 175,
+    "precision": 0.22208121827411167,
+    "tp_mat": 110
+   },
+   {
+    "q": 0.98,
+    "n_alert": 533,
+    "tp": 95,
+    "precision": 0.17823639774859287,
+    "tp_mat": 190
+   }
+  ],
+  "precision_nen": 0.23189585028478438,
+  "ket_luan": "BAC BO phien ban don gian cua gia thuyet. FP con CUC DOAN HON TP so voi chinh lich su cua ho. Ly do: tang feature DA ca nhan hoa tung cot, nen lay phan vi trong-user cua mot diem von da ca nhan la mot phep gan don dieu lap lai — khong them thong tin."
+ },
+ "4_cau_truc_phu_thuoc": {
+  "n_user_lanh": 519,
+  "rho_tho_lech_va_fp": -0.7215404092894333,
+  "p_tho": 1.3854228131822202e-84,
+  "rho_lech_va_so_cot_song": -0.984945820165896,
+  "rho_so_cot_song_va_fp": 0.7450214903272628,
+  "p_k_fp": 5.738842892233834e-93,
+  "sau_khi_kiem_soat_k": [
+   {
+    "k": 26,
+    "n_user": 73,
+    "rho": 0.20134681656420733,
+    "p": 0.08760709932784605
+   },
+   {
+    "k": 27,
+    "n_user": 96,
+    "rho": 0.3182529815917111,
+    "p": 0.0015778503160191327
+   },
+   {
+    "k": 30,
+    "n_user": 29,
+    "rho": 0.5284981975632331,
+    "p": 0.0032066519127774244
+   },
+   {
+    "k": 32,
+    "n_user": 27,
+    "rho": -0.11121087273350909,
+    "p": 0.5807821987316787
+   },
+   {
+    "k": 42,
+    "n_user": 30,
+    "rho": 0.24496607115651134,
+    "p": 0.1919927902673153
+   }
+  ],
+  "ket_luan": "Tuong quan THO nguoc chieu gia thuyet, NHUNG `lech` tuong quan gan hoan toan voi SO COT SONG — no do MUC DO SUY BIEN chu khong do cau truc. Kiem soat theo so cot song thi dau DOI NGUOC sang duong o mot so nhom. Nghich ly Simpson. Ket luan dung: co che CO THAT nhung YEU va KHONG NHAT QUAN; yeu to manh hon nhieu la SO COT SONG."
+ }
+}

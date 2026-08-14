@@ -168,7 +168,7 @@ def test_chay_lai_cho_json_giong_het(tmp_path):
     hai cot cung |gia tri| thi hai lan chay chon ra hai cot khac nhau."""
     import hashlib
     truoc = {f.name: hashlib.md5(f.read_bytes()).hexdigest() for f in sorted(TRACE.glob("*.json"))}
-    r = subprocess.run([sys.executable, str(GOC / "models" / "demo_trace.py"), "--tu-demo-ca"],
+    r = subprocess.run([sys.executable, str(GOC / "models" / "demo_trace.py"), "--tu-demo-ca", "--tat-ca"],
                        cwd=GOC, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=3600)
     assert r.returncode == 0, r.stdout + r.stderr

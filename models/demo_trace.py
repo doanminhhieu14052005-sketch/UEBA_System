@@ -286,7 +286,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--user")
     ap.add_argument("--ngay")
-    ap.add_argument("--tu-demo-ca", action="store_true")
+    ap.add_argument("--tu-demo-ca", action="store_true",
+                    help="lan vet ca CHINH cua demo_ca.json (mac dinh: chi 1 ca)")
+    # ⚠️ MAC DINH CHI MOT CA. Ba ca la ~140 dong = 5 man hinh cuon tren console 80x30, va
+    #    cuon nhieu la luc terminal ve lai vung scrollback -> nguoi dung thay bang "bi lap".
+    #    Demo chi can MOT ca o phut 1:40-3:40; ca gioi han xem rieng bang `--ca`.
+    ap.add_argument("--ca", choices=["TP_hang1", "FN_bi_cat", "FP_diem_cao_nhat"],
+                    default="TP_hang1", help="chon ca khi dung --tu-demo-ca")
+    ap.add_argument("--tat-ca", action="store_true", help="in ca ba ca (output dai)")
     a = ap.parse_args()
 
     cf, s, mc, df, Xdf = _nap()
@@ -299,6 +306,8 @@ def main() -> int:
         ca = [(nd["bang_top"][0], "TP_hang1"), (nd["bang_top"][d["N"]], "FN_bi_cat"),
               (d["chin_ca"]["FP"]["diem_cao_nhat"], "FP_diem_cao_nhat")]
         ds = [(x["user"], x["ngay"], t) for x, t in ca]
+        if not a.tat_ca:
+            ds = [x for x in ds if x[2] == a.ca]
     else:
         if not (a.user and a.ngay):
             raise SystemExit(" can --user va --ngay, hoac --tu-demo-ca")

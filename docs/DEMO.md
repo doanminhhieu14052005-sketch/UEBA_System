@@ -50,18 +50,20 @@ Hai hình dùng trong buổi *(sinh bằng `python models/demo_hinh.py`)* nằm 
 
 ---
 
-## §2 — Bốn lệnh, tổng **26,6 giây** máy chạy
+## §2 — Bốn lệnh, tổng **29,6 giây** máy chạy
 
 *(Thời gian đo thật, trung vị 3 lượt — `models/demo_nghiem_thu.py`. Đây là thời gian **máy**; thời gian **nói** phải bấm giờ khi diễn thử.)*
 
 | # | Lệnh | Đo được | Chứng minh điều gì |
 |---|---|---:|---|
-| 1 | `python models/nghiem_thu_A.py` | 6,8s | bundle **đúng là** policy đã xác nhận ở P9 |
-| 2 | `python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.parquet --che-do locked-replay --ra demo/alerts_p9_replay.csv` | 6,4s | chấm lại và ra **820** cảnh báo |
-| 3 | `python models/demo_chon_ca.py` | 5,2s | bảng một ngày cụ thể |
-| 4 | `python models/demo_trace.py --tu-demo-ca` | 8,3s | lần vết một ô qua sáu tầng |
+| 1 | `python models/nghiem_thu_A.py` | 7,2s | bundle **đúng là** policy đã xác nhận ở P9 |
+| 2 | `python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.parquet --che-do locked-replay --ra demo/alerts_p9_replay.csv` | 7,0s | chấm lại và ra **820** cảnh báo |
+| 3 | `python models/demo_chon_ca.py` | 5,8s | bảng một ngày cụ thể |
+| 4 | `python models/demo_trace.py --tu-demo-ca` | 9,5s | lần vết **một** ô qua sáu tầng |
 
-*(`models/demo_hinh.py` — 0,9s — chạy ở bước chuẩn bị, không chạy trước mentor.)*
+⚠️ Lệnh 4 mặc định in **một ca** *(~49 dòng)*. Ca giới hạn ở §3.4 xem bằng `--ca FN_bi_cat`. Cờ `--tat-ca` in cả ba *(~147 dòng)* — **đừng dùng khi trình bày**: 5 màn hình cuộn là lúc console dễ vẽ lại vùng scrollback và bảng trông như bị lặp.
+
+*(`models/demo_hinh.py` — 1,4s — chạy ở bước chuẩn bị, không chạy trước mentor.)*
 
 ⚠️ **Không mở cả tệp CSV** trước mentor — chỉ bảng tóm tắt và vài dòng đầu.
 
@@ -127,7 +129,7 @@ Chỉ vào ba dòng `bit-exact True`:
 
 > *"Ô bất thường nhất trong ngày hôm đó không phải là tấn công. Đây không phải lỗi cần sửa — **bất thường không đồng nghĩa với độc hại**. Một hệ thống UEBA xếp hạng mức bất thường; việc còn FP ở đầu bảng là **kết quả mong đợi của bài toán**, và đó chính là lý do phải đo bằng ngân sách chứ không bằng ngưỡng."*
 
-**Lựa chọn B — FN sát biên**: dùng luôn hạng 3 của bảng trên. Ngắn hơn, và nối thẳng vào câu chuyện vừa kể.
+**Lựa chọn B — FN sát biên** *(`python models/demo_trace.py --tu-demo-ca --ca FN_bi_cat`)*: dùng luôn hạng 3 của bảng trên. Ngắn hơn, và nối thẳng vào câu chuyện vừa kể.
 
 ### 4:40–5:30 — Kết quả và giới hạn *(mở `demo/bang_p9.md` hoặc §13 của báo cáo)*
 
@@ -215,7 +217,7 @@ Bundle nhận một feature store cùng schema và chạy. Nhưng **chưa** tr�
 
 ## §9 — Nghiệm thu tầng demo
 
-`models/demo_nghiem_thu.py` chạy **3 lượt** toàn bộ chuỗi và so **8 artefact**: danh sách cảnh báo · các trace JSON · hai hình.
+`models/demo_nghiem_thu.py` chạy **3 lượt** toàn bộ chuỗi và so **7 artefact**: danh sách cảnh báo · các trace JSON · hai hình.
 
 > ✅ **TẤT ĐỊNH** — cả 3 lượt cho artefact giống hệt từng byte.
 
