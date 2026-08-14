@@ -1265,6 +1265,28 @@ def checks_demo(D, P9, NT, CV, NN):
 
 
 
+def checks_mentor(P9, EA, NT, CV, G0):
+    """Ban rut gon — chi canh cac dai luong no THUC SU chua.
+
+    ⚠️ Loc theo tien to thay vi ep giong `checks_p9`: ban rut gon khong co bang bon lan, khong
+       co so CPU/CUDA, khong co so cong G0. Ep giong nhau se sinh CANH BAO GIA, ma canh bao
+       gia lam nguoi ta quen bo qua cong.
+    """
+    bo = ("EA lan", "EA fp_", "EA giai doan", "EA n_alert", "CV ", "G0 ", "NT ")
+    ck = [(l, v) for l, v in checks_p9(P9, EA, NT, CV, G0) if not l.startswith(bo)]
+    # ── bang KB cua P9: mau so SUY DUOC tu `recall_kich_ban` (so huu ti) ──
+    from fractions import Fraction
+    for ten, m in (("copula", P9["muc"]["copula"]), ("A", P9["muc"]["max_percentile"])):
+        for k, v in m["recall_kich_ban"].items():
+            f = Fraction(v).limit_denominator(400)
+            ck.append((f"MENTOR KB{k} {ten}", f"{f.numerator}/{f.denominator}"))
+    for ten, m in (("copula", P9["muc"]["copula"]), ("vae", P9["muc"]["vae"]),
+                   ("A", P9["muc"]["max_percentile"])):
+        ck += [(f"MENTOR {ten} tp", str(m["tp"])), (f"MENTOR {ten} fp", str(m["fp"]))]
+    return ck
+
+
+
 CAP = [
     (DOCS / "CERT-R42.md", [HERE / "cert_r42_summary.json"], checks_cert),
     (DOCS / "Weaknesses.md", [HERE / "weakness_summary.json"], checks_weak),
@@ -1309,7 +1331,7 @@ CAP = [
     # ⚠️ THEM 2026-08-14. `BAO-CAO-PHASE2.md` la tai lieu trinh mentor va truoc do nam
     #    NGOAI cong — dung lo hong da bit cho `REPORT.md`. Ba tep con lai duoc sinh tu
     #    JSON; cong o day bat truong hop tai lieu CU (bo sinh doi, chua chay lai).
-    (ROOT / "phase2-ueba" / "report" / "BAO-CAO-PHASE2.md",
+    (ROOT / "phase2-ueba" / "report" / "Report_1.md",
      [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
@@ -1327,6 +1349,15 @@ CAP = [
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_ban_giao),
+    # ⚠️ THEM 2026-08-14. Bao cao tach lam hai: `Report_1.md` (ky thuat day du) va
+    #    `BAO-CAO-MENTOR.md` (ban rut gon de trinh bay). CA HAI deu phai nam trong cong —
+    #    ban rut gon la ban se DOC TO TRUOC MENTOR nen no cang khong duoc lech.
+    (ROOT / "phase2-ueba" / "report" / "BAO-CAO-MENTOR.md",
+     [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_mentor),
     (DOCS / "DEMO.md",
      [ROOT / "phase2-ueba" / "models" / "ket_qua" / "demo_ca.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
@@ -1339,8 +1370,13 @@ CAP = [
 def kiem(doc: Path, jsns: list[Path], builder) -> tuple[int, int]:
     print(f"\n{'='*70}\n{doc.name}  <-  {', '.join(j.name for j in jsns)}\n{'='*70}")
     if not doc.exists():
-        print(f"  BO QUA — chua co {doc}")
-        return 0, 0
+        # ⚠️ ⚠️ TRUOC DAY tra (0, 0) = "bo qua, khong van de". Khi `BAO-CAO-PHASE2.md` doi ten
+        #    thanh `Report_1.md`, cong IM LANG bo 29 phep kiem (1.372 -> 1.343) va van bao
+        #    "TAT CA KHOP" o cac tai lieu con lai. Mot cong im lang te hon khong co cong.
+        print(f"  🔴 THIEU TAI LIEU: {doc}")
+        print("     Tai lieu nam trong CAP ma khong ton tai — co the da doi ten hoac bi xoa.")
+        print("     Sua duong dan trong CAP, DUNG de no im lang roi mat phep kiem.")
+        return 0, 1
     thieu = [j for j in jsns if not j.exists()]
     if thieu:
         for j in thieu:

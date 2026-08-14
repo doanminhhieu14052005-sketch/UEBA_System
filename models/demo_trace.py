@@ -261,7 +261,7 @@ def _in(r: dict) -> None:
     print(f"\nTẦNG 3 — vị trí trong ngày")
     print(f"  hang {t23['hang_trong_ngay']}/{t23['n_o_trong_ngay']}  ·  ngan sach N={t23['N']}")
     print(f"  diem vi tri N+1 {t23['diem_vi_tri_N+1']:.6f}  ·  margin {t23['margin']:+.6f}")
-    print(f"  ⇒ {' ĐƯỢC PHÁT' if t23['duoc_phat'] else '🔴 KHÔNG được phát'}")
+    print(f"  ⇒ {' ĐƯỢC PHÁT' if t23['duoc_phat'] else ' KHÔNG được phát'}")
     g = r["tang4_dong_gop"]["copula"]
     print(f"\nTẦNG 4 — đóng góp vào điểm bất thường  (copula, Mahalanobis {g['diem_tho']:.1f})")
     print(f"  dương {g['tong_duong']:+.1f} · âm {g['tong_am']:+.1f} · "
