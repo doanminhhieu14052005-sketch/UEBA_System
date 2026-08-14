@@ -1,0 +1,87 @@
+{
+ "loai": "g0_tinh_tat_dinh_vae__khong_nhan",
+ "canh_bao": "`diem()` rut randn_like L=16 lan/dong tu RNG toan cuc; manual_seed chi goi trong `fit`. Ba tieu chi nghiem thu cua bundle deu gia dinh `diem` tat dinh — no khong phai.",
+ "n_o": 144416,
+ "tran_ngay": 3,
+ "cuda": true,
+ "vae": {
+  "seed": 1,
+  "epochs": 1000,
+  "L": 16,
+  "thiet_bi": "cuda"
+ },
+ "phep": {
+  "1_goi_lai_lan_2": {
+   "bit_exact": false,
+   "max_lech_tho": 52.287445068359375,
+   "spearman": 0.990119072221976,
+   "alert_chong_lan": 0.9869812855980472,
+   "n_alert": [
+    1229,
+    1229
+   ],
+   "ghi_chu": "cung X, cung thu tu, cung lo"
+  },
+  "2_dao_thu_tu_dong": {
+   "bit_exact": false,
+   "max_lech_tho": 58.688232421875,
+   "spearman": 0.9902183594995483,
+   "alert_chong_lan": 0.9910496338486574,
+   "n_alert": [
+    1229,
+    1229
+   ],
+   "ghi_chu": "dao dong roi dua ve vi tri cu"
+  },
+  "3_doi_co_lo": {
+   "bit_exact": false,
+   "max_lech_tho": 62.311798095703125,
+   "spearman": 0.9901611563101095,
+   "alert_chong_lan": 0.9877949552481693,
+   "n_alert": [
+    1229,
+    1229
+   ],
+   "ghi_chu": "lo 5000 thay vi 8192"
+  },
+  "4_cham_tung_ngay_rieng": {
+   "bit_exact": false,
+   "max_lech_tho": 46.54085731506348,
+   "spearman": 0.990149165982699,
+   "alert_chong_lan": 0.9886086248982913,
+   "n_alert": [
+    1229,
+    1229
+   ],
+   "ghi_chu": "cham tung ngay mot — dung hinh dang chay online"
+  },
+  "5_SUA_khoi_phuc_RNG_state": {
+   "bit_exact": true,
+   "max_lech_tho": 0.0,
+   "spearman": 1.0,
+   "alert_chong_lan": 1.0,
+   "n_alert": [
+    1229,
+    1229
+   ],
+   "ghi_chu": "luu get_rng_state truoc khi cham, khoi phuc, cham lai"
+  },
+  "6_SUA_manual_seed_co_dinh": {
+   "bit_exact_giua_hai_lan": true,
+   "max_lech_tho_giua_hai_lan": 0.0,
+   "so_voi_ban_goc": {
+    "max_lech_tho": 54.048095703125,
+    "spearman": 0.990289868185041,
+    "alert_chong_lan": 0.9869812855980472
+   },
+   "ghi_chu": "manual_seed truoc moi lan cham -> tat dinh GIUA CAC LAN GOI, nhung la mot CHUOI MAU KHAC nen KHONG tai dung duoc P9."
+  }
+ },
+ "ket_luan": {
+  "diem_tat_dinh": false,
+  "khoi_phuc_rng_dat_bit_exact": true,
+  "manual_seed_tat_dinh_giua_cac_lan": true,
+  "thiet_ke_bat_buoc": "locked-replay: bundle phai luu TRANG THAI RNG bat ngay truoc tung `diem`, va cham voi CUNG thu tu dong + CUNG co lo. Che do van hanh: manual_seed theo NGAY + sap user trong ngay -> bat bien lo, nhung la chuoi mau KHAC nen P9 KHONG xac nhan che do do.",
+  "cpu_khong_tai_dung_duoc_P9": "randn_like tren CUDA dung RNG cua CUDA; CPU co chuoi khac. Bundle CAN CUDA de locked-replay. Tren CPU van chay va van tat dinh, nhung cho danh sach alert KHAC."
+ }
+}

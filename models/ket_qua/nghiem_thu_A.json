@@ -1,0 +1,42 @@
+{
+ "loai": "nghiem_thu_bundle_A__khong_nhan",
+ "phien_ban_bundle": "1.0.0",
+ "hash_dang_ky_p9": "df85715e80a932469e7dec757ba943a77ff0f61fe9cd03c7c6d4e5f31eede3a4",
+ "sha256sums_khop": true,
+ "tep_lech": [],
+ "muc": {
+  "copula": {
+   "bit_exact": true,
+   "n_o_lech": 0,
+   "max_lech": 0.0,
+   "md5_goc": "4da52e19002bfda1",
+   "md5_bundle": "4da52e19002bfda1",
+   "md5_khop": true
+  },
+  "vae": {
+   "bit_exact": true,
+   "n_o_lech": 0,
+   "max_lech": 0.0,
+   "md5_goc": "eb303ce68df08a2f",
+   "md5_bundle": "eb303ce68df08a2f",
+   "md5_khop": true
+  },
+  "max_percentile": {
+   "bit_exact": true,
+   "n_o_lech": 0,
+   "max_lech": 0.0,
+   "md5_goc": "f6701b448563f868",
+   "md5_bundle": "f6701b448563f868",
+   "md5_khop": true
+  }
+ },
+ "danh_sach_alert": {
+  "N": 2,
+  "n_goc": 820,
+  "n_bundle": 820,
+  "giong_het": true,
+  "chong_lan": 1.0
+ },
+ "dat": true,
+ "ket_luan": "DAT — bundle la ban tai dung DUNG chinh sach da duoc P9 xac nhan."
+}

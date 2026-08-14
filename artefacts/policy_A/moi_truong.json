@@ -1,0 +1,27 @@
+{
+ "python": "3.10.19",
+ "torch": "2.5.1+cu121",
+ "cuda": "12.1",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "numpy": "1.26.4",
+ "pandas": "2.1.0",
+ "git_commit": "582defc5e849533a3e24ead9f4ba8a9f50466ba2",
+ "source_hashes": {
+  "models/p9_cham.py": "f4e88bd019cd64d1",
+  "models/p9_cham_diem.py": "e56960765f5b2cb5",
+  "ueba/hop_nhat.py": "e2f25d81a50699c6",
+  "ueba/store.py": "fb1be23d5464cb32",
+  "ueba/preprocess.py": "148043ba338ac6fb",
+  "ueba/metrics.py": "311a6b1ff127b320",
+  "ueba/danh_gia.py": "268d7e625182709b",
+  "ueba/phan_chung.py": "2cc7e9b59b3f418f",
+  "ueba/config.py": "8614056ba81d4f91",
+  "ueba/panel.py": "7e0348d8a64a900a",
+  "ueba/models/co_ban.py": "24def41031e02da0",
+  "ueba/models/cdf.py": "54c07554dd782d5d",
+  "ueba/models/tai_tao.py": "fe14a3cb7fe7991c",
+  "features/feature_manifest.csv": "d82536a4a31b05c3",
+  "features/tien_xu_ly.json": "608782a4360b74ed"
+ },
+ "he_dieu_hanh": "Windows-10-10.0.22631-SP0"
+}

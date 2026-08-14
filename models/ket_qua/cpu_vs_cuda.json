@@ -1,0 +1,12 @@
+{
+ "che_do": "ty-le-ngay",
+ "n_o": 96915,
+ "n_ngay": 411,
+ "n_alert_cuda": 923,
+ "n_alert_cpu": 923,
+ "chong_lan": 0.9924160346695557,
+ "chi_cuda": 7,
+ "chi_cpu": 7,
+ "max_lech_p_max": NaN,
+ "vi_sao": "randn_like tren CUDA dung RNG cua CUDA; CPU co chuoi mau khac. Vi the CPU KHONG tai dung duoc P9 bit-exact, du no van TAT DINH tren CPU."
+}
