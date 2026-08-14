@@ -17,3 +17,6 @@ _*.py
 # Chuoi bam chi co nghia neu lich su cua no truy nguoc duoc.
 !models/ket_qua/*.json
 !models/ket_qua/*.jsonl
+
+# ── Dau vao demo: 13 MB, sinh lai bang `models/demo_chuan_bi.py` trong 10 giay
+demo/vao_test.parquet

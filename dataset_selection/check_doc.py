@@ -1224,6 +1224,40 @@ def checks_ban_giao(P9, EA, NT, CV, G0):
     return [(l, v) for l, v in checks_p9(P9, EA, NT, CV, G0) if not l.startswith(bo)]
 
 
+# ══════════════════════════════════════════════════════════════════════════════════
+# demo_ca.json + p9.json + nghiem_thu_A.json + cpu_vs_cuda.json  ->  docs/DEMO.md
+#
+# ⚠️ `DEMO.md` sinh tu dong nen cong nay khong bat duoc "go tay" o do. Thu no bat la
+#    **tai lieu CU** — bo sinh doi ma tai lieu chua chay lai. Voi mot tep se duoc DOC TO
+#    TRUOC MENTOR thi do la che do hong dang canh nhat.
+def checks_demo(D, P9, NT, CV):
+    nd, N = D["ngay_demo"], D["N"]
+    m = P9["muc"]["max_percentile"]
+    ck = [
+        ("DEMO ngay", nd["ngay"]),
+        ("DEMO n_o trong ngay", vn(nd["n_o"])),
+        ("DEMO n_o_duong", str(nd["n_o_duong"])),
+        ("DEMO chenh N va N+1", so(nd["chenh_hang_N_va_N+1"], 6)),
+        ("DEMO tp copula don", f"{nd['tp_copula_don']}/{N}"),
+        ("DEMO n_alert bundle", vn(NT["danh_sach_alert"]["n_bundle"])),
+        ("DEMO cpu chong lan", pct(CV["chong_lan"], 2)),
+        ("DEMO A precision", pct(m["precision"], 2)),
+        ("DEMO A macro", pct(m["macro_recall"], 2)),
+    ]
+    # ⚠️ Moi o cua bang "ngay demo" phai xuat hien — day la bang se duoc chieu len man hinh.
+    for x in nd["bang_top"][:3]:
+        ck += [(f"DEMO hang {x['hang_trong_ngay']} user", x["user"]),
+               (f"DEMO hang {x['hang_trong_ngay']} p_max", so(x["p_max"], 4))]
+    for x in nd["o_duong_trong_ngay"]:
+        ck += [(f"DEMO {x['user']} hang copula", str(x["hang_neu_copula_don"])),
+               (f"DEMO {x['user']} hang A", str(x["hang_trong_ngay"]))]
+    fp = D["chin_ca"]["FP"]["diem_cao_nhat"]
+    ck += [("DEMO ca FP user", fp["user"]), ("DEMO ca FP ngay", fp["ngay"]),
+           ("DEMO ca FP p_max", so(fp["p_max"], 4))]
+    return ck
+
+
+
 CAP = [
     (DOCS / "CERT-R42.md", [HERE / "cert_r42_summary.json"], checks_cert),
     (DOCS / "Weaknesses.md", [HERE / "weakness_summary.json"], checks_weak),
@@ -1286,6 +1320,11 @@ CAP = [
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_ban_giao),
+    (DOCS / "DEMO.md",
+     [ROOT / "phase2-ueba" / "models" / "ket_qua" / "demo_ca.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json"], checks_demo),
 ]
 
 
