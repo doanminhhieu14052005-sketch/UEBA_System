@@ -1711,6 +1711,50 @@ ground truth có thể không bao phủ mọi hành vi đáng ngờ.
 **False negative:** chỉ ra ngày độc hại vì sao không lọt ngân sách: score thấp ở cả hai, một model kéo xuống
 hay có nhiều user cạnh tranh hơn trong ngày.
 
+### 18.5. Tài sản demo đã dựng
+
+Hướng dẫn thao tác đầy đủ ở [`docs/DEMO.md`](../docs/DEMO.md) — sinh tự động, chỉ chứa lệnh và điểm cần
+nói, không lặp lại nội dung báo cáo này.
+
+Ba lệnh, thời gian đo thật: `nghiem_thu_A.py` 7,1 giây · `cham_alert.py --che-do locked-replay` 6,9 giây ·
+`demo_chon_ca.py` 5,9 giây. Không lệnh nào phải huấn luyện lại, nên demo chạy trực tiếp được mà vẫn giữ
+nguyên nguyên tắc không chạy GPU nặng trước mentor. `models/demo_chuan_bi.py` sinh sẵn `demo/` gồm đầu vào,
+danh sách cảnh báo, **bản lưu output của cả ba lệnh** và bảng kết quả ngắn; đó là phương án dự phòng khi
+môi trường gặp lỗi.
+
+`models/demo_trace.py` lần vết một ô qua sáu tầng: hành vi đã tổng hợp trong ngày, feature theo họ, điểm
+từng model, vị trí trong ngày, đóng góp vào điểm bất thường, và cuối cùng mới đến nhãn. Thứ tự này được
+cưỡng chế bằng cấu trúc chương trình chứ không bằng quy ước: các hàm chấm không nhận `y_event`, và có test
+dùng `ast` kiểm điều đó trên cây cú pháp.
+
+Phân rã điểm Copula là dạng toàn phương `sum_j D_j (prec D)_j`, cộng lại đúng bằng Mahalanobis với sai số
+dưới `1e-9`, và phân vị tính lại từ điểm thô trùng khít giá trị đã lưu trong `p9__test.npz`. Phép kiểm thứ
+hai mới là phép kiểm thật: một phân rã có thể tự nhất quán mà vẫn đang giải thích một mô hình khác với mô
+hình đã phát ra cảnh báo. Phần VAE gộp qua cả năm seed, bỏ số hạng `0,5·logvar` vì nó hằng số theo dòng nên
+không giải thích được vì sao ô này điểm cao, và ghi rõ rằng đóng góp theo cột sống trong không gian NLL nên
+không cộng tuyến tính lên trung bình phân vị.
+
+### 18.6. Hai hình
+
+`models/demo_hinh.py` sinh hai hình vào `demo/assets/`, mọi con số lấy từ JSON.
+
+![các chặng đã đo và kết quả từng chặng](../demo/assets/hinh1_cac_chang.png)
+
+Hình thứ nhất cố ý **không** vẽ thành một phễu thu hẹp đơn điệu. Lịch sử thật không phải một đường đi lên:
+ba lần mở rộng họ mô hình đều cho kết quả âm, và thứ duy nhất mua được gì là một phép gộp. Mỗi chặng vì vậy
+mang nhãn kết quả âm hay dương ngay trên hình; nếu bỏ nhãn đó, hình sẽ kể một câu chuyện tiến bộ đều đặn mà
+dự án không hề có.
+
+![cơ chế top-N mỗi ngày](../demo/assets/hinh2_top_n_ngay.png)
+
+Hình thứ hai dùng chấm chứ không dùng cột. Điểm `p_max` nằm trong dải rất hẹp nên trục x phải phóng to;
+một biểu đồ cột cắt trục gốc sẽ nói dối bằng diện tích, còn chấm thì không ngụ ý diện tích tính từ 0.
+
+Ngày 2010-07-15 được chọn theo đúng quy tắc đã đăng ký trước — ngày của ca true positive điểm cao nhất —
+chứ không chọn bằng mắt. Nó **không** phải ngày policy A thắng đẹp nhất: trong ngày đó cả Copula đơn lẫn A
+đều bắt 2/2. Thứ A đổi là thứ hạng của năm ô dương: 1→1 · 6→2 · 2→3 · 28→8 · 46→11.
+Đó chính là kết luận đã ghi trong caveat bắt buộc số 3, và ở đây mentor nhìn thấy nó thay vì nghe nói.
+
 ### 18.4. Những gì không cần làm
 
 - Không cần xây UI lớn chỉ để demo nghiên cứu.

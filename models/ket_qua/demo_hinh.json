@@ -1,0 +1,20 @@
+{
+ "hinh1": {
+  "tep": "hinh1_cac_chang.png",
+  "n_p7": 80,
+  "n_mo_hinh": 8,
+  "n_ung_vien_gd4": 56,
+  "n_qua_cong_1": 27
+ },
+ "hinh2": {
+  "tep": "hinh2_top_n_ngay.png",
+  "ngay": "2010-07-15",
+  "n_o": 393,
+  "N": 2
+ },
+ "bang_mau": {
+  "xanh": "#2a78d6",
+  "cam": "#eb6834",
+  "da_validate": "6/6 check che do sang, CVD dE 24,7 (nguong 8)"
+ }
+}

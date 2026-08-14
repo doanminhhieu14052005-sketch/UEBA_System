@@ -75,6 +75,8 @@ def main() -> int:
         "bố.** `demo_chuan_bi.py` tự dừng nếu không thấy CUDA.", "",
         "**Kiểm nhanh 30 giây trước khi vào phòng**: chạy `python models/nghiem_thu_A.py`, thấy "
         "`DAT` là xong.", "",
+        "Hai hình dùng trong buổi *(sinh bằng `python models/demo_hinh.py`)* nằm ở "
+        "`demo/assets/` — mở sẵn ở một tab, đừng vẽ lại giữa buổi.", "",
         "---", "", f"## §2 — Ba lệnh, tổng ~20 giây máy chạy", "",
         "| # | Lệnh | Thời gian | Chứng minh điều gì |", "|---|---|---:|---|",
         "| 1 | `python models/nghiem_thu_A.py` | ~7s | bundle **đúng là** policy đã xác nhận ở P9 |",
@@ -114,6 +116,7 @@ def main() -> int:
         L += [f"| {x['hang_trong_ngay']} | `{x['user']}` | {x['role']} | {so(x['p_max'], 4)} | "
               f"`{x['model_quyet_dinh']}` | {ten(x)} | {co} |"]
     L += [
+        "", "![cơ chế top-N/ngày](../demo/assets/hinh2_top_n_ngay.png)", "",
         "", "**Ba điều phải nói, theo đúng thứ tự này:**", "",
         f"1. **Hai model đều đóng góp.** Hạng 1 do `copula` quyết định, hạng 2 do `vae`. Đây là "
         "lý do dùng cả hai chứ không dùng một — và nó nhìn thấy được trong **một ngày**, không "
@@ -210,6 +213,7 @@ def main() -> int:
         "được gì là một **phép gộp**, không phải một mô hình mới. Ràng buộc nằm ở **đặc trưng**, "
         "không ở **mô hình** — và đó là lý do việc kế tiếp là nhánh onset-only, không phải thêm "
         "model.", "",
+        "![các chặng đã đo](../demo/assets/hinh1_cac_chang.png)", "",
         "***\"Precision hơn 20% thì thấp quá?\"***", "",
         f"Nền của bài toán là **0,40%**, và trần \"đoán chân dung\" trên tập này là **13,17%**. "
         f"**{pc(m['precision'])}%** là **trên** trần đó. Con số tuyệt đối thấp vì đây là bài toán "

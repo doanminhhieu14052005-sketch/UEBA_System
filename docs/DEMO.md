@@ -22,6 +22,8 @@ Sinh `demo/`: đầu vào · `alerts_p9_replay.csv` · **bản lưu output của
 
 **Kiểm nhanh 30 giây trước khi vào phòng**: chạy `python models/nghiem_thu_A.py`, thấy `DAT` là xong.
 
+Hai hình dùng trong buổi *(sinh bằng `python models/demo_hinh.py`)* nằm ở `demo/assets/` — mở sẵn ở một tab, đừng vẽ lại giữa buổi.
+
 ---
 
 ## §2 — Ba lệnh, tổng ~20 giây máy chạy
@@ -68,6 +70,9 @@ Chỉ vào ba dòng `bit-exact True`:
 | 4 | `RKD0604` | Salesman | 0,9988 | `vae` | *không có nhãn độc hại* |  |
 | 5 | `GZC0735` | Salesman | 0,9987 | `copula` | *không có nhãn độc hại* |  |
 | 6 | `CBB0365` | ITAdmin | 0,9986 | `copula` | *không có nhãn độc hại* |  |
+
+![cơ chế top-N/ngày](../demo/assets/hinh2_top_n_ngay.png)
+
 
 **Ba điều phải nói, theo đúng thứ tự này:**
 
@@ -151,6 +156,8 @@ Chỉ vào ba dòng `bit-exact True`:
 ***"Sao không dùng deep learning / model mạnh hơn?"***
 
 Đã thử **tám mô hình thuộc ba họ** ở P7. Ba lần mở rộng độc lập đều cho kết quả **âm** có kiểm định — lần cuối paired bootstrap ra **−14,065** điểm, CI95 trọn dưới 0. Thứ duy nhất mua được gì là một **phép gộp**, không phải một mô hình mới. Ràng buộc nằm ở **đặc trưng**, không ở **mô hình** — và đó là lý do việc kế tiếp là nhánh onset-only, không phải thêm model.
+
+![các chặng đã đo](../demo/assets/hinh1_cac_chang.png)
 
 ***"Precision hơn 20% thì thấp quá?"***
 
