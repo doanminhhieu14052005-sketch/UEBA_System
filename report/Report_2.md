@@ -6,9 +6,6 @@
 
 ---
 
-
----
-
 ## 1. Dữ liệu và phạm vi
 
 Mục tiêu của Phase 2 là xây dựng một hệ thống **User and Entity Behavior Analytics (UEBA)** để xếp hạng
@@ -312,7 +309,7 @@ lượng sự kiện lớn.
 3. Mọi lựa chọn feature, preprocessing và model phải kết thúc trước khi mở test.
 
 
-### 6.5. Precision và onset không đồng nghĩa
+### 6.4. Precision và onset không đồng nghĩa
 
 | Feature | Precision global | Ngày onset bắt được |
 |---|---:|---:|
@@ -336,7 +333,8 @@ không được tối ưu chỉ theo precision.
 | Tái tạo | PCA, VAE |
 | Khoảng cách/mật độ | kNN, LOF |
 
-Kết quả P7 trên ma trận gốc, benchmark global `k=581`:
+Kết quả P7 trên **cùng một lát**: ma trận gốc, **nhánh feature đầy đủ** *(cả 109 cột)*, contamination ①,
+benchmark global `k=581`. Tám mô hình phải được so trên cùng cấu hình thì bảng mới có nghĩa:
 
 | Mô hình | Precision | Onset head | Incident |
 |---|---:|---:|---:|
@@ -351,6 +349,11 @@ Kết quả P7 trên ma trận gốc, benchmark global `k=581`:
 
 PCA có precision cao nhất nhưng không bắt được ngày khởi phát nào. Copula được chọn vì cân bằng giữa
 precision, onset, incident và mức tập trung theo role.
+
+⚠️ **Con số Copula ở §7.2 khác bảng này** *(24,96% so với 18,59%)* vì đó là một **nhánh feature khác**:
+bảng trên dùng nhánh đầy đủ để so tám mô hình cho công bằng, còn cấu hình được chốt dùng nhánh
+**cá nhân g3+g5**. Hai con số không mâu thuẫn — chúng đo hai lát dữ liệu khác nhau. Mọi precision trong
+báo cáo này đều phải đọc kèm **tập** và **giao thức**.
 
 ### 7.2. Cấu hình Copula được chốt
 
@@ -488,11 +491,15 @@ Tập test P9 gồm:
 
 ### 11.2. Kết quả chính
 
-| Policy | TP | FP | Precision | Onset | Incident |
-|---|---:|---:|---:|---:|---:|
-| Copula | 141 | 679 | **17,20%** | **22/28** | **28/28** |
-| VAE | 168 | 652 | 20,49% | 13/28 | 26/28 |
-| **A = max-percentile** | **171** | **649** | **20,85%** | 21/28 | **28/28** |
+| Policy | TP | FP | Precision | Onset | Incident | Macro |
+|---|---:|---:|---:|---:|---:|---:|
+| Copula | 141 | 679 | **17,20%** | **22/28** | **28/28** | 53,18% |
+| VAE | 168 | 652 | 20,49% | 13/28 | 26/28 | 48,43% |
+| **A = max-percentile** | **171** | **649** | **20,85%** | 21/28 | **28/28** | **57,76%** |
+
+Cột **macro** — trung bình recall của ba kịch bản, mỗi kịch bản trọng số ngang nhau — được đưa vào đúng
+theo quy tắc đã nêu ở §4 và §5.3. Nó tăng **4,59 điểm**, mạnh hơn cả
+mức tăng precision, và cho thấy lợi ích không chỉ dồn vào kịch bản chiếm đa số.
 
 Trong cùng 820 suất, A thay **30 FP bằng 30 TP** so với Copula.
 

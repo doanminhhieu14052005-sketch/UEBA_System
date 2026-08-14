@@ -18,6 +18,12 @@ import re
 import sys
 from pathlib import Path
 
+for _l in (sys.stdout, sys.stderr):     # console Windows mac dinh cp1252
+    try:
+        _l.reconfigure(encoding="utf-8")
+    except Exception:                    # noqa: BLE001
+        pass
+
 DOCS = Path(r"E:\VIN_SOC\Tasks\phase2-ueba\docs")
 HERE = Path(r"E:\VIN_SOC\Tasks\phase2-ueba\dataset_selection")
 ROOT = Path(r"E:\VIN_SOC\Tasks")
@@ -1352,7 +1358,7 @@ CAP = [
     # ⚠️ THEM 2026-08-14. Bao cao tach lam hai: `Report_1.md` (ky thuat day du) va
     #    `BAO-CAO-MENTOR.md` (ban rut gon de trinh bay). CA HAI deu phai nam trong cong —
     #    ban rut gon la ban se DOC TO TRUOC MENTOR nen no cang khong duoc lech.
-    (ROOT / "phase2-ueba" / "report" / "BAO-CAO-MENTOR.md",
+    (ROOT / "phase2-ueba" / "report" / "Report_2.md",
      [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
       ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
@@ -1373,7 +1379,7 @@ def kiem(doc: Path, jsns: list[Path], builder) -> tuple[int, int]:
         # ⚠️ ⚠️ TRUOC DAY tra (0, 0) = "bo qua, khong van de". Khi `BAO-CAO-PHASE2.md` doi ten
         #    thanh `Report_1.md`, cong IM LANG bo 29 phep kiem (1.372 -> 1.343) va van bao
         #    "TAT CA KHOP" o cac tai lieu con lai. Mot cong im lang te hon khong co cong.
-        print(f"  🔴 THIEU TAI LIEU: {doc}")
+        print(f"  !!! THIEU TAI LIEU: {doc}")
         print("     Tai lieu nam trong CAP ma khong ton tai — co the da doi ten hoac bi xoa.")
         print("     Sua duong dan trong CAP, DUNG de no im lang roi mat phep kiem.")
         return 0, 1

@@ -66,12 +66,12 @@ def main() -> int:
         "# Chạy demo trước mentor", "",
         "> **Sinh tự động bởi `models/bao_cao_demo.py`. Không con số nào gõ tay.**", "",
         "Tệp này **chỉ** là hướng dẫn thao tác. Nội dung nghiên cứu nằm ở "
-        "[`report/BAO-CAO-MENTOR.md`](../report/BAO-CAO-MENTOR.md) *(bản trình bày)* và [`report/Report_1.md`](../report/Report_1.md) *(kỹ thuật đầy đủ)* — demo **không** lặp lại nó.", "",
+        "[`report/Report_2.md`](../report/Report_2.md) *(bản trình bày)* và [`report/Report_1.md`](../report/Report_1.md) *(kỹ thuật đầy đủ)* — demo **không** lặp lại nó.", "",
         "**Demo chứng minh đúng một điều:** policy cuối **không phải một con số trong slide** — "
         "nó là một thư mục chạy được, tự chứng minh được nó đúng là policy đã xác nhận, và "
         "giải thích được vì sao một cảnh báo cụ thể được phát ra.", "",
         "---", "", "## §0 — Trình tự buổi 20 phút: lúc nào màn hình là gì", "",
-        f"Ba tài liệu, ba vai. **Bản trình bày** `BAO-CAO-MENTOR.md` gánh phần kể; báo cáo kỹ "
+        f"Ba tài liệu, ba vai. **Bản trình bày** `Report_2.md` gánh phần kể; báo cáo kỹ "
         f"thuật đầy đủ `Report_1.md` *({n_(n_dong_bc)} dòng)* để tra cứu, **không cuộn "
         "tay giữa buổi, mở sẵn theo mục)*; **demo gánh phần chứng minh**.", "",
         "🔴 **Demo đặt SAU §12, không đặt cuối.** Kịch bản demo mở đầu bằng *\"báo cáo đã "
