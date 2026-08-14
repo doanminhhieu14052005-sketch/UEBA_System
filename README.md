@@ -580,8 +580,6 @@ giá trị lệch**, tất cả là lỗi thật của người viết.
 development. **P11 r5.2** — chưa tải dữ liệu thô, và **58 GB có thể không đủ** *(r4.2 đã
 chiếm 26 GB, r5.2 có 2.000 user)*.
 
----
-
 ## 🎬 Tầng demo — bằng chứng thực thi *(2026-08-14)*
 
 > Hướng dẫn thao tác: **[`docs/DEMO.md`](docs/DEMO.md)** — sinh tự động, chỉ chứa lệnh và
@@ -591,14 +589,14 @@ Demo chứng minh đúng một điều: policy cuối **không phải một con 
 một thư mục chạy được, tự chứng minh được nó đúng là policy đã xác nhận, và **giải thích
 được** vì sao một cảnh báo cụ thể được phát ra.
 
-### Bốn lệnh, 20,8 giây máy *(đo thật, trung vị 3 lượt)*
+### Bốn lệnh, 27,6 giây máy *(đo thật, trung vị 3 lượt)*
 
 | lệnh | đo được | chứng minh |
 |---|---:|---|
-| `nghiem_thu_A.py` | 7,6s | bundle **đúng là** policy đã xác nhận |
-| `cham_alert.py --che-do locked-replay` | 7,2s | chấm lại ra **820** cảnh báo |
-| `demo_chon_ca.py` | 6,0s | bảng một ngày cụ thể |
-| `demo_trace.py --tu-demo-ca` | 9,6s | lần vết một ô qua **sáu tầng** |
+| `nghiem_thu_A.py` | 7,0s | bundle **đúng là** policy đã xác nhận |
+| `cham_alert.py --che-do locked-replay` | 6,5s | chấm lại ra **820** cảnh báo |
+| `demo_chon_ca.py` | 5,4s | bảng một ngày cụ thể |
+| `demo_trace.py --tu-demo-ca` | 8,7s | lần vết một ô qua **sáu tầng** |
 
 Không lệnh nào phải huấn luyện lại ⇒ demo chạy trực tiếp được. 🔴 Nhưng `locked-replay`
 **bắt buộc CUDA** — trên CPU nó vẫn in ra đúng số cảnh báo nhưng **tập ô khác**
@@ -613,8 +611,8 @@ Hạng 1 do `copula` quyết định, hạng 2 do `vae` — **hai model đều �
 trong một ngày. Hạng 3 là một ngày tấn công **thật** và nó **bị cắt**, chênh
 0,000143: không phải model sai, là **hết suất**.
 
-★ **Và ngày này không phải ngày A thắng đẹp.** Cả `copula` đơn lẫn A đều dùng 2 suất để chọn 2 true positive — ngày đó có **5** ô
-dương nên không policy nào bắt hết. Thứ A đổi là **thứ hạng** của 5 ô dương:
+★ **Và ngày này không phải ngày A thắng đẹp.** Cả `copula` đơn lẫn A đều bắt
+2/2. Thứ A đổi là **thứ hạng** của 5 ô dương:
 **1→1** · **6→2** · **2→3** · **28→8** · **46→11**.
 Đúng caveat bắt buộc số 3 — *A cải thiện xếp hạng, không phải phát hiện* — nhưng mentor
 **nhìn thấy** thay vì nghe nói.
@@ -663,4 +661,3 @@ cho một kết quả **lệch giả**.
 
 ⏳ Còn lại: **bấm giờ khi diễn thử** — con số ở trên là thời gian **máy**, phần lớn 4–6 phút
 là thời gian **nói**.
-

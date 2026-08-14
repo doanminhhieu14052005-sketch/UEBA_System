@@ -7,30 +7,30 @@
  "tat_dinh": true,
  "thoi_gian_giay": {
   "nghiem_thu_A": {
-   "min": 7.1,
-   "trung_vi": 7.61,
-   "max": 7.97
+   "min": 6.8,
+   "trung_vi": 6.98,
+   "max": 7.02
   },
   "cham_alert_locked_replay": {
-   "min": 6.58,
-   "trung_vi": 7.21,
-   "max": 7.39
+   "min": 6.41,
+   "trung_vi": 6.5,
+   "max": 6.76
   },
   "demo_chon_ca": {
-   "min": 5.48,
-   "trung_vi": 5.95,
-   "max": 6.22
+   "min": 5.4,
+   "trung_vi": 5.42,
+   "max": 7.27
   },
   "demo_trace": {
-   "min": 8.78,
-   "trung_vi": 9.61,
-   "max": 9.94
+   "min": 8.5,
+   "trung_vi": 8.66,
+   "max": 9.05
   },
   "demo_hinh": {
-   "min": 1.06,
-   "trung_vi": 1.11,
-   "max": 1.14
+   "min": 0.98,
+   "trung_vi": 1.05,
+   "max": 1.05
   }
  },
- "tong_giay_chay_truc_tiep": 20.8
+ "tong_giay_chay_truc_tiep": 27.6
 }

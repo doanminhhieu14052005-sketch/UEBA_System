@@ -132,18 +132,21 @@ def main() -> int:
     OUT.write_text(json.dumps(ra, ensure_ascii=False, indent=1), encoding="utf-8")
 
     nd = ra["ngay_demo"]
-    print(f"  NGÀY DEMO {nd['ngay']} — {nd['n_o']} ô · {nd['n_o_duong']} ô dương · N = {N}")
-    print(f"  {'hạng':>4}  {'user':<9} {'role':<24} {'p_max':>7}  {'model':<7} {'nhãn':<12} phát?")
+    print(f"  NGAY DEMO {nd['ngay']} - {nd['n_o']} o · {nd['n_o_duong']} o duong · N = {N}")
+    # ⚠️ Terminal 80 cot. Giu MOI dong duoi 76 COT va KHONG dat emoji trong dong bang:
+    #    `✅` chiem 2 cot nhung chi dem 1 ky tu -> lech con tro o bien gap dong -> terminal
+    #    ve lai va sinh ra cac manh lap. Da gap that khi chay demo.
+    print(f"  {'hang':>4} {'user':<9} {'role':<19} {'p_max':>7} {'model':<7} {'nhan':<11} ?")
     for b in nd["bang_top"]:
-        nh = (f"KB{b['kich_ban']}" + (" ONSET" if b["ngay_khoi_phat"] else "")) if b["y_event"] else "—"
-        co = "✅ PHÁT" if b["hang_trong_ngay"] <= N else ("← BỊ CẮT" if b["hang_trong_ngay"] == N + 1 else "")
-        print(f"  {b['hang_trong_ngay']:>4}  {b['user']:<9} {b['role']:<24} {b['p_max']:>7.4f}  "
-              f"{b['model_quyet_dinh']:<7} {nh:<12} {co}")
-    print(f"\n  TP: copula đơn {nd['tp_copula_don']}/{N}  ·  A {nd['tp_A']}/{N}")
-    print(f"  {'user':<9} {'KB':<4} {'hạng copula':>12} {'hạng A':>8}")
+        nh = (f"KB{b['kich_ban']}" + (" ONSET" if b["ngay_khoi_phat"] else "")) if b["y_event"] else "-"
+        co = "PHAT" if b["hang_trong_ngay"] <= N else ("CAT" if b["hang_trong_ngay"] == N + 1 else "")
+        print(f"  {b['hang_trong_ngay']:>4} {b['user']:<9} {b['role'][:19]:<19} "
+              f"{b['p_max']:>7.4f} {b['model_quyet_dinh']:<7} {nh:<11} {co}")
+    print(f"\n  TP trong ngay: copula don {nd['tp_copula_don']}/{N}  ·  A {nd['tp_A']}/{N}")
+    print(f"  {'user':<9} {'KB':<4} {'hang copula':>12} {'hang A':>8}  khoi phat")
     for b in nd["o_duong_trong_ngay"]:
         print(f"  {b['user']:<9} KB{b['kich_ban']:<3} {b['hang_neu_copula_don']:>12} "
-              f"{b['hang_trong_ngay']:>8}   {'✅ onset' if b['ngay_khoi_phat'] else ''}")
+              f"{b['hang_trong_ngay']:>8}  {'co' if b['ngay_khoi_phat'] else ''}")
     print(f"\n  -> {OUT.relative_to(GOC)}\n")
     return 0
 

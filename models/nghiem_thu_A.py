@@ -139,8 +139,8 @@ def main() -> int:
         m["md5_khop"] = bool(m["md5_goc"] == m["md5_bundle"])
         ra["muc"][t] = m
         tat_ca &= m["bit_exact"]
-        print(f"  {t:<16} bit-exact {str(m['bit_exact']):<5}  o lech {m['n_o_lech']:>7,}"
-              f"  max|Δ| {m['max_lech']:.9f}  md5 {'KHOP' if m['md5_khop'] else 'LECH'}",
+        print(f"  {t:<15} bit-exact {str(m['bit_exact']):<5} o lech {m['n_o_lech']:>6,}"
+              f" max|d| {m['max_lech']:.6f} md5 {'KHOP' if m['md5_khop'] else 'LECH'}",
               flush=True)
 
     # ── danh sach alert co giong khong (con so van hanh) ─────────────────
@@ -151,8 +151,10 @@ def main() -> int:
     ra["danh_sach_alert"] = {"N": N, "n_goc": len(A), "n_bundle": len(B),
                              "giong_het": bool(A == B),
                              "chong_lan": len(A & B) / max(len(A), 1)}
-    print(f"\n  danh sach alert (top-{N}/ngay): {len(A):,} vs {len(B):,}  ·  "
-          f"giong het: {A == B}  ·  chong lan {len(A & B)/max(len(A),1)*100:.2f}%")
+    # ⚠️ Tach lam hai dong: terminal 80 cot, va day la output chieu truoc mentor. Mot dong
+    #    vuot bien gap dong se lam terminal ve lai va sinh ra cac manh lap.
+    print(f"\n  danh sach alert (top-{N}/ngay): {len(A):,} vs {len(B):,}")
+    print(f"  giong het: {A == B}  ·  chong lan {len(A & B)/max(len(A),1)*100:.2f}%")
 
     ra["dat"] = bool(tat_ca and A == B)
     ra["ket_luan"] = (

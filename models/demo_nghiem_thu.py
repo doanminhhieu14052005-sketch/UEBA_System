@@ -96,8 +96,10 @@ def main() -> int:
         "thoi_gian_giay": {k: {"min": round(min(v), 2), "trung_vi": round(sorted(v)[len(v) // 2], 2),
                                "max": round(max(v), 2)} for k, v in thoi_gian.items()},
     }
-    # ba lenh chay TRUOC MENTOR (khong tinh demo_trace/demo_hinh — chuan bi truoc)
-    truc_tiep = ("nghiem_thu_A", "cham_alert_locked_replay", "demo_chon_ca")
+    # ⚠️ BON lenh chay TRUOC MENTOR. `demo_trace` CO chay live (kich ban §3, phut 1:40-3:40);
+    #    chi `demo_hinh` la chuan bi truoc. Ban dau toi chi tinh ba lenh, va cong `check_doc`
+    #    bat duoc chenh lech giua con so nay va tieu de §2 cua DEMO.md.
+    truc_tiep = ("nghiem_thu_A", "cham_alert_locked_replay", "demo_chon_ca", "demo_trace")
     ra["tong_giay_chay_truc_tiep"] = round(
         sum(ra["thoi_gian_giay"][k]["trung_vi"] for k in truc_tiep), 1)
 
@@ -108,7 +110,7 @@ def main() -> int:
     for k, v in ra["thoi_gian_giay"].items():
         sao = " ←" if k in truc_tiep else ""
         print(f"  {k:<28} {v['min']:>6.2f}s {v['trung_vi']:>8.2f}s {v['max']:>6.2f}s{sao}")
-    print(f"\n  ba lệnh chạy trực tiếp: {ra['tong_giay_chay_truc_tiep']} giây máy")
+    print(f"\n  bốn lệnh chạy trực tiếp: {ra['tong_giay_chay_truc_tiep']} giây máy")
     print(f"  -> {OUT.relative_to(GOC)}   ({time.time()-t0:.0f}s)\n")
     return 0 if ra["tat_dinh"] else 1
 

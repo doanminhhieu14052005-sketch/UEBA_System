@@ -10,7 +10,7 @@ Tệp này **chỉ** là hướng dẫn thao tác. Nội dung nghiên cứu nằ
 
 ## §0 — Trình tự buổi 20 phút: lúc nào màn hình là gì
 
-Hai tài liệu, hai vai. **Báo cáo gánh phần kể** *(2.036 dòng — không cuộn tay giữa buổi, mở sẵn theo mục)*; **demo gánh phần chứng minh**.
+Hai tài liệu, hai vai. **Báo cáo gánh phần kể** *(2.056 dòng — không cuộn tay giữa buổi, mở sẵn theo mục)*; **demo gánh phần chứng minh**.
 
 🔴 **Demo đặt SAU §12, không đặt cuối.** Kịch bản demo mở đầu bằng *"báo cáo đã trình bày quá trình xây dựng"* và kết thúc bằng **bảng kết quả P9** — nên nó chính là **đoạn chuyển** vào §13, không phải phần phụ lục dán thêm. Đặt nó sau §13 sẽ khiến bảng P9 bị trình **hai lần**.
 
@@ -50,16 +50,16 @@ Hai hình dùng trong buổi *(sinh bằng `python models/demo_hinh.py`)* nằm 
 
 ---
 
-## §2 — Bốn lệnh, tổng **30,4 giây** máy chạy
+## §2 — Bốn lệnh, tổng **27,6 giây** máy chạy
 
 *(Thời gian đo thật, trung vị 3 lượt — `models/demo_nghiem_thu.py`. Đây là thời gian **máy**; thời gian **nói** phải bấm giờ khi diễn thử.)*
 
 | # | Lệnh | Đo được | Chứng minh điều gì |
 |---|---|---:|---|
-| 1 | `python models/nghiem_thu_A.py` | 7,6s | bundle **đúng là** policy đã xác nhận ở P9 |
-| 2 | `python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.parquet --che-do locked-replay --ra demo/alerts_p9_replay.csv` | 7,2s | chấm lại và ra **820** cảnh báo |
-| 3 | `python models/demo_chon_ca.py` | 6,0s | bảng một ngày cụ thể |
-| 4 | `python models/demo_trace.py --tu-demo-ca` | 9,6s | lần vết một ô qua sáu tầng |
+| 1 | `python models/nghiem_thu_A.py` | 7,0s | bundle **đúng là** policy đã xác nhận ở P9 |
+| 2 | `python models/cham_alert.py --bundle artefacts/policy_A --vao demo/vao_test.parquet --che-do locked-replay --ra demo/alerts_p9_replay.csv` | 6,5s | chấm lại và ra **820** cảnh báo |
+| 3 | `python models/demo_chon_ca.py` | 5,4s | bảng một ngày cụ thể |
+| 4 | `python models/demo_trace.py --tu-demo-ca` | 8,7s | lần vết một ô qua sáu tầng |
 
 *(`models/demo_hinh.py` — 1,1s — chạy ở bước chuẩn bị, không chạy trước mentor.)*
 

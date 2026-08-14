@@ -247,34 +247,34 @@ def _tang5_nhan(cf: dict, user: str, ngay: str) -> dict:
 # ══════════════════════════════════════════════ in
 def _in(r: dict) -> None:
     t0, t23 = r["tang0_hanh_vi"], r["tang23_diem_va_vi_tri"]
-    print(f"\n{'='*76}\n  {r['user']}   {r['ngay']}   {t0['role']}   (tenure {t0['tenure']})\n{'='*76}")
-    print("\nTẦNG 0 — hành vi ĐÃ TỔNG HỢP theo user-ngày  (không phải log thô)")
-    print(f"  {'kênh':<24} {'ngày này':>10} {'neo của user':>13} {'trung vị role':>14} {'lần/neo':>9}")
+    print(f"\n{'='*72}\n  {r['user']}  {r['ngay']}  {t0['role'][:22]}  (tenure {t0['tenure']})\n{'='*72}")
+    print("\nTANG 0 - hanh vi DA TONG HOP theo user-ngay (khong phai log tho)")
+    print(f"  {'kenh':<22} {'ngay nay':>10} {'neo user':>10} {'tv role':>9} {'x neo':>7}")
     for k, v in t0["kenh"].items():
         ln = f"{v['lan_so_voi_neo']:.1f}×" if v["lan_so_voi_neo"] else "—"
-        print(f"  {k:<24} {v['ngay_nay']:>10,.0f} {v['neo_cua_chinh_user']:>13,.0f} "
-              f"{v['trung_vi_role']:>14,.0f} {ln:>9}")
+        print(f"  {k:<22} {v['ngay_nay']:>10,.0f} {v['neo_cua_chinh_user']:>10,.0f} "
+              f"{v['trung_vi_role']:>9,.0f} {ln:>7}")
     print(f"\nTẦNG 2 — điểm  (đọc từ artefact)")
     print(f"  p_copula {t23['p_copula']:.6f}   p_vae {t23['p_vae']:.6f}   "
           f"p_max {t23['p_max']:.6f}   ⇒ {t23['model_quyet_dinh']}")
-    print(f"  ⚠️ phân vị so với tập fit, KHÔNG phải xác suất")
+    print(f"   phân vị so với tập fit, KHÔNG phải xác suất")
     print(f"\nTẦNG 3 — vị trí trong ngày")
-    print(f"  hạng {t23['hang_trong_ngay']}/{t23['n_o_trong_ngay']}  ·  ngân sách N={t23['N']}  ·  "
-          f"điểm vị trí N+1 {t23['diem_vi_tri_N+1']:.6f}  ·  margin {t23['margin']:+.6f}")
-    print(f"  ⇒ {'✅ ĐƯỢC PHÁT' if t23['duoc_phat'] else '🔴 KHÔNG được phát'}")
+    print(f"  hang {t23['hang_trong_ngay']}/{t23['n_o_trong_ngay']}  ·  ngan sach N={t23['N']}")
+    print(f"  diem vi tri N+1 {t23['diem_vi_tri_N+1']:.6f}  ·  margin {t23['margin']:+.6f}")
+    print(f"  ⇒ {' ĐƯỢC PHÁT' if t23['duoc_phat'] else '🔴 KHÔNG được phát'}")
     g = r["tang4_dong_gop"]["copula"]
     print(f"\nTẦNG 4 — đóng góp vào điểm bất thường  (copula, Mahalanobis {g['diem_tho']:.1f})")
     print(f"  dương {g['tong_duong']:+.1f} · âm {g['tong_am']:+.1f} · "
           f"{g['n_cot_duong']}/{g['n_cot']} cột dương · sai số phân rã {g['sai_so_phan_ra']:.1e}")
     for x in g["gop_lon_nhat"][:6]:
-        print(f"    {x['cot']:<34} {x['dong_gop']:>+9.1f}   z={x['z']:+.2f}")
+        print(f"    {x['cot'][:36]:<36} {x['dong_gop']:>+9.1f}  z={x['z']:+.2f}")
     am = g["gop_am_nhat"][0]
-    print(f"  ⚠️ đóng góp ÂM lớn nhất: {am['cot']} {am['dong_gop']:+.1f} (z={am['z']:+.2f}) — "
-          f"cột lệch mà LÀM GIẢM điểm")
+    print(f"  dong gop AM lon nhat: {am['cot'][:34]} {am['dong_gop']:+.1f} (z={am['z']:+.2f})")
+    print("     -> mot cot rat lech ma LAM GIAM diem")
     v = r["tang4_dong_gop"]["vae"]
     print(f"\n  vae — sai số tái tạo chuẩn hoá, gộp {len(v['seed'])} seed:")
     for x in v["gop_lon_nhat"][:5]:
-        print(f"    {x['cot']:<34} {x['sai_so_chuan_hoa']:>9.3f}")
+        print(f"    {x['cot'][:36]:<36} {x['sai_so_chuan_hoa']:>9.3f}")
     n = r["tang5_nhan"]
     nh = (f"KB{n['kich_ban']}" + (" · NGÀY KHỞI PHÁT" if n["ngay_khoi_phat"] else "")
           ) if n["y_event"] else "KHÔNG có nhãn độc hại"
@@ -300,14 +300,14 @@ def main() -> int:
         ds = [(x["user"], x["ngay"], t) for x, t in ca]
     else:
         if not (a.user and a.ngay):
-            raise SystemExit("⛔ can --user va --ngay, hoac --tu-demo-ca")
+            raise SystemExit(" can --user va --ngay, hoac --tu-demo-ca")
         ds = [(a.user, a.ngay, "tu_chon")]
 
     u_, d_ = df["user"].to_numpy(), df["day"].to_numpy()
     for user, ngay, nhan in ds:
         k = np.flatnonzero((u_ == user) & (d_ == np.datetime64(ngay)))
         if not len(k):
-            print(f"  ⚠️ bỏ qua {user} {ngay} — không có trong tập test")
+            print(f"   bỏ qua {user} {ngay} — không có trong tập test")
             continue
         i = int(k[0])
         t23 = _tang23(cf, df, i)

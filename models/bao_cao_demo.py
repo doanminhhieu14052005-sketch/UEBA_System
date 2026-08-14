@@ -106,7 +106,7 @@ def main() -> int:
         "Hai hình dùng trong buổi *(sinh bằng `python models/demo_hinh.py`)* nằm ở "
         "`demo/assets/` — mở sẵn ở một tab, đừng vẽ lại giữa buổi.", "",
         "---", "",
-        f"## §2 — Bốn lệnh, tổng **{so(sum(tg[k]['trung_vi'] for k in ('nghiem_thu_A', 'cham_alert_locked_replay', 'demo_chon_ca', 'demo_trace')), 1)} giây** máy chạy",
+        f"## §2 — Bốn lệnh, tổng **{so(nn['tong_giay_chay_truc_tiep'], 1)} giây** máy chạy",
         "",
         f"*(Thời gian đo thật, trung vị {nn['n_lap']} lượt — `models/demo_nghiem_thu.py`. Đây là "
         "thời gian **máy**; thời gian **nói** phải bấm giờ khi diễn thử.)*", "",
