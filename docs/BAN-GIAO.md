@@ -170,6 +170,7 @@ Mục đích: kiểm `incident` bão hoà có sống ngoài r4.2 không. Nó **n
 | `docs/ENSEMBLE-PLAN.md` §7 | **nhật ký đính chính** — đọc để không lặp lại |
 | `docs/MODEL-PLAN.md` §3.1 | vì sao `precision@k` một mình là không đủ |
 | `docs/FEATURE-PLAN.md` §11b | nhánh onset-only đã đăng ký |
+| `docs/QUYET-DINH-TU-CHU.md` | 🔴 **7 quyết định tự ra đêm 14/08 — cần review** |
 | `PLAN.md` · `CLAUDE.md` | trạng thái và ràng buộc |
 
 *Nguồn: `p9.json` · `dang_ky_p9.json` (df85715e80a9) · `nghiem_thu_A.json` · `cpu_vs_cuda.json` · `g0_vae.json` · `p9_error_analysis.json` · `artefacts/policy_A/`.*
