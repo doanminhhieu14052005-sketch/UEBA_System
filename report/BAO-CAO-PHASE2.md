@@ -1461,7 +1461,14 @@ trên quan hệ nhiều cột, nên không cột nào "gây ra" điểm.
 
 Làn thứ tư **bằng 0 đúng theo cấu tạo**: `max(a, b)` luôn bằng `a` hoặc `b` nên không thể nâng một ô nằm
 ngoài top-`k` của cả hai model. Đó khác hẳn `mean` và `min` ở P8, vốn tiêu 39 và 113 suất ở precision 10,3%
-và 7,1%, tức dưới cả nền. Đây là một lý do **cấu trúc** để `max` thắng, không phải may mắn của một lần đo.
+và 7,1%, tức dưới cả nền.
+
+Cần phân biệt rõ hai mệnh đề. Việc **làn thứ tư rỗng** là đúng theo cấu tạo của phép `max`. Việc điều đó
+làm `max` **tốt hơn** thì **không** suy ra được từ đó: `mean` và `min` tiêu suất ở precision dưới nền là một
+**quan sát thực nghiệm trên dữ liệu này**, không phải một định lý — trên một tập dữ liệu mà các ô ở làn thứ
+tư lại có ích, kết luận sẽ ngược. Cách phát biểu đúng là: `max` **giữ lại tín hiệu mạnh của từng model thay
+vì pha loãng nó**, và việc nó thực sự tốt hơn được xác nhận bằng **kết quả P9** — tăng 3,66 điểm precision,
+CI95 `[+1,73; +5,60]`, `p` = 0,0002 — chứ không bằng lập luận cấu tạo.
 Làn "chỉ VAE chọn" có precision cao nhất — đó chính là nguồn của mức lợi ích.
 
 **Vì sao A mất một onset?** Ca duy nhất là user `KRL0501` ngày 2010-11-22, kịch bản KB2. `max` chỉ nâng điểm chứ
@@ -1672,16 +1679,22 @@ vì sao alert được ưu tiên.
 
 ```text
 1 user + 1 ngày
-→ logon/device/http/email/file gốc
-→ feature g3/g5
-→ preprocessing
-→ score Copula
-→ score trung bình 5 seed VAE
-→ percentile từng model
+→ hành vi đã tổng hợp theo user-ngày
+→ feature g3/g5 đã dựng
+→ tiền xử lý đã đóng băng
+→ điểm Copula
+→ điểm VAE trung bình 5 seed
+→ phân vị của từng model so với phân phối trên tập fit
 → max-percentile
-→ top-N của ngày
-→ sau cùng đối chiếu y_event
+→ hạng trong ngày và ngân sách top-N
+→ được chọn hoặc không
+→ sau cùng mới đối chiếu y_event
 ```
+
+Lưu ý cách gọi: demo đọc **dữ liệu hành vi đã tổng hợp theo user-ngày** và feature store, **không** đọc sự
+kiện thô. Và `p_copula`, `p_vae`, `p_max` là **điểm phân vị** so với phân phối điểm trên tập fit, **không**
+phải xác suất tấn công — `p_max = 1` chỉ có nghĩa là ô đó cao hơn gần như toàn bộ tập fit. Bất thường không
+đồng nghĩa với độc hại, nên FP ở đầu bảng là kết quả **mong đợi của bài toán**, không phải lỗi của mô hình.
 
 Demo vận hành có thể dùng `models/cham_alert.py` với bundle `artefacts/policy_A`. Nên chạy trước ví dụ cố định
 `vi_du/vao.parquet → ra.csv`, sau đó mới mở rộng sang một ngày cụ thể. Bản demo CPU phù hợp để minh họa luồng

@@ -546,7 +546,10 @@ FP bỏ 246, thêm mới 193. Mỗi TP thêm là **một FP bị đẩy ra**.
 
 ★ **Làn thứ tư bằng 0 theo cấu tạo** — `max(a,b)` luôn bằng `a` hoặc `b` nên không nâng được
 ô ngoài top-`k` của cả hai. Khác hẳn `mean`/`min` ở P8 *(tiêu 39 và 113 suất ở precision
-10,3% và 7,1%, dưới cả nền)*. Đây là lý do **cấu trúc** để `max` thắng, không phải may mắn.
+10,3% và 7,1%, dưới cả nền)*. ⚠️ Nhưng **chỉ tính rỗng mới là theo cấu tạo** — rằng nó
+làm `max` **tốt hơn** thì không suy ra được từ đây, vì việc `mean`/`min` tiêu suất ở
+precision dưới nền là **sự thật thực nghiệm trên dữ liệu này**. `max` **giữ lại tín hiệu
+mạnh của từng model thay vì pha loãng nó**; việc nó tốt hơn được xác nhận bằng **P9**.
 
 ★ **TP thêm nghiêng về NỬA ĐẦU chiến dịch** *(47 / 32 / 7 theo ba phần, trung vị 0,32)* —
 nhưng ⚠️ **vẫn không phải phát hiện sớm hơn**: `onset` đo **ngày khởi phát** và ở đó A không

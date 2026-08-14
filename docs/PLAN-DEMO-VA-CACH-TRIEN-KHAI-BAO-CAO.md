@@ -1,4 +1,18 @@
 # Plan demo và cách triển khai báo cáo
+> ⚠️ **TỆP NÀY VIẾT TRƯỚC P9 VÀ ĐÃ ĐƯỢC THAY THẾ MỘT PHẦN** *(2026-08-14)*.
+>
+> Giữ lại làm hồ sơ kế hoạch. Ba chỗ **không còn đúng**:
+>
+> 1. Nó gọi phần phân tích lỗi là **"P10"**. Tên đó **đã đổi**: phân tích lỗi là
+>    [`P9-ERROR-ANALYSIS.md`](P9-ERROR-ANALYSIS.md); **`P10` vẫn là nhánh onset-only §11b**,
+>    được **hoãn nguyên vẹn**.
+> 2. Nó nói *"giữ locked test độc lập"* ở **thì hiện tại**. Test **đã được mở đúng một lần** ở
+>    P9 ngày 2026-08-14. Cách nói đúng: *test được giữ khoá tới P9 và đã mở đúng một lần để
+>    đánh giá cuối; demo chỉ **replay** lại kết quả đó bằng policy đã đóng băng*.
+> 3. §4 nói *"show một số **log gốc**"*. Demo **không** đọc sự kiện thô — nó đọc **dữ liệu hành
+>    vi đã tổng hợp theo user-ngày** và feature store.
+>
+> Kịch bản demo hiện hành: [`DEMO.md`](DEMO.md) và `report/BAO-CAO-PHASE2.md` §18.
 
 ## 1. Mục đích
 

@@ -213,7 +213,10 @@ def main() -> int:
     L += ["", "⚠️ **Làn thứ tư là làn dễ quên nhất.** Với `max` nó **rỗng theo cấu tạo** "
           "*(`max(a,b)` luôn bằng `a` hoặc `b` nên không nâng được ô ngoài top-`k` của cả hai)* — "
           "khác hẳn `mean`/`min`, vốn tiêu `39`/`113` suất ở precision `10,3%`/`7,1%`, dưới cả "
-          "nền. Đó là một lý do cấu trúc để `max` thắng.", ""]
+          "nền. ⚠️ Nhưng **chỉ tính rỗng là theo cấu tạo** — rằng điều đó làm `max` "
+          "**tốt hơn** thì **không** suy ra được từ đây: việc `mean`/`min` tiêu suất ở "
+          "precision dưới nền là **sự thật thực nghiệm trên dữ liệu này**, không phải "
+          "định lý. `max` **giữ lại tín hiệu mạnh của từng model thay vì pha loãng nó**; việc nó thực sự tốt hơn được xác nhận bằng **P9**, không bằng lập luận cấu tạo.", ""]
 
     # ── §8 phan ra
     pr = e["phan_ra"]
