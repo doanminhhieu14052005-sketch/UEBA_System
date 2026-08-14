@@ -1155,6 +1155,75 @@ def checks_ensemble(E: dict, DB: dict | None = None,
     return c
 
 
+# ══════════════════════════════════════════════════════════════════════════════════
+# P9 + artefact A  ->  BAO-CAO-PHASE2.md, P9.md, P9-ERROR-ANALYSIS.md, BAN-GIAO.md
+#
+# ⚠️ ⚠️ VI SAO THEM CONG NAY. `report/BAO-CAO-PHASE2.md` la tai lieu TRINH MENTOR va no
+#    KHONG nam trong cong cho toi 2026-08-14 — dung lo hong da bit cho `REPORT.md` hoi
+#    06/08, khi toan bo phan buoc 6 nam ngoai cong VA DA LECH THAT.
+#
+# ⚠️ Cac tep `P9*.md` / `BAN-GIAO.md` duoc SINH TU JSON, nen cong nay khong bat duoc "go
+#    tay" o do. Thu no bat la **tai lieu CU** — bo sinh doi ma tai lieu chua chay lai. Do
+#    la mot che do hong that va da xay ra trong du an.
+def checks_p9(P9, EA, NT, CV, G0):
+    c, m = P9["muc"]["copula"], P9["muc"]["max_percentile"]
+    b = P9["bootstrap"]["max_percentile"]
+    tq, c3 = EA["tong_quan"], EA["cau_3_doi_lay_gi"]
+    bl, g = EA["bon_lan"], EA["cau_1_giai_doan_kb2"]["phan_bo_ba_phan"]
+    ck = [
+        ("P9 co mau n_o", vn(P9["co_mau_test"]["n_o"])),
+        ("P9 co mau n_user", str(P9["co_mau_test"]["n_user"])),
+        ("P9 co mau n_o_duong", str(P9["co_mau_test"]["n_o_duong"])),
+        ("P9 copula precision", pct(c["precision"], 2)),
+        ("P9 A precision", pct(m["precision"], 2)),
+        ("P9 copula macro", pct(c["macro_recall"], 2)),
+        ("P9 A macro", pct(m["macro_recall"], 2)),
+        ("P9 n_canh_bao", vn(c["n_canh_bao"])),
+        ("P9 bootstrap chenh", so(b["quan_sat"] * 100)),
+        ("P9 bootstrap ci lo", so(b["ci95"][0] * 100)),
+        ("P9 bootstrap ci hi", so(b["ci95"][1] * 100)),
+        # ── error analysis (development)
+        ("EA n_alert", vn(tq["n_alert"])),
+        ("EA tp_copula", str(tq["tp_copula"])),
+        ("EA tp_max", str(tq["tp_max"])),
+        ("EA tp_them", str(tq["tp_them"])),
+        ("EA tp_mat", str(tq["tp_mat"])),
+        ("EA fp_bi_loai", str(c3["fp_bi_loai"])),
+        ("EA fp_moi_them", str(c3["fp_moi_them"])),
+        ("EA giai doan dau", str(g["dau_0_33"])),
+        ("EA giai doan giua", str(g["giua_33_67"])),
+        ("EA giai doan cuoi", str(g["cuoi_67_100"])),
+        ("EA lan vae precision", pct(bl["challenger_only"]["precision"], 2)),
+        ("EA lan ca hai precision", pct(bl["ca_hai"]["precision"], 2)),
+        ("EA kb2 them", str(EA["phan_ra"]["tp_them_theo_kich_ban"].get("2", 0))),
+        # ── nghiem thu artefact
+        ("NT n_alert bundle", vn(NT["danh_sach_alert"]["n_bundle"])),
+        # ── CPU vs CUDA (con so PHAI co trong README bundle va bao cao)
+        ("CV chong lan", pct(CV["chong_lan"], 2)),
+        ("CV chi cuda", str(CV["chi_cuda"])),
+        ("CV n_alert cuda", vn(CV["n_alert_cuda"])),
+        # ── cong G0
+        # ⚠️ Canh SO TRAN, khong canh dau `%` — tai lieu viet no trong mot DAI
+        #    ("98,70-99,10%"), nen ep dau % vao se bao thieu mot gia tri DUNG.
+        ("G0 alert chong lan", so(G0["phep"]["1_goi_lai_lan_2"]["alert_chong_lan"] * 100)),
+    ]
+    return ck
+
+
+
+
+def checks_p9_ea(P9, EA, NT, CV, G0):
+    """`P9-ERROR-ANALYSIS.md`: cac dai luong P9 + EA. KHONG co so CPU/CUDA va G0."""
+    bo = ("CV ", "G0 ", "NT ")
+    return [(l, v) for l, v in checks_p9(P9, EA, NT, CV, G0) if not l.startswith(bo)]
+
+
+def checks_ban_giao(P9, EA, NT, CV, G0):
+    """`BAN-GIAO.md`: so P9 + nghiem thu + CPU/CUDA + G0. KHONG co bang bon lan cua EA."""
+    bo = ("EA lan", "EA fp_", "EA giai doan", "EA tp_", "EA n_alert")
+    return [(l, v) for l, v in checks_p9(P9, EA, NT, CV, G0) if not l.startswith(bo)]
+
+
 CAP = [
     (DOCS / "CERT-R42.md", [HERE / "cert_r42_summary.json"], checks_cert),
     (DOCS / "Weaknesses.md", [HERE / "weakness_summary.json"], checks_weak),
@@ -1196,6 +1265,27 @@ CAP = [
                                  / "dinh_bang.json",
                                  ROOT / "phase2-ueba" / "models" / "ket_qua"
                                  / "truc_rank.json"], checks_ensemble),
+    # ⚠️ THEM 2026-08-14. `BAO-CAO-PHASE2.md` la tai lieu trinh mentor va truoc do nam
+    #    NGOAI cong — dung lo hong da bit cho `REPORT.md`. Ba tep con lai duoc sinh tu
+    #    JSON; cong o day bat truong hop tai lieu CU (bo sinh doi, chua chay lai).
+    (ROOT / "phase2-ueba" / "report" / "BAO-CAO-PHASE2.md",
+     [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_p9),
+    (DOCS / "P9-ERROR-ANALYSIS.md",
+     [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_p9_ea),
+    (DOCS / "BAN-GIAO.md",
+     [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_ban_giao),
 ]
 
 

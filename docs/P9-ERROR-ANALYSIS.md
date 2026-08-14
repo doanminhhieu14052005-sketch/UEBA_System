@@ -103,7 +103,9 @@ Trung vị: **0,32** *(đo được trên 86/86 ô — số còn lại thuộc u
 | ComputerProgrammer | 13 |
 | Physicist | 7 |
 
-⚠️ **Nếu FP thêm mới dồn vào một `role`**, đó là dấu hiệu **đoán persona** — đúng hình dạng mà điều 2 của `CLAUDE.md` *(rò rỉ persona 75,7%)* và chỉ số `persona_excess` sinh ra để chặn. Đối chiếu với `top5` và `persona_excess` trong `p9.json`.
+🔴 **Đo được: FP A thêm mới dồn vào `ITAdmin`** — **63/193 = 32,64%** số FP mới, so với chỉ **14,23%** trong nhóm FP bị loại *(tỉ lệ **2,29×**)*.
+
+⚠️ Đây là **đoán persona** — đúng hình dạng mà điều 2 của `CLAUDE.md` *(rò rỉ persona 75,7%)* và chỉ số `persona_excess` sinh ra để chặn, và đúng `role` mà `DINH-BANG-VA-GOP.md` đã gắn cờ cho `vae`/`mean_percentile` *(lift 6,52× ở `k`=100)*. Nó **không** làm A trượt hợp đồng vận hành — `top5` và `persona_excess` trên locked test vẫn nằm trong mức của `copula` *(§10)* — nhưng nó là **chỉ số an toàn phải theo dõi**, và là lý do cụ thể để **không** nới `N` lên mà không đo lại: cơ chế mang lợi ích của A cũng là cơ chế mang rủi ro này.
 
 ---
 
@@ -208,6 +210,8 @@ Trung vị `tenure` của ô A thêm: **217,0** — so với **229,0** của to�
 ---
 
 ## §10 — Trích lại số của locked test *(mô tả, không phân tích thêm)*
+
+Cỡ mẫu: **96.915** ô · **395** user · **385** ô dương · **28** insider — nhỏ hơn development, nên khoảng tin cậy rộng hơn.
 
 | | `copula` | **A** `max_percentile` |
 |---|---:|---:|

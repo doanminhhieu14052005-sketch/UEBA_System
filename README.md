@@ -473,6 +473,107 @@ sinh tự động, không con số nào gõ tay. Hồ sơ bước 7 **đã đón
 **cải thiện xếp hạng ngày độc hại**, không phải phát hiện thêm/sớm hơn · luôn kèm bảng
 kb1/kb2/kb3.
 
-**213 pytest + 1 xpassed** · `check_doc` **1.266/1.266**.
+**213 pytest + 1 xpassed** · `check_doc` **1.266/1.266** *(số tại thời điểm đóng P9; xem mục đóng gói bên dưới cho trạng thái hiện tại)*.
   Hướng sau đó: **P10 nhánh onset-only §11b** *(trục phát hiện sớm chưa từng nhúc nhích)* và
   **P11 r5.2** *(kiểm `42/42` có sống ngoài r4.2 không)*. Chi tiết: `docs/P8-V2.md` §11.
+
+---
+
+## 📦 Đóng gói policy A — artefact chạy được *(2026-08-14)*
+
+> Bàn giao đầy đủ: **[`docs/BAN-GIAO.md`](docs/BAN-GIAO.md)** · giải thích kết quả:
+> **[`docs/P9-ERROR-ANALYSIS.md`](docs/P9-ERROR-ANALYSIS.md)** — cả hai **sinh tự động**.
+
+### 🔴 Cổng G0 — `VAE.diem()` KHÔNG tất định, và nó suýt làm hỏng cả gói
+
+`diem` rút `randn_like` **L=16 lần mỗi dòng** từ RNG **toàn cục**, mà `manual_seed` **chỉ**
+gọi trong `fit`. ⇒ Nạp `state_dict` rồi chấm cho điểm **khác**.
+
+| phép | bit-exact | `max│Δ│` | chồng lấn alert |
+|---|:---:|---:|---:|
+| gọi `diem()` hai lần liên tiếp | ❌ | 52,2874 | 98,70% |
+| đảo thứ tự dòng | ❌ | 58,6882 | 99,10% |
+| đổi cỡ lô | ❌ | 62,3118 | 98,78% |
+| **khôi phục trạng thái RNG** | ✅ | 0,0000 | 100,00% |
+
+★ **P9 vẫn đúng** — mỗi tiến trình chạy **lại toàn bộ chuỗi** *(seed → fit → chấm đúng thứ
+tự)* nên trạng thái RNG lúc chấm giống hệt. Nó chưa bao giờ chứng minh *"nạp model đã lưu
+rồi chấm"*. ⇒ Bundle phải lưu **`rng_state.npz`**, không chỉ `state_dict`.
+
+⚠️ Điểm **thô** lệch tới `52,29` nhưng danh sách alert chỉ đổi
+`1,30%` — điểm đi qua phân vị rồi mới tới top-N/ngày, nên nhiễu Monte-Carlo
+phần lớn bị nuốt. **Con số vận hành là cái sau, không phải cái trước.**
+
+### `artefacts/policy_A/` — gọi đúng tên nó là gì
+
+Các object model của lần chạy P9 **không được lưu** và **không lấy lại được** *(dự án chưa
+từng có `torch.save`)*. Nên đây **không phải** *"model gốc của P9"*, mà là:
+
+> **bản tái dựng từ công thức đã đăng ký, đã chứng minh cho điểm BIT-EXACT với
+> `p9__test.npz`.**
+
+🔴 **Nghiệm thu ĐẠT**: `copula`, `vae`, `max_percentile` đều bit-exact — **0/96.915** ô lệch,
+md5 khớp cả ba, **820/820** alert giống hệt.
+
+### CLI `models/cham_alert.py` — ba chế độ ngân sách, **không có mặc định**
+
+| chế độ | alert | P9 xác nhận? |
+|---|---:|:---:|
+| `locked-replay` *(N từ bundle + assert `hash_hang`)* | **820** — đúng số của P9 | ✅ |
+| `--alerts-moi-ngay 3` | 1.229 | ❌ |
+| `ty-le-ngay` *(bất biến lô)* | 923 | ❌ |
+
+Không chọn chế độ ⇒ **báo lỗi**. Lý do: `N` suy từ trung bình ô/ngày **đổi theo cách chia
+lô** *(cả lô → `N`=2, một ngày riêng → `N`=3)*, và một mặc định ngầm sẽ khoá lỗi đó lại.
+Cổng an toàn **TỪ CHỐI** chứ không `drop`: cột nhãn · thiếu/thừa cột · trùng `(user, day)` ·
+NaN/Inf sau tiền xử lý.
+
+🔴 **CPU không tái dựng được P9** — `randn_like` trên CUDA dùng RNG của CUDA. Đo thật:
+**923** so với **923** alert, chồng lấn **99,24%** *(7 ô mỗi phía)*.
+Ghi thẳng vào README của bundle thay vì hứa *"chạy được trên mọi thiết bị"*.
+
+### Error analysis — A mua được gì, đổi lấy gì *(development)*
+
+Trong **cùng** ngân sách 1.229 alert: TP **232 → 285** *(thêm 86, mất 33)*;
+FP bỏ 246, thêm mới 193. Mỗi TP thêm là **một FP bị đẩy ra**.
+
+| làn | alert | TP | precision |
+|---|---:|---:|---:|
+| chỉ `copula` chọn | 284 | 45 | 15,85% |
+| chỉ `vae` chọn | 279 | 86 | **30,82%** |
+| cả hai cùng chọn | 666 | 154 | 23,12% |
+| 🔴 **không bên nào chọn** | **0** | 0 | — |
+
+★ **Làn thứ tư bằng 0 theo cấu tạo** — `max(a,b)` luôn bằng `a` hoặc `b` nên không nâng được
+ô ngoài top-`k` của cả hai. Khác hẳn `mean`/`min` ở P8 *(tiêu 39 và 113 suất ở precision
+10,3% và 7,1%, dưới cả nền)*. Đây là lý do **cấu trúc** để `max` thắng, không phải may mắn.
+
+★ **TP thêm nghiêng về NỬA ĐẦU chiến dịch** *(47 / 32 / 7 theo ba phần, trung vị 0,32)* —
+nhưng ⚠️ **vẫn không phải phát hiện sớm hơn**: `onset` đo **ngày khởi phát** và ở đó A không
+hơn. Nó làm **dày** hồ sơ của chiến dịch đã bị bắt.
+
+★ **Ô `onset` bị mất, giải thích được chính xác**: `KRL0501` ngày 2010-11-22 — VAE chấm **thấp
+hơn** `copula` nên `max` không nâng được, và ô bị đẩy xuống **hạng 4 khi `N` = 3** bởi ô
+khác **cùng ngày** được nâng nhiều hơn. Ngân sách cố định: nâng ai đó là đẩy ai đó xuống.
+
+🔴 **Cảnh báo an toàn phải theo dõi**: FP A **thêm mới** dồn vào `ITAdmin` — **63/193 =
+32,64%**, so với chỉ 14,23% trong nhóm FP bị loại. Đúng `role` đã bị gắn cờ cho
+`vae` từ trước. Nó **không** làm A trượt hợp đồng vận hành, nhưng là lý do cụ thể để **không
+nới `N`** mà không đo lại.
+
+### Cổng
+
+**229 pytest + 1 xpassed** *(230 test, gồm 16 test riêng cho artefact)* ·
+`check_doc` **1.336/1.336, 0 vấn đề**.
+
+⚠️ Cổng tài liệu đã **mở rộng**: `report/BAO-CAO-PHASE2.md` trước đó **nằm ngoài** cổng —
+đúng lỗ hổng đã bịt cho `REPORT.md` hồi 06/08. Lượt chạy đầu sau khi mở rộng bắt được **6
+giá trị lệch**, tất cả là lỗi thật của người viết.
+
+### Còn lại
+
+**P10** nhánh onset-only §11b — **hoãn nguyên vẹn**, không bị thay thế bởi error analysis.
+⚠️ Cột locked test của bảng mẫu số §11b nay **vô hiệu**; P10 chỉ còn chạy được trên
+development. **P11 r5.2** — chưa tải dữ liệu thô, và **58 GB có thể không đủ** *(r4.2 đã
+chiếm 26 GB, r5.2 có 2.000 user)*.
+

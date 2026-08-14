@@ -153,9 +153,25 @@ def main() -> int:
         L += ["**FP thêm mới, theo `role`**:", "", "| `role` | số ô |", "|---|---:|"]
         L += [f"| {k} | {n_(v)} |" for k, v in c3["fp_moi_theo_role"].items()]
         L += [""]
-    L += ["⚠️ **Nếu FP thêm mới dồn vào một `role`**, đó là dấu hiệu **đoán persona** — đúng "
-          "hình dạng mà điều 2 của `CLAUDE.md` *(rò rỉ persona 75,7%)* và chỉ số `persona_excess` "
-          "sinh ra để chặn. Đối chiếu với `top5` và `persona_excess` trong `p9.json`.", ""]
+    # ⚠️ Do THAT do dồn thay vi chi noi "neu dồn thi…". Con so nay la canh bao an toan.
+    if c3["fp_moi_theo_role"] and c3["fp_bo_theo_role"]:
+        r_moi = max(c3["fp_moi_theo_role"], key=lambda k: int(c3["fp_moi_theo_role"][k]))
+        s_moi = int(c3["fp_moi_theo_role"][r_moi]) / max(c3["fp_moi_them"], 1)
+        s_bo = int(c3["fp_bo_theo_role"].get(r_moi, 0)) / max(c3["fp_bi_loai"], 1)
+        L += [f"🔴 **Đo được: FP A thêm mới dồn vào `{r_moi}`** — "
+              f"**{n_(c3['fp_moi_theo_role'][r_moi])}/{n_(c3['fp_moi_them'])} = "
+              f"{pc(s_moi)}%** số FP mới, so với chỉ **{pc(s_bo)}%** trong nhóm FP bị loại "
+              f"*(tỉ lệ **{so(s_moi / s_bo if s_bo else float('nan'))}×**)*.", "",
+              "⚠️ Đây là **đoán persona** — đúng hình dạng mà điều 2 của `CLAUDE.md` *(rò rỉ "
+              "persona 75,7%)* và chỉ số `persona_excess` sinh ra để chặn, và đúng `role` mà "
+              "`DINH-BANG-VA-GOP.md` đã gắn cờ cho `vae`/`mean_percentile` *(lift 6,52× ở "
+              "`k`=100)*. Nó **không** làm A trượt hợp đồng vận hành — `top5` và "
+              "`persona_excess` trên locked test vẫn nằm trong mức của `copula` *(§10)* — nhưng "
+              "nó là **chỉ số an toàn phải theo dõi**, và là lý do cụ thể để **không** nới `N` "
+              "lên mà không đo lại: cơ chế mang lợi ích của A cũng là cơ chế mang rủi ro này.", ""]
+    else:
+        L += ["⚠️ **Nếu FP thêm mới dồn vào một `role`**, đó là dấu hiệu **đoán persona** — đúng "
+              "hình dạng mà điều 2 của `CLAUDE.md` sinh ra để chặn.", ""]
 
     # ── §6 onset
     c4 = e["cau_4_onset_bi_mat"]
@@ -246,7 +262,11 @@ def main() -> int:
 
     # ── §10 trich lai test
     b, c, m = p9["bootstrap"]["max_percentile"], p9["muc"]["copula"], p9["muc"]["max_percentile"]
+    cm = p9["co_mau_test"]
     L += ["---", "", "## §10 — Trích lại số của locked test *(mô tả, không phân tích thêm)*", "",
+          f"Cỡ mẫu: **{n_(cm['n_o'])}** ô · **{n_(cm['n_user'])}** user · "
+          f"**{n_(cm['n_o_duong'])}** ô dương · **{n_(cm['n_insider'])}** insider — "
+          f"nhỏ hơn development, nên khoảng tin cậy rộng hơn.", "",
           "| | `copula` | " + A + " |", "|---|---:|---:|",
           f"| cảnh báo | {n_(c['n_canh_bao'])} | {n_(m['n_canh_bao'])} |",
           f"| precision | {pc(c['precision'])}% | **{pc(m['precision'])}%** |",

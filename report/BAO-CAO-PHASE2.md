@@ -2,8 +2,8 @@
 
 > **Trạng thái tài liệu:** bản nháp chi tiết, cập nhật sau khi **P9 đã hoàn tất** ngày 2026-08-14.
 > Locked test đã được mở đúng một lần; policy A đã được xác nhận theo stop rule đăng ký trước. Phần việc
-> còn lại là đóng gói artefact, phân tích lỗi trên development và bàn giao; không tiếp tục chọn model bằng
-> locked test của r4.2.
+> phần đóng gói artefact và phân tích lỗi trên development cũng đã hoàn tất; công việc còn lại là demo,
+> bàn giao và tùy thời gian mới chạy P10. Không tiếp tục chọn model bằng locked test của r4.2.
 >
 > **Phạm vi:** từ lúc mở Phase 2, lựa chọn và kiểm tra dataset, feature engineering, thử nghiệm mô hình,
 > ensemble P8/P8-v2, phép xác nhận P9 và kế hoạch giải thích/đóng gói sau P9.
@@ -59,6 +59,8 @@ A = max(percentile(Copula_gốc), percentile(VAE_gốc))
 
 - Hoàn tất P9 trên locked test đúng một lần; A vượt Copula **+3,66 điểm precision**, CI95 loại 0.
 - Khóa toàn bộ artefact P9 bằng registration hash, source hash, score hash và marker mở nhãn một lần.
+- Đóng gói policy A thành bundle `1.0.0`, tái dựng bit-exact **820/820 alert** P9 và hoàn tất phân tích
+  TP/FP/FN trên development.
 
 ### 0.4. Kết quả development hiện hành
 
@@ -87,8 +89,9 @@ Tuy nhiên, kết luận phải được giới hạn đúng:
   trước khi mở nhãn; marker `started → completed`, không có lần mở thứ hai. **A − Copula = +3,66 điểm,
   CI95 [+1,73, +5,60], `p` 0,0002** → stop rule `chenh_duong_va_CI_loai_0` → **xác nhận ngoài mẫu, giao
   policy A**. Cổng tái lập: cả ba vector **bit-exact** qua hai tiến trình sạch. Chi tiết §13.
-- **Sau P9:** ưu tiên đóng gói policy A thành bundle chạy được và thực hiện
-  `P9-ERROR-ANALYSIS` trên development. Phân tích này chỉ giải thích kết quả, không chọn lại policy.
+- **Sau P9 — ✅ đã hoàn tất phần kỹ thuật chính:** policy A đã được tái dựng thành bundle `1.0.0`; cả ba
+  vector Copula/VAE/max và danh sách 820 alert khớp bit-exact với artefact P9. `P9-ERROR-ANALYSIS` đã chạy
+  trên development để giải thích kết quả, không chọn lại policy.
 - **P10 onset-only:** vẫn là nhánh đã đăng ký trước; được hoãn nguyên vẹn nếu không đủ thời gian, không bị
   thay thế hoặc đổi tên thành error analysis.
 
@@ -1393,12 +1396,12 @@ analyst**, đồng thời giữ incident recall, nhưng không chứng minh phá
 
 ## §14. Sau P9 — giải thích và P10 onset-only
 
-> **⏳ ĐANG CHỜ TRIỂN KHAI.** *(P9 đã xong — §13.)* Hai việc sau P9 phải tách tên và mục đích:
-> `P9-ERROR-ANALYSIS` giải thích TP/FP/FN trên development; **P10** vẫn là nhánh onset-only đã đăng ký
-> trước ngày mở test. Cả hai **không** được dùng để sửa policy A sau khi nhìn locked test.
+> **Trạng thái:** `P9-ERROR-ANALYSIS` **đã chạy xong**; **P10** onset-only vẫn **hoãn nguyên vẹn**. Hai việc
+> này tách tên và tách mục đích: error analysis giải thích TP/FP/FN trên development, P10 là nhánh feature đã
+> đăng ký trước ngày mở test. Cả hai **không** được dùng để sửa policy A sau khi nhìn locked test.
 >
-> ⚠️ Ràng buộc này giờ **chặt hơn trước**, vì locked test **đã được mở**: bất kỳ thay đổi policy nào sau
-> §13 đều là chọn theo test, và không còn tập độc lập nào trong r4.2 để kiểm lại.
+> ⚠️ Ràng buộc này giờ chặt hơn trước, vì locked test **đã được mở**: bất kỳ thay đổi policy nào sau §13 đều
+> là chọn theo test, và không còn tập độc lập nào trong r4.2 để kiểm lại.
 
 ### 14.1. Nhánh onset-only đã đăng ký trước
 
@@ -1409,49 +1412,90 @@ Các mẫu số đã được khóa trước khi chạy:
 
 - Toàn bộ: 270.775 ô.
 - Development: 162.010 ô.
-- Test tương ứng lịch sử: 108.765 ô, nhưng nhánh P10 không được dùng để chọn lại policy P9.
+- Test tương ứng lịch sử: 108.765 ô — **cột này nay vô hiệu**, vì locked test đã dùng. P10 chỉ còn chạy được
+  trên development.
 
 Precision thường của nhánh chính và onset-only không so trực tiếp được vì mẫu số, nền và trần persona khác
 nhau. Mục tiêu là xem liệu bỏ feature chậm có tăng khả năng định vị khởi phát hay không.
 
+Đây là **trục duy nhất chưa từng nhúc nhích**: onset giữ nguyên qua mọi cấu hình đã thử, trong khi incident
+đã bão hòa. Ba lần mở rộng họ mô hình đều cho kết quả âm, nên ràng buộc nằm ở **feature** chứ không ở model,
+và §11b nhắm đúng chỗ đó. Vì vậy nếu thiếu thời gian thì hoãn nguyên vẹn, không làm nửa vời.
+
 ### 14.2. P9-ERROR-ANALYSIS — không gọi là P10
 
-Phân tích chạy trên development. Phần test chỉ được trích lại các số đã tồn tại trong `p9.json`, không tạo
-thêm phép lựa chọn hoặc phép đo mới. Chuẩn bị ba loại trường hợp:
+Phân tích chạy trên development, ngân sách top-3/ngày trên 410 ngày, tổng **1.229 alert**. Phần test chỉ
+trích lại số đã tồn tại trong `p9.json`, không tạo thêm phép lựa chọn hay phép đo mới. Quy tắc chọn ví dụ
+được đăng ký trước khi nhìn kết quả: điểm cao nhất, gần biên `N/N+1` nhất và một ca rút bằng seed cố định.
 
-1. **True positive:** alert có chuỗi log và feature giải thích được.
-2. **False positive theo ground truth:** alert cao nhưng không có sự kiện được gán độc hại. Chỉ được mô tả
-   là bất thường không có trong ground truth, có thể hợp lệ, có dấu hiệu simulator artifact hoặc chưa đủ
-   bằng chứng; không tự kết luận dataset thiếu nhãn.
-3. **False negative:** ngày độc hại không lọt danh sách; kiểm score từng mô hình, feature và cạnh tranh ngân
-   sách trong ngày.
+| | Copula | A max-percentile |
+|---|---:|---:|
+| TP | 232 | **285** |
+| ô A thêm | — | 86 |
+| ô A mất | — | 33 |
+| FP | 997 | 944 |
 
-Phân tích theo:
+Tổng alert không đổi vì top-N/ngày chặn tải theo cấu tạo. Mỗi TP thêm là một FP bị đẩy ra: A loại
+246 FP cũ và thêm 193 FP mới. Đây là **đánh đổi trong một ngân sách cố định**, không phải bắt được nhiều hơn.
 
-- Kịch bản KB1/KB2/KB3.
-- Role và user concentration.
-- Tenure và thời điểm trong chiến dịch.
-- Feature family g3/g5.
-- Copula-only, VAE-only, cả hai cùng chọn và neither-standalone nhưng được ensemble đưa vào danh sách.
-- Các trường hợp A thêm hoặc làm mất so với Copula.
+### 14.3. Bốn câu hỏi và câu trả lời đo được
 
-Ví dụ minh họa không được chọn thủ công theo độ “đẹp”. Với mỗi loại TP/FP/FN, lấy theo ba quy tắc cố định:
-điểm cao nhất, gần biên `N/N+1` nhất và một ca rút bằng seed cố định. Bảng tổng hợp phải phủ toàn bộ tập;
-chín ví dụ chỉ để minh họa.
+**A thêm ngày ở giai đoạn nào của chiến dịch?** Tính vị trí tương đối trong chuỗi ngày dương của chính user
+đó: **47 ô ở một phần ba đầu, 32 ô ở giữa, 7 ô ở một phần ba cuối**, trung vị 0,32. A nghiêng về
+nửa đầu chiến dịch. Đó là hướng có giá trị vận hành, nhưng **vẫn không phải phát hiện sớm hơn**: onset đo
+ngày khởi phát, và ở đó A không hơn. A làm dày hồ sơ của chiến dịch đã bị bắt.
 
-### 14.3. Các câu hỏi P9-ERROR-ANALYSIS cần trả lời
+**VAE bổ sung tín hiệu nào?** So trung bình feature đã tiền xử lý giữa nhóm A thêm được và nhóm cả hai cùng
+bắt, các cột lệch nhất là `chua_tung_thay_n_http`, `phan_vi_n_http`, `phan_vi_n_file` và
+`phan_vi_n_logon_logoff`. Đây là **mô tả tương quan**, không phải quy nhân quả: điểm Copula là Mahalanobis
+trên quan hệ nhiều cột, nên không cột nào "gây ra" điểm.
 
-- A thêm ngày ở đầu, giữa hay cuối chiến dịch KB2?
-- VAE bổ sung tín hiệu hành vi nào mà Copula không có?
-- Ba mươi TP bổ sung đổi lấy những FP nào bị loại khỏi danh sách?
-- Vì sao A mất một onset so với Copula trên locked test?
-- Incident 42/42 trên dev và 28/28 trên test có phải bão hòa do cửa sổ dài?
-- FP có tập trung vào một số user, role, ngày hoặc kiểu thiếu sự kiện không?
+**TP thêm đổi lấy những FP nào?** Phân rã bốn làn cho thấy cơ chế:
 
-### 14.4. Trạng thái
+| Làn | alert | TP | precision |
+|---|---:|---:|---:|
+| chỉ Copula chọn | 284 | 45 | 15,85% |
+| chỉ VAE chọn | 279 | 86 | **30,82%** |
+| cả hai cùng chọn | 666 | 154 | 23,12% |
+| không bên nào chọn | **0** | 0 | — |
 
-> **⏳ CHƯA CÓ.** Ưu tiên tuần cuối là đóng gói policy A rồi mới chạy error analysis. P10 onset-only được
-> hoãn nguyên vẹn nếu không đủ thời gian; không làm dở nửa vời và không dùng cột locked test của đặc tả cũ.
+Làn thứ tư **bằng 0 đúng theo cấu tạo**: `max(a, b)` luôn bằng `a` hoặc `b` nên không thể nâng một ô nằm
+ngoài top-`k` của cả hai model. Đó khác hẳn `mean` và `min` ở P8, vốn tiêu 39 và 113 suất ở precision 10,3%
+và 7,1%, tức dưới cả nền. Đây là một lý do **cấu trúc** để `max` thắng, không phải may mắn của một lần đo.
+Làn "chỉ VAE chọn" có precision cao nhất — đó chính là nguồn của mức lợi ích.
+
+**Vì sao A mất một onset?** Ca duy nhất là user `KRL0501` ngày 2010-11-22, kịch bản KB2. `max` chỉ nâng điểm chứ
+không bao giờ hạ, nên ô này **không** bị A cho điểm thấp hơn: VAE chấm thấp hơn Copula nên `p_max` giữ
+nguyên giá trị của Copula, và ô bị đẩy xuống **hạng 4 trong khi `N` = 3** bởi các ô khác cùng ngày được nâng
+nhiều hơn. Ngân sách cố định nên nâng ai đó lên là đẩy ai đó xuống. Không sửa được bằng cách chỉnh `max`;
+muốn giữ onset phải đổi cơ chế phát, chẳng hạn hai hàng đợi, và đó là đổi policy đã xác nhận.
+
+### 14.4. Một cảnh báo an toàn phải theo dõi
+
+FP mà A **thêm mới** dồn vào `ITAdmin`: **63/193 = 32,64%**, so với chỉ 14,23% trong nhóm FP bị loại.
+Đây đúng là role mà `DINH-BANG-VA-GOP.md` đã gắn cờ cho VAE, và đúng hình dạng rò rỉ persona mà hợp đồng đo
+lường sinh ra để chặn.
+
+Nó **không** làm A trượt hợp đồng vận hành: trên locked test `top5` và `persona_excess` của A vẫn nằm trong
+mức của Copula (§13). Nhưng nó là lý do cụ thể để **không nới `N` lên mà không đo lại** — cơ chế mang lại
+lợi ích của A cũng là cơ chế mang rủi ro này.
+
+Hai phân rã khác không cho thấy bất thường: TP A thêm trải trên tám role, và tenure trung vị của nhóm đó là
+217,0 so với 229,0 của toàn bộ ô dương, tức không bắt theo tuổi lịch sử.
+
+### 14.5. Phân bố theo kịch bản
+
+Trong 86 ô A thêm được: **KB1 3 ô, KB2 83 ô, KB3 0 ô**. Lợi ích tập trung gần như hoàn toàn ở KB2,
+đúng như đã thấy trên development ở P8-v2 và đúng như caveat bắt buộc số 4.
+
+Phân rã tương tự cho phía locked test **không suy được từ artefact**: `p9.json` lưu tỉ lệ recall từng kịch
+bản chứ không lưu mẫu số từng kịch bản. Bảng đó không được bịa ra.
+
+### 14.6. Câu hỏi chưa trả lời được
+
+Incident 42/42 trên development và 28/28 trên test có phải bão hòa do cửa sổ tấn công dài hay không —
+**error analysis không trả lời được câu này**. Cả hai cấu hình đều đạt trần nên không còn độ phân giải để so.
+Câu trả lời chỉ đến từ một dataset khác, tức P11 với r5.2.
 
 ---
 
@@ -1512,9 +1556,15 @@ Ba chế độ phải tách bạch: `locked-replay` dùng đúng `N=2` và đún
 có thể đặt số alert/ngày cố định; hoặc dùng tỷ lệ tính riêng từng ngày. Chế độ tỷ lệ theo ngày là mở rộng
 không phụ thuộc cách chia lô, nhưng **chưa được P9 xác nhận**.
 
-Ngoài ra, VAE hiện ước lượng reconstruction score bằng Monte Carlo. Tính tái lập của toàn tiến trình P9
-không tự động bảo đảm score bất biến khi nạp model đã lưu, đổi thứ tự dòng, đổi batch hoặc chuyển thiết bị.
-Bundle bàn giao phải vượt cổng riêng cho các trường hợp này trước khi được gọi là artefact vận hành.
+Ngoài ra, VAE ước lượng reconstruction score bằng Monte Carlo. Cổng G0 đo trực tiếp cho thấy gọi lại,
+đảo dòng, đổi cỡ lô hoặc chấm từng ngày đều **không bit-exact**; Spearman khoảng 0,990 và overlap alert
+khoảng 98,70–99,10%. Khôi phục đúng RNG state trước khi chấm mới tái dựng bit-exact P9.
+
+Bundle `policy_A` vì thế lưu `rng_state.npz`; `locked-replay` cần CUDA, đúng thứ tự dòng và batch size
+8192. Trên CPU, chế độ tỷ lệ-ngày vẫn tất định và vẫn cho **923 alert** như CUDA, nhưng lệch **7 alert mỗi
+phía**, overlap **99,24%**.
+CPU là chế độ vận hành mở rộng, không phải bản tái dựng P9. Những giới hạn này đã được ghi thẳng vào README
+của bundle thay vì che bằng một tuyên bố “chạy được trên mọi thiết bị”.
 
 ---
 
@@ -1532,7 +1582,7 @@ Bundle bàn giao phải vượt cổng riêng cho các trường hợp này trư
 | Ensemble | percentile calibration, nhiều toán tử gộp, top-N/ngày, bootstrap |
 | P9 | đăng ký hash, scoring không nhãn, marker mở nhãn một lần, stop rule |
 | Tài liệu | dataset, weaknesses, problem, feature, model, ensemble, P8-v2, P9 và báo cáo Phase 2 |
-| Đang đóng gói | bundle tái dựng A, CLI chấm feature store, schema, provenance và ví dụ cố định |
+| Artefact A | bundle `policy_A` phiên bản 1.0.0, CLI chấm feature store, schema, provenance, RNG state và ví dụ cố định |
 
 ### 16.2. Vì sao giữ nhật ký lỗi?
 
@@ -1548,19 +1598,27 @@ Giữ lịch sử giúp người đọc phân biệt kết quả cuối với đ
 
 ### 16.3. Trạng thái kiểm tra tại thời điểm viết
 
-Chạy ngày 2026-08-14:
+Chạy ngày 2026-08-14, sau khi đóng gói artefact:
 
-- `check_doc.py`: **1.266 giá trị, 0 vấn đề**.
-- Pytest toàn dự án ngoài sandbox: **213 passed, 1 XPASS**, tổng 214 test.
+- `check_doc.py`: **1.336 giá trị, 0 vấn đề**.
+- Pytest toàn dự án: **229 passed, 1 XPASS**, tổng 230 test.
+- Trong đó **16 test riêng cho artefact A**: bundle tái dựng bit-exact cả Copula, VAE và max-percentile, và
+  cho lại đúng **820** alert của P9.
 - XPASS thuộc test leakage g2 đang quarantine vì từng flake; lần chạy hiện tại pass nhưng chưa được gọi là
   ổn định hoàn toàn.
 
-`check_doc` xác nhận giá trị JSON xuất hiện đúng trong tài liệu; nó không tự nhận biết câu kết luận cũ đã bị
-kết quả mới thay thế. Báo cáo này vì vậy còn dùng thứ tự ưu tiên nguồn và audit thủ công.
+Cổng tài liệu đã được mở rộng trong tuần bàn giao. Trước đó `check_doc.py` dừng ở 1.266 giá trị và **không
+bao gồm báo cáo này** — đúng lỗ hổng đã bịt cho `REPORT.md` ngày 06/08, khi toàn bộ phần bước 6 của báo cáo
+mentor nằm ngoài cổng và đã lệch thật. Ba tài liệu được thêm là `BAO-CAO-PHASE2.md`, `P9-ERROR-ANALYSIS.md`
+và `BAN-GIAO.md`, đối chiếu với `p9.json`, `p9_error_analysis.json`, `nghiem_thu_A.json`, `cpu_vs_cuda.json`
+và `g0_vae.json`.
 
-Tại thời điểm ghi con số **1.266**, `P9.md`, `P9-ERROR-ANALYSIS.md` và báo cáo tổng hợp này chưa nằm trọn
-trong phạm vi của `check_doc.py`. Tuần bàn giao phải mở rộng cổng sang các tài liệu mới; vì vậy tổng số kiểm
-tra cuối cùng phải tăng, không được giữ 1.266 như một mục tiêu cố định.
+Lần chạy đầu sau khi mở rộng phát hiện **6 giá trị lệch** trong bốn tài liệu, tất cả đều là lỗi thật của
+người viết chứ không phải cảnh báo giả. Chúng đã được sửa ở nguồn.
+
+`check_doc` xác nhận giá trị JSON xuất hiện đúng trong tài liệu; nó **không** tự nhận biết một câu kết luận
+cũ đã bị kết quả mới thay thế. Với các tài liệu được sinh tự động, thứ nó thực sự bắt là **tài liệu cũ** —
+bộ sinh đổi mà tài liệu chưa chạy lại. Báo cáo này vì vậy vẫn cần thứ tự ưu tiên nguồn và audit thủ công.
 
 ### 16.4. Chuỗi nguồn của một kết quả
 
@@ -1594,7 +1652,8 @@ Ví dụ lựa chọn A dùng `dang_ky_p8e.json`, `tang12_max.json`, `p8v2_B.jso
 | 12–13/08 | P8-v2 | sửa khuyết tật; A max-percentile thắng development; B bị loại |
 | 13–14/08 | chuẩn bị P9 | đăng ký, hash, test, tách score/label |
 | 14/08 | P9 | mở locked test đúng một lần; A vượt Copula +3,66 điểm, CI95 loại 0 |
-| tuần cuối | đóng gói + giải thích | bundle A, CLI, `P9-ERROR-ANALYSIS`, demo và bàn giao |
+| 14/08 sau P9 | đóng gói + giải thích | bundle A 1.0.0 tái dựng bit-exact; `P9-ERROR-ANALYSIS` hoàn tất |
+| phần còn lại | demo + bàn giao | chạy ví dụ cố định, hoàn thiện slide và hướng dẫn sử dụng |
 | hoãn nếu thiếu thời gian | P10 onset-only | giữ nguyên đăng ký; chỉ chạy trên development |
 
 Khối lượng công việc nên được đọc qua số quyết định đã được kiểm chứng, không chỉ số ngày. Nhiều kết quả đẹp
@@ -1623,6 +1682,11 @@ vì sao alert được ưu tiên.
 → top-N của ngày
 → sau cùng đối chiếu y_event
 ```
+
+Demo vận hành có thể dùng `models/cham_alert.py` với bundle `artefacts/policy_A`. Nên chạy trước ví dụ cố định
+`vi_du/vao.parquet → ra.csv`, sau đó mới mở rộng sang một ngày cụ thể. Bản demo CPU phù hợp để minh họa luồng
+chấm; nếu muốn tái dựng **đúng bit** danh sách P9 thì phải dùng chế độ `locked-replay` trên CUDA, đúng thứ tự dòng,
+batch size và RNG state đã khóa.
 
 ### 18.3. Ba ca bắt buộc
 
@@ -1664,8 +1728,8 @@ Kết luận nghiên cứu hiện tại:
 > Max-percentile của Copula và VAE cải thiện precision xếp hạng ngày độc hại so với Copula đơn, và cải
 > thiện đó **tổng quát sang locked test** — nhóm user chưa từng được dùng để chọn phương pháp. Nhưng lợi
 > ích vẫn tập trung ở KB2 và **không** làm tăng incident hay phát hiện sớm, đúng như đã thấy trên
-> development. Phần việc sau P9 sẽ giải thích thành công, thất bại và giới hạn trên development thay vì
-> tiếp tục tìm model theo test.
+> development. Phần phân tích sau P9 đã giải thích thành công, thất bại và giới hạn trên development mà
+> không tiếp tục tìm model theo test.
 
 ### 19.1. Kết luận sau P9
 
@@ -1695,8 +1759,12 @@ loại được thiên lệch của bản thân dataset. Vế đó chỉ có P11
 
 ### 19.2. Kết luận phần việc sau P9
 
-> **⏳ CHỜ TRIỂN KHAI.** Bổ sung kết luận `P9-ERROR-ANALYSIS` về TP/FP/FN sau khi đóng gói A. P10
-> onset-only được báo riêng nếu thực sự chạy đủ protocol trên development.
+> **✅ ĐÃ HOÀN TẤT PHÂN TÍCH VÀ ĐÓNG GÓI.** Trên development với cùng 1.229 suất cảnh báo, A tăng ròng
+> **53 TP** và giảm ròng **53 FP** so với Copula. Làn chỉ-VAE đạt precision **30,82%**, xác nhận VAE mang tín hiệu
+> bổ sung; tuy nhiên **83/86 TP mới thuộc KB2**, nên lợi ích vẫn tập trung vào kịch bản dài. Onset bị mất không phải
+> do điểm onset giảm mà vì ba ô khác được max-percentile nâng cao hơn trong cùng ngày và đẩy nó xuống hạng 4.
+> Bundle A 1.0.0 đã tái dựng bit-exact kết quả P9. **P10 onset-only vẫn hoãn** và chỉ được báo riêng nếu chạy đủ
+> protocol trên development.
 
 ---
 
@@ -1712,6 +1780,7 @@ loại được thiên lệch của bản thân dataset. Vế đó chỉ có P11
 | [`../docs/ENSEMBLE-PLAN.md`](../docs/ENSEMBLE-PLAN.md) | P8 gốc, kết quả âm và guardrail |
 | [`../docs/P8-V2.md`](../docs/P8-V2.md) | kết quả development hiện hành |
 | [`../docs/P9.md`](../docs/P9.md) | kết quả locked test, stop rule và caveat P9 |
+| [`../docs/P9-ERROR-ANALYSIS.md`](../docs/P9-ERROR-ANALYSIS.md) | phân rã TP/FP/FN, bốn làn Copula/VAE và ví dụ cố định |
 | [`../docs/PLAN-DEMO-VA-CACH-TRIEN-KHAI-BAO-CAO.md`](../docs/PLAN-DEMO-VA-CACH-TRIEN-KHAI-BAO-CAO.md) | kịch bản demo |
 | [`../docs/PLAN-BAO-CAO-PHASE2-CHI-TIET.md`](../docs/PLAN-BAO-CAO-PHASE2-CHI-TIET.md) | quy tắc xây báo cáo này |
 
@@ -1747,10 +1816,10 @@ loại được thiên lệch của bản thân dataset. Vế đó chỉ có P11
 
 ## Phụ lục D — Nội dung cần cập nhật sau P9
 
-- [ ] Đóng gói bundle A và chứng minh tái dựng score P9 không nhãn.
-- [ ] Kiểm VAE inference qua lần gọi, batch, thứ tự dòng và CPU/GPU.
-- [ ] Thêm ba ca TP/FP/FN theo quy tắc chọn cố định, có log và feature cụ thể.
-- [ ] Thêm phân rã theo kịch bản, role, tenure và bốn làn Copula/VAE.
+- [x] Đóng gói bundle A 1.0.0 và chứng minh tái dựng score P9 không nhãn, bit-exact **820/820 alert**.
+- [x] Kiểm VAE inference qua lần gọi, batch, thứ tự dòng và CPU/GPU; ghi rõ vai trò của RNG state và CUDA.
+- [x] Thêm ba ca TP/FP/FN theo quy tắc chọn cố định, có log và feature cụ thể.
+- [x] Thêm phân rã theo kịch bản, role, tenure và bốn làn Copula/VAE.
 - [ ] Nếu chạy P10 onset-only, điền kết quả theo đúng mẫu số development riêng.
-- [ ] Cập nhật hạn chế nếu phát hiện artifact mới.
+- [x] Cập nhật hạn chế về policy theo ngày, Monte Carlo VAE, RNG state, batch và CPU/CUDA.
 - [ ] Chốt slide và demo từ chính báo cáo này.
