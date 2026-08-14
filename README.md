@@ -613,8 +613,8 @@ Hạng 1 do `copula` quyết định, hạng 2 do `vae` — **hai model đều �
 trong một ngày. Hạng 3 là một ngày tấn công **thật** và nó **bị cắt**, chênh
 0,000143: không phải model sai, là **hết suất**.
 
-★ **Và ngày này không phải ngày A thắng đẹp.** Cả `copula` đơn lẫn A đều bắt
-2/2. Thứ A đổi là **thứ hạng** của 5 ô dương:
+★ **Và ngày này không phải ngày A thắng đẹp.** Cả `copula` đơn lẫn A đều dùng 2 suất để chọn 2 true positive — ngày đó có **5** ô
+dương nên không policy nào bắt hết. Thứ A đổi là **thứ hạng** của 5 ô dương:
 **1→1** · **6→2** · **2→3** · **28→8** · **46→11**.
 Đúng caveat bắt buộc số 3 — *A cải thiện xếp hạng, không phải phát hiện* — nhưng mentor
 **nhìn thấy** thay vì nghe nói.

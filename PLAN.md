@@ -392,3 +392,37 @@ Vòng này khác các vòng trước ở một điểm: nó **đổi `PROBLEM-DE
 | **2026-08-14** | ⚠️ **Lần THỨ HAI test khớp phải văn xuôi giải thích thay vì mã** | Test *"hàm chấm không đọc nhãn"* đếm chuỗi `y_event` trong mã nguồn và **bắt phải chính docstring** giải thích quy tắc đó. Lần trước là `assert "--mo-lai" not in src` bắt phải **thông điệp lỗi**. ⇒ Quy tắc: test về **cấu trúc mã** phải đọc **cây cú pháp** *(`ast`)*, không đọc văn bản — chỉ xét hằng chuỗi thật sự nằm trong thân hàm |
 | **2026-08-14** | 🟠 **Ba lỗi bố cục hình chỉ thấy khi MỞ ẢNH RA** | Chữ kết quả **đè lên thanh** của hai chặng đầu · phụ đề **đè tiêu đề** · nhãn **tràn cả hai mép** và mũi tên cắt ngang toàn hình. Không lỗi nào thấy được khi đọc code, và không cổng tự động nào bắt. ⇒ Bước cuối của quy trình vẽ — *render ra và nhìn* — **không bỏ được**. Bảng màu thì ngược lại: **chạy validator**, không ước lượng bằng mắt *(CVD ΔE 24,7 so với ngưỡng 8)* |
 | **2026-08-14** | ★ **Ngày demo được chọn theo quy tắc đã đăng ký, và nó KHÔNG phải ngày A thắng đẹp** | Ngày **2010-07-15**: cả `copula` đơn lẫn A đều bắt **2/2**. Thứ A đổi là **thứ hạng** của 5 ô dương *(1→1 · 6→2 · 2→3 · 28→8 · 46→11)* — kéo 3 lại gần ngân sách, giữ 1, **làm xấu 1**. Giữ nguyên ngày này thay vì tìm ngày A thắng rõ: một ca cho thấy **đánh đổi** đáng tin hơn một ca thắng, và nó tự bảo vệ trước câu *"vậy A hơn ở đâu"* — câu trả lời là **bảng P9 tổng hợp**, không phải một ngày |
+
+---
+
+## Checklist nội bộ chuyển từ báo cáo *(2026-08-14)*
+
+> Hai phụ lục dưới đây từng nằm trong `report/BAO-CAO-PHASE2.md`. Chúng là **checklist thi công**, không phải nội dung trình mentor — và chúng giữ số liệu của thời điểm viết *(`check_doc` 1.266, 213 pytest)* nên mâu thuẫn trực tiếp với §16.3 của chính báo cáo. Chuyển về đây, giữ nguyên văn làm hồ sơ.
+
+### Phụ lục C — Nội dung cần cập nhật khi P9 hoàn tất
+
+- [x] Xác minh `p9_da_mo.json`: `started` 00:42:01 → `completed` 00:55:14, **không có lần mở thứ hai**.
+- [x] Xác minh hash registration (`df85715e80a9`), **15 tệp** `source_hashes`, `hash_hang` risk-set
+      (dev `56a34a05258d` · test `bf47b3a97ca0`) và `diem_md5` của score artifact — cả hai script assert
+      trước khi chạy.
+- [x] Đọc [`docs/P9.md`](../docs/P9.md) sinh tự động.
+- [x] Điền bảng §13.5.
+- [x] Điền stop rule ở §13.6 và §19.1 — nhánh `chenh_duong_va_CI_loai_0`.
+- [x] Cập nhật §0.5; **không** sửa ngược P8-v2.
+- [x] `check_doc.py` **1.266/1.266, 0 vấn đề** · pytest **213 passed, 1 xpassed**.
+- [x] **XPASS đã ghi rõ**: `test_p6_tuong_lai[g2]` mang `xfail(strict=False)` và lượt này **xanh** —
+      đúng lý do chọn `strict=False`. Đây là **quarantine có kiểm soát**, không phải bỏ qua: ba test dương
+      trong `tests/test_p9.py` chứng minh policy A độc lập với `g2` *(không nằm trong `nhanh`; không giao
+      cột; đổi giá trị `g2` thì ma trận đầu vào của A **không đổi**)*. Món nợ ghi ở
+      `dang_ky_p9.mon_no_ghi_lai`.
+
+### Phụ lục D — Nội dung cần cập nhật sau P9
+
+- [x] Đóng gói bundle A 1.0.0 và chứng minh tái dựng score P9 không nhãn, bit-exact **820/820 alert**.
+- [x] Kiểm VAE inference qua lần gọi, batch, thứ tự dòng và CPU/GPU; ghi rõ vai trò của RNG state và CUDA.
+- [x] Thêm ba ca TP/FP/FN theo quy tắc chọn cố định, có log và feature cụ thể.
+- [x] Thêm phân rã theo kịch bản, role, tenure và bốn làn Copula/VAE.
+- [ ] Nếu chạy P10 onset-only, điền kết quả theo đúng mẫu số development riêng.
+- [x] Cập nhật hạn chế về policy theo ngày, Monte Carlo VAE, RNG state, batch và CPU/CUDA.
+- [ ] Chốt slide và demo từ chính báo cáo này.
+

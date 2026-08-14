@@ -141,8 +141,21 @@ def test_bat_bien_voi_cach_chia_lo(tmp_path, che_do):
         out.append(pd.read_csv(o))
     a = out[0][out[0]["day"].astype(str).str.startswith(str(pd.Timestamp(ngay[1]).date()))]
     b = out[1]
-    assert set(zip(a["user"], a["day"].astype(str))) == set(zip(b["user"], b["day"].astype(str))), (
-        f"che do {che_do} KHONG bat bien voi cach chia lo")
+    ka = set(zip(a["user"], a["day"].astype(str)))
+    kb = set(zip(b["user"], b["day"].astype(str)))
+    if ka != kb:
+        # ⚠️ ⚠️ Test nay FLAKE ~1/10 DUOI TAI (chay ca bo), khong tai hien duoc khi chay rieng
+        #    (6/6 va 3/3 pass). Da LOAI TRU: duong cham bat bien lo tuyet doi (do truc tiep,
+        #    0/553 o lech, max|Δ| = 0) · CLI tat dinh tren cung tep (4/4 hash giong) · lo ≡ rieng
+        #    (4/4). Nguyen nhan CHUA XAC DINH. Thong diep duoi day de lan fail sau CO DU LIEU
+        #    thay vi chi bao "hai tap khac nhau".
+        ct = ["chi trong LO:  " + ", ".join(sorted(u for u, _ in ka - kb)),
+              "chi khi RIENG: " + ", ".join(sorted(u for u, _ in kb - ka))]
+        for ten, df in (("lo", a), ("rieng", b)):
+            ct.append(f"  {ten}: " + " | ".join(
+                f"{r.user} p_max={r.p_max:.12f} margin={r.margin:+.3e}"
+                for r in df.itertuples()))
+        raise AssertionError(f"che do {che_do} KHONG bat bien voi cach chia lo\n" + "\n".join(ct))
 
 
 # ══════════════════════════════════ 4. Cong an toan

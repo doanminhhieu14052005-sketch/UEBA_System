@@ -117,8 +117,8 @@ def hinh1(plt) -> dict:
     #    len nhau — chi thay khi mo anh ra, khong thay khi doc code.
     ax.text(0, 1.34, "Các chặng đã đo, và kết quả của từng chặng", transform=ax.transAxes,
             fontsize=12.5, fontweight="bold", color=MUC, va="bottom")
-    ax.text(0, 1.22, "Ba lần mở rộng họ mô hình đều cho kết quả ÂM — thứ duy nhất "
-                     "mua được gì là một phép gộp.",
+    ax.text(0, 1.22, "Ba lần mở rộng họ mô hình đều cho kết quả ÂM — cải thiện duy "
+                     "nhất đến từ cơ chế gộp điểm.",
             transform=ax.transAxes, fontsize=9, color=MUC2, va="bottom")
     for x, c, t in ((0.0, XANH, "được giữ lại"), (0.145, MO, "kết quả âm")):
         ax.plot([x + 0.008], [1.10], "s", ms=7, color=c, transform=ax.transAxes,
@@ -152,7 +152,7 @@ def hinh2(plt) -> dict:
     nhan = []
     for x in top:
         t = (f"KB{x['kich_ban']}" + (" · khởi phát" if x["ngay_khoi_phat"] else "")
-             ) if x["y_event"] else "không có nhãn"
+             ) if x["y_event"] else "y_event = 0"
         nhan.append(f"{x['hang_trong_ngay']}.  {x['user']}   {t}")
     ax.set_yticks(y, nhan, fontsize=9)
     for t, x in zip(ax.get_yticklabels(), top):
@@ -184,7 +184,7 @@ def hinh2(plt) -> dict:
     ax.text(0, 1.185, f"Ô hạng {N+1} là một ngày tấn công thật và nó bị cắt — không phải vì "
                       "điểm thấp, mà vì hết suất.",
             transform=ax.transAxes, fontsize=9, color=MUC2, va="bottom")
-    for x, c, t in ((0.0, XANH, "ngày tấn công thật"), (0.245, CAM, "không có nhãn")):
+    for x, c, t in ((0.0, XANH, "ngày tấn công thật"), (0.245, CAM, "y_event = 0 — không có sự kiện độc hại được gán nhãn")):
         ax.plot([x + 0.007], [1.09], "o", ms=8, color=c, transform=ax.transAxes,
                 clip_on=False)
         ax.text(x + 0.022, 1.09, t, transform=ax.transAxes, fontsize=8.5,

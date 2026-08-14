@@ -10,7 +10,7 @@ Tệp này **chỉ** là hướng dẫn thao tác. Nội dung nghiên cứu nằ
 
 ## §0 — Trình tự buổi 20 phút: lúc nào màn hình là gì
 
-Hai tài liệu, hai vai. **Báo cáo gánh phần kể** *(1.882 dòng — không cuộn tay giữa buổi, mở sẵn theo mục)*; **demo gánh phần chứng minh**.
+Hai tài liệu, hai vai. **Báo cáo gánh phần kể** *(2.036 dòng — không cuộn tay giữa buổi, mở sẵn theo mục)*; **demo gánh phần chứng minh**.
 
 🔴 **Demo đặt SAU §12, không đặt cuối.** Kịch bản demo mở đầu bằng *"báo cáo đã trình bày quá trình xây dựng"* và kết thúc bằng **bảng kết quả P9** — nên nó chính là **đoạn chuyển** vào §13, không phải phần phụ lục dán thêm. Đặt nó sau §13 sẽ khiến bảng P9 bị trình **hai lần**.
 
@@ -107,7 +107,7 @@ Chỉ vào ba dòng `bit-exact True`:
 
 1. **Hai model đều đóng góp.** Hạng 1 do `copula` quyết định, hạng 2 do `vae`. Đây là lý do dùng cả hai chứ không dùng một — và nó nhìn thấy được trong **một ngày**, không cần bảng tổng hợp.
 2. **Ngân sách là ràng buộc thật.** Hạng 3 — `RHL0992`, KB2 — là một ngày tấn công **thật** và nó **bị cắt**, chênh với hạng 2 chỉ **0,000143**. Không phải model sai; là **hết suất**.
-3. **Và đây là điều quan trọng nhất** — bảng dưới. Trong ngày này, `copula` đơn cũng bắt **2/2**, A cũng **2/2**. **A không bắt được nhiều hơn.** Thứ A đổi là **thứ hạng**:
+3. **Và đây là điều quan trọng nhất** — bảng dưới. Trong ngày này cả `copula` đơn lẫn A đều dùng **2** suất để chọn **2** true positive. ⚠️ Ngày đó có **5** ô dương, nên **không** policy nào bắt hết — và **A không bắt được nhiều hơn `copula`.** Thứ A đổi là **thứ hạng**:
 
 | ô dương thật | KB | hạng nếu `copula` đơn | hạng với **A** | |
 |---|---|---:|---:|---|

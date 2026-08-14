@@ -70,9 +70,11 @@ def main() -> int:
         f"{p9['muc']['copula']['incident'][1]}** incident ⇒ **toàn bộ TP thêm là ngày bổ sung "
         f"của incident mà `copula` đã bắt**, không phải nạn nhân mới. Tệp này **không đi khám "
         f"phá lại** điều đó. Bốn câu còn lại mới đáng hỏi:", "",
-        "> ⚠️ Phân rã TP thêm **theo kịch bản** chỉ có ở phía **development** *(§8)* — locked "
-        "test lưu **tỉ lệ recall** từng kịch bản chứ không lưu mẫu số từng kịch bản, nên một "
-        "bảng đếm TP theo KB cho phía test **không suy được** từ artefact. Không bịa nó.", "",
+        "> ⚠️ **Mẫu số** từng kịch bản của tập test **suy được** từ `p9.json` — `recall_kich_ban` "
+        "là số hữu tỉ nên khôi phục được cả tử lẫn mẫu, và ba mẫu số cộng lại đúng bằng tổng ô "
+        "dương. Thứ **không** suy được là phân rã *ô nào* A thêm và *ô nào* A mất theo kịch bản: "
+        "việc đó cần thành viên từng ô, trong khi artefact chỉ lưu recall gộp. Bảng ở §8 vì vậy "
+        "chỉ có cho **development**.", "",
         "| | câu hỏi | trả lời ở |", "|---|---|---|",
         "| 1 | A thêm những ngày thuộc **giai đoạn nào** của chiến dịch? | §3 |",
         "| 2 | VAE nhận ra **loại biến động nào** `copula` bỏ qua? | §4 |",

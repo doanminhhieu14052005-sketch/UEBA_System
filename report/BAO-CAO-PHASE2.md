@@ -100,6 +100,26 @@ Tuy nhiên, kết luận phải được giới hạn đúng:
 
 ---
 
+## §0b. Đọc tài liệu này thế nào
+
+Báo cáo dài và được viết để **tra cứu**, không để đọc tuần tự trong một buổi họp. Ba lối vào:
+
+| Bạn muốn | Đọc |
+|---|---|
+| Bức tranh trong 5 phút | §0 → §13.5 *(kết quả P9)* → §15 *(hạn chế)* → §19 *(kết luận)* |
+| Vì sao tin được kết quả | §7 *(hợp đồng đo lường)* → §8b *(bảng nối các con số)* → §10 *(phản chứng)* → §16 *(tái lập)* |
+| Chi tiết kỹ thuật một tầng | §8 feature · §9 mô hình · §11–§12 ensemble · §14 giải thích |
+
+**Lộ trình khi trình bày trực tiếp** — thứ tự mục và thời điểm chuyển sang terminal nằm ở
+[`docs/DEMO.md` §0](../docs/DEMO.md). Nó được giữ ở **một chỗ duy nhất** để hai tài liệu không lệch nhau;
+báo cáo chỉ trỏ tới, không chép lại.
+
+⚠️ **Ba quy ước đọc số**, chi tiết ở Phụ lục B: mọi precision phải kèm **tập** và **giao thức** *(§8b có
+bảng nối)* · `onset` không bao giờ đứng trần, luôn ghi đủ tên đại lượng · precision tổng không bao giờ
+đứng một mình, luôn kèm macro và bảng KB1/KB2/KB3.
+
+---
+
 ## §1. Vì sao cần mở Phase 2
 
 ### 1.1. Bài học từ Phase 1
@@ -469,13 +489,56 @@ TTFA(u) = ngày alert đúng đầu tiên của u − ngày độc hại đầu 
 
 Đơn vị là ngày làm việc. User không bị bắt phải báo riêng, không được loại khỏi câu kết luận.
 
+**Macro recall:** trung bình cộng recall của ba kịch bản, mỗi kịch bản trọng số ngang nhau.
+
+### 7.5. Ba chỉ số tập trung cảnh báo
+
+Ba chỉ số này quyết định việc loại cấu hình ở P8, nên phải định nghĩa chính xác. Gọi `I` là tập alert,
+`k = |I|`, và `r(u)` là role của user `u`.
+
+**`top5` — mức dồn alert vào ít user.** Đếm số alert của từng user trong `I`, lấy năm user nhiều alert
+nhất, chia cho tổng số alert:
+
+```math
+top5 = (Σ 5 giá trị lớn nhất của đếm_alert_theo_user) / k
+```
+
+⚠️ **`top5` của dev và test không so trực tiếp được.** Nó có một sàn cơ học phụ thuộc số user trong tập:
+ngay cả khi alert rải hoàn toàn đều, năm user cao nhất đã chiếm `5 / n_user`. Với dev *(584 user)* sàn đó
+là **0,86%**; với test *(395 user)* là **1,27%**. Hai con số `top5` của hai tập là hai thước khác nhau, chỉ
+so được **trong cùng một tập** giữa các mô hình.
+
+**`lift_role` — role bị dồn nhiều nhất, so với tỉ trọng DÂN SỐ của role đó:**
+
+```math
+lift_role = (n_alert của role đông nhất / k) / (tỉ trọng dân số của role đó)
+```
+
+**`persona_excess` — cùng ý tưởng nhưng mẫu số là tỉ lệ TẤN CÔNG, không phải dân số:**
+
+```math
+persona_excess = (n_alert của role đông nhất / k) / (n_ô_dương của role đó / tổng ô dương)
+```
+
+⚠️ **`persona_excess` thay `lift_role`, vì mẫu số của `lift_role` sai đối tượng.** `ITAdmin` có attack lift
+**2,24×** — tấn công thật sự dồn ở đó, toàn bộ 6 insider KB3 nằm trong role này. Nên khi `vae` bị ghi
+`lift_role` **5,55×** so với trần 2,00× thì đó là so sai mẫu số; con số đúng là `5,55 / 2,24` = **2,48×**.
+Một mô hình dồn cảnh báo vào role mà tấn công thật sự đang ở đó **không** phải đang đoán persona.
+`persona_excess` **không xác định** khi role đó không có ô dương nào — trường hợp này chỉ báo cáo, không
+đưa vào rào.
+
+**Trần rò rỉ persona** là mức precision@k mà một bộ phân loại **có giám sát** đạt được khi **chỉ** dùng các
+ngày trước cửa sổ tấn công — tức mức có thể đạt bằng việc đoán *chân dung người* thay vì phát hiện *hành
+vi*. Ba con số cho ba việc khác nhau, **không được dùng lẫn**: **10,56%** chỉ để mô tả toàn bộ risk set ·
+**9,33%** để so khi **chọn** trên development *(k = 581)* · **13,17%** để **phán** trên test *(k = 385)*.
+
 **Macro theo kịch bản:**
 
 ```math
 MacroRecall = [Recall(KB1) + Recall(KB2) + Recall(KB3)] / 3
 ```
 
-Metric này cho ba kịch bản trọng số ngang nhau, không để KB2 nuốt kết quả.
+Metric này cho ba kịch bản trọng số ngang nhau, không để KB2 át kết quả.
 
 **Persona excess:** tỷ lệ alert tập trung vào role chi phối, chuẩn hóa theo tỷ lệ positive thật của role đó.
 Giá trị gần 1 nghĩa là mức tập trung tương xứng với nhãn; cao nhiều lần cho thấy policy có thể đang đoán
@@ -596,7 +659,7 @@ gần như không đổi kết quả. Peer feature vì thế là nhóm hợp lý
 
 ### 8.7. G5 — đồng hiện và xu hướng
 
-Nếu cộng thẳng số sự kiện, HTTP chiếm **86,8%** và nuốt các kênh còn lại. Vì vậy mỗi kênh phải được đưa về
+Nếu cộng thẳng số sự kiện, HTTP chiếm **86,8%** và át các kênh còn lại. Vì vậy mỗi kênh phải được đưa về
 đơn vị so sánh trước khi gộp.
 
 **EWMA** cho chuỗi bất thường `z_t`:
@@ -641,16 +704,23 @@ Thứ tự cuối cùng:
 5. Loại cột dư thừa Spearman ≥ 0,95
 ```
 
-Kết quả:
+Kết quả, đối chiếu trực tiếp với `features/feature_manifest.csv` và
+`features/tien_xu_ly.json`:
 
-```text
-109 cột
-− 6 metadata
-− 1 cột chết
-− 15 cột dư thừa
-= 87 cột số + 1 cờ hành vi
-= 88 cột vào mô hình
-```
+| Trạng thái | Số cột | Nguồn kiểm |
+|---|---:|---|
+| Đầu ra của builder — g1 `24` · g2 `13` · g3 `37` · g4 `19` · g5 `16` | **109** | số dòng của manifest |
+| ⓪ loại metadata theo *provenance*: `nhom_qua_nho` · `trong_so_shrinkage` · 4 cột `scale_zero_*` | −6 | `COT_METADATA` trong `preprocess.py` |
+| ① loại cột chết — `chua_tung_thay_n_logon_logoff`, độ phủ 0,09% | −1 | `tien_xu_ly.cot_chet` |
+| **Cột ứng viên còn sống** | **102** | `tien_xu_ly.cot_song` — khớp đúng |
+| ⑤ loại cột dư thừa Spearman ≥ 0,95 | −15 | `tien_xu_ly.cap_bi_loai` |
+| Cột **của manifest** còn lại | 87 | |
+| ③ **cờ `khong_co_su_kien` do chính preprocessing TẠO RA** — không nằm trong 109 | +1 | bước ③ của hợp đồng |
+| **Đầu vào cuối cùng của mô hình** | **88** | `len(tien_xu_ly.cot)` — khớp đúng |
+
+⚠️ Điểm dễ hiểu nhầm nằm ở dòng áp chót: **cờ `khong_co_su_kien` không phải một feature của builder**. Nó
+được sinh ở bước ③ để đánh dấu ô không có sự kiện nào trong ngày, nên nó **không** nằm trong 109 cột của
+manifest và phải cộng thêm sau. Nếu bỏ qua chi tiết này thì phép tính trông như sai một đơn vị.
 
 Các percentile `[0,1]` và cờ nhị phân không bị scale lại. Mọi tham số preprocessing fit trên development;
 test chỉ được transform bằng artifact đã khóa.
@@ -677,7 +747,7 @@ Dù các dòng này ngoài risk set, nó mâu thuẫn với khai báo nhân qu�
 
 Giá trị “rất lâu chưa thấy” bằng 999, sau robust scaling, khiến ba cột khoảng cách chiếm **96,82%** tổng
 phương sai; effective dimension chỉ **2,38**. Sau median imputation, `log1p` và winsorize, effective dimension
-tăng lên **10,83** và không nhóm nào gần như nuốt toàn ma trận.
+tăng lên **10,83** và không nhóm nào gần như chiếm trọn ma trận.
 
 #### Lỗi 5 — giá trị điền tái dựng tenure
 
@@ -805,6 +875,30 @@ Bước feature không chỉ tạo ra 109 cột. Kết quả quan trọng hơn l
 
 ---
 
+## §8b. Bảng nối: vì sao có nhiều con số precision của Copula
+
+Các phần sau trích nhiều giá trị precision khác nhau của cùng một mô hình. Chúng **đều đúng** nhưng thuộc
+các giao thức khác nhau, nên bảng này phải đọc trước để không hiểu nhầm là số liệu thay đổi tuỳ tiện.
+
+| Giá trị | Tập | Giao thức | Ngân sách | Vai trò trong báo cáo |
+|---:|---|---|---|---|
+| 24,96% | development | P7, fit và chấm cùng tập | `k` = 581 toàn cục | chọn cấu hình mô hình |
+| 25,13% | development | đo nghiêm ngặt sau P7 | `k` = 581 toàn cục | kiểm phản chứng |
+| 25,37% | development | P8, fit và chấm cùng tập | `k` toàn cục | chẩn đoán độ lạc quan in-sample |
+| 24,72% | development | OOF 5 fold theo user | `k` toàn cục | **nền guardrail** của ensemble P8 |
+| 18,88% | development | OOF 5 fold theo user | **top-3/ngày** | nền của policy vận hành ở P8-v2 |
+| 17,20% | **test** | held-out, mô hình fit trên toàn dev | **top-2/ngày** | **nền của kết quả cuối P9** |
+
+Ba điều rút ra:
+
+1. **Chỉ so được các số cùng hàng giao thức.** So `25,13%` của P7 với `17,20%` của P9 là so hai thước.
+2. **Con số tuyệt đối giảm khi giao thức chặt hơn**, đúng như mong đợi: fit-và-chấm-cùng-tập lạc quan hơn
+   OOF, và OOF lạc quan hơn held-out.
+3. **Đại lượng được đăng ký và kiểm định luôn là *chênh lệch* giữa hai policy trong cùng một giao thức**,
+   không phải giá trị tuyệt đối của một policy.
+
+---
+
 ## §9. Tầng mô hình P7
 
 ### 9.1. Vì sao thử tám mô hình?
@@ -814,7 +908,7 @@ Không tái sử dụng máy móc bốn thuật toán Phase 1. Danh sách đư�
 | Họ | Mô hình | Câu hỏi |
 |---|---|---|
 | CDF/cây/phụ thuộc | ECOD, HBOS, Copula, IForest | tương tác giữa feature có mang tín hiệu không? |
-| Tái tạo | PCA, VAE | phi tuyến có mua được gì hơn tuyến tính? |
+| Tái tạo | PCA, VAE | phi tuyến có cải thiện được gì so với tuyến tính? |
 | Khoảng cách | kNN, LOF | mất cân bằng phương sai và mật độ cục bộ ảnh hưởng thế nào? |
 
 ### 9.2. Tóm tắt thuật toán
@@ -845,7 +939,7 @@ nhưng có thể bị dấu vân tay tenure nếu preprocessing sai.
 có thể ưu tiên tín hiệu kéo dài thay vì ngày khởi phát.
 
 **VAE:** encoder học phân phối latent và decoder tái tạo đầu vào. Dùng Gaussian negative log-likelihood,
-không dùng MSE trần để tránh 59 cột phương sai cao nuốt 29 cột thấp. Early stopping chia validation theo
+không dùng MSE trần để tránh 59 cột phương sai cao át 29 cột thấp. Early stopping chia validation theo
 user. Vì ngẫu nhiên, mọi kết quả phải gộp ít nhất 5 seed ở tầng điểm.
 
 **kNN:** khoảng cách tới láng giềng thứ k; bất thường nếu xa phần còn lại.
@@ -911,7 +1005,7 @@ Mỗi ô dưới đây lần lượt là `p@581 · onset_head · incident · lif
 | ③ chỉ tenure 90–150 | 18,07% · **0,00%** · 41/42 · 10,0× | 24,27% · 19,05% · 42/42 · 5,6× | 24,44% · 16,67% · 41/42 · 1,0× |
 
 Contamination ② cho precision đẹp nhất (**32,36%**) nhưng incident chỉ 36/42 và khởi phát 7,14%. Vì biến
-thể ① đã được đăng ký làm chính, không được chọn ② chỉ vì nhìn thấy số đẹp hơn.
+thể ① đã được đăng ký làm chính, không được chọn ② chỉ vì thấy kết quả cao hơn.
 
 #### Ablation tách g1 và g4
 
@@ -936,6 +1030,32 @@ gây hại”.
 | **Copula · gốc · ca_nhan · thô** | **9/42** | **24,96%** | **1,25×** | **42/42** | cấu hình chốt |
 
 Copula không cực đại hóa khởi phát; nó là thỏa hiệp tốt nhất giữa bốn tầng metric theo tiêu chí đã khóa.
+
+---
+
+### 9.6. VAE: hàm mất mát khi huấn luyện và điểm bất thường là hai thứ khác nhau
+
+Đây là chỗ dễ bị hỏi nhất, nên nói rõ ngay.
+
+**Khi huấn luyện**, mô hình là một VAE tiêu chuẩn: hàm mất mát gồm **Gaussian NLL cộng số hạng KL**, có hệ
+số `beta` cho biến thể β-VAE, mặc định `beta = 1,0` *(`ueba/models/tai_tao.py`)*. Nói cách khác, nó **là**
+VAE theo đúng nghĩa thông thường, không phải một autoencoder ngẫu nhiên đội tên VAE.
+
+**Khi chấm điểm bất thường**, chỉ dùng phần **reconstruction probability** — kỳ vọng `−log p(x|z)` ước lượng
+bằng Monte Carlo với `L = 16` mẫu, **không cộng KL**. Đây là phương pháp *reconstruction probability* của
+An và Cho (2015), không phải một lược bỏ tuỳ tiện: điểm bất thường cần đo *mức bất ngờ của quan sát*, còn
+KL đo *độ lệch của phân phối hậu nghiệm so với tiên nghiệm*, là một đại lượng về mô hình chứ không về điểm
+dữ liệu.
+
+Hệ quả cho phần giải thích ở §14 và trong demo:
+
+- Phân rã điểm **Copula** là **chính xác**: dạng toàn phương `Σⱼ Dⱼ·(prec·D)ⱼ` cộng lại đúng bằng khoảng
+  cách Mahalanobis, sai số dưới `1e-9`.
+- Phân rã điểm **VAE** chỉ **mô tả**: nó tách sai số tái tạo đã chuẩn hoá `(x − x̂)² / exp(logvar)` theo
+  từng cột, gộp qua cả năm seed. Số hạng `0,5·logvar` bị bỏ vì **hằng số theo dòng** nên không giải thích
+  được vì sao *ô này* điểm cao. ⚠️ Và vì `p_vae` là **trung bình của phân vị** — mà phân vị là biến đổi
+  hạng đơn điệu của NLL — nên các đóng góp theo cột **không cộng tuyến tính** lên `p_vae`. Chúng giải thích
+  **NLL thô**, không giải thích trực tiếp giá trị phân vị.
 
 ---
 
@@ -1207,7 +1327,7 @@ So với bootstrap 1.000 lượt đã bị nhìn trước đăng ký, điểm ư
 
 Kết luận không đổi; 1.000 lượt hơi lạc quan về độ chặt của đuôi phân phối.
 
-### 12.6. A mua được gì và không mua được gì?
+### 12.6. A cải thiện được gì và không cải thiện được gì?
 
 So với Copula, A:
 
@@ -1234,7 +1354,7 @@ Do đó phát biểu chuẩn là:
 | Không bên nào cao | **0** | 0 | 0 | — |
 
 Làn VAE-only có precision cao nhất và chính là nguồn bổ sung của max. Ngược lại mean-percentile từng tiêu
-**105** suất cho làn “không bên nào”, chỉ có **8 TP**, precision **7,6%** — một cống thoát ngân sách.
+**105** suất cho làn “không bên nào”, chỉ có **8 TP**, precision **7,6%** — một làn tiêu hết suất mà gần như không đổi lại được gì.
 
 #### TTFA development
 
@@ -1273,7 +1393,7 @@ so khởi phát hoặc incident.
 
 ## §13. P9 — locked test đúng một lần
 
-> **✅ ĐÃ CHẠY — 2026-08-14.** Registration `dang_ky_p9.json` hash `df85715e80a9`, mắt thứ **8** của chuỗi
+> **✅ ĐÃ CHẠY — 2026-08-14.** Registration `dang_ky_p9.json` hash `df85715e80a9`, liên kết thứ **8** của chuỗi băm
 > băm, ghi **trước** khi nhãn test được mở. Marker `p9_da_mo.json`: `started` 00:42:01 → `completed`
 > 00:55:14, **không có lần mở thứ hai**. Kết quả sinh tự động ở [`docs/P9.md`](../docs/P9.md).
 
@@ -1418,9 +1538,17 @@ Các mẫu số đã được khóa trước khi chạy:
 Precision thường của nhánh chính và onset-only không so trực tiếp được vì mẫu số, nền và trần persona khác
 nhau. Mục tiêu là xem liệu bỏ feature chậm có tăng khả năng định vị khởi phát hay không.
 
-Đây là **trục duy nhất chưa từng nhúc nhích**: onset giữ nguyên qua mọi cấu hình đã thử, trong khi incident
-đã bão hòa. Ba lần mở rộng họ mô hình đều cho kết quả âm, nên ràng buộc nằm ở **feature** chứ không ở model,
-và §11b nhắm đúng chỗ đó. Vì vậy nếu thiếu thời gian thì hoãn nguyên vẹn, không làm nửa vời.
+Đây là trục **chưa cải thiện qua bất kỳ phép thử nào**: onset giữ nguyên qua mọi cấu hình đã chạy, trong
+khi incident đã bão hòa. Ba lần mở rộng họ mô hình đều cho kết quả âm.
+
+⚠️ Điều đó **không** chứng minh nút thắt nằm ở feature. Việc thêm mô hình không cải thiện onset mới chỉ
+loại được **một** giả thuyết. Nút thắt cũng có thể nằm ở nhãn mức ngày, ở ngân sách top-N, ở độ phân giải
+cuối ngày của dữ liệu, ở cấu trúc simulator, hoặc đơn giản ở chỗ chỉ có 42 ngày khởi phát trên
+development — một mẫu quá nhỏ để phân biệt.
+
+Phát biểu đúng là: các lần mở rộng mô hình chưa cải thiện onset, và điều đó tạo động lực **kiểm giả thuyết**
+rằng nhóm feature xu hướng cùng mốc burn-in 90 đang hạn chế khả năng định vị khởi phát. §11b là phép kiểm
+đó, không phải kết luận của nó. Vì vậy nếu thiếu thời gian thì hoãn nguyên vẹn, không làm nửa vời.
 
 ### 14.2. P9-ERROR-ANALYSIS — không gọi là P10
 
@@ -1435,8 +1563,11 @@ trích lại số đã tồn tại trong `p9.json`, không tạo thêm phép l�
 | ô A mất | — | 33 |
 | FP | 997 | 944 |
 
-Tổng alert không đổi vì top-N/ngày chặn tải theo cấu tạo. Mỗi TP thêm là một FP bị đẩy ra: A loại
-246 FP cũ và thêm 193 FP mới. Đây là **đánh đổi trong một ngân sách cố định**, không phải bắt được nhiều hơn.
+Tổng alert không đổi vì top-N/ngày chặn tải theo cấu tạo. A loại **246** FP cũ và thêm **193** FP mới.
+
+Phát biểu chính xác: **A không phát thêm một cảnh báo nào và không phát hiện thêm insider nào**; nó thay
+đổi *thành phần* của cùng **1.229** suất, và qua đó tăng ròng **53** ngày độc hại được bắt, đồng thời
+giảm **53** FP. Đây là **đánh đổi trong một ngân sách cố định**, không phải mở rộng năng lực phát hiện.
 
 ### 14.3. Bốn câu hỏi và câu trả lời đo được
 
@@ -1495,8 +1626,13 @@ Hai phân rã khác không cho thấy bất thường: TP A thêm trải trên t
 Trong 86 ô A thêm được: **KB1 3 ô, KB2 83 ô, KB3 0 ô**. Lợi ích tập trung gần như hoàn toàn ở KB2,
 đúng như đã thấy trên development ở P8-v2 và đúng như caveat bắt buộc số 4.
 
-Phân rã tương tự cho phía locked test **không suy được từ artefact**: `p9.json` lưu tỉ lệ recall từng kịch
-bản chứ không lưu mẫu số từng kịch bản. Bảng đó không được bịa ra.
+Trên tập test, mẫu số từng kịch bản **suy được** từ `p9.json`: `recall_kich_ban` là số hữu tỉ nên khôi phục
+được cả tử lẫn mẫu — `23/36`, `113/341`, `5/8` — và ba mẫu số cộng lại đúng bằng **385** ô dương. Bảng
+KB ở §13.5 vì vậy tái lập được, không phải gõ tay.
+
+Thứ **không** suy được từ `p9.json` là phân rã *ô nào* A thêm và *ô nào* A mất theo kịch bản: việc đó cần
+thành viên từng ô, trong khi artefact chỉ lưu recall gộp. Bảng “A thêm bao nhiêu ô mỗi KB” vì vậy chỉ có
+cho development.
 
 ### 14.6. Câu hỏi chưa trả lời được
 
@@ -1516,7 +1652,7 @@ một số user thực hiện chính xác gần cùng số hoạt động mỗi 
 
 ### 15.2. Dense needles
 
-Tỷ lệ insider 7% cao hơn SOC thật rất nhiều. Precision không thể được bê nguyên sang vận hành. Ngay cả FP
+Tỷ lệ insider 7% cao hơn SOC thật rất nhiều. Precision không thể được áp dụng trực tiếp vào vận hành. Ngay cả FP
 trên 1.000 user/ngày trong CERT cũng có xu hướng lạc quan vì positive dày hơn.
 
 ### 15.3. Persona của simulator
@@ -1603,29 +1739,31 @@ Các lỗi được ghi lại không phải để làm báo cáo dài hơn. Chú
 
 Giữ lịch sử giúp người đọc phân biệt kết quả cuối với đường thử đã bị loại, đồng thời tránh lặp lại lỗi.
 
-### 16.3. Trạng thái kiểm tra tại thời điểm viết
+### 16.3. Trạng thái kiểm tra
 
-Chạy ngày 2026-08-14, sau khi đóng gói artefact:
+Hai cổng tự động, chạy lại được bằng hai lệnh:
 
-- `check_doc.py`: **1.336 giá trị, 0 vấn đề**.
-- Pytest toàn dự án: **229 passed, 1 XPASS**, tổng 230 test.
-- Trong đó **16 test riêng cho artefact A**: bundle tái dựng bit-exact cả Copula, VAE và max-percentile, và
-  cho lại đúng **820** alert của P9.
-- XPASS thuộc test leakage g2 đang quarantine vì từng flake; lần chạy hiện tại pass nhưng chưa được gọi là
-  ổn định hoàn toàn.
+```bash
+pytest tests/ -q
+python dataset_selection/check_doc.py
+```
 
-Cổng tài liệu đã được mở rộng trong tuần bàn giao. Trước đó `check_doc.py` dừng ở 1.266 giá trị và **không
-bao gồm báo cáo này** — đúng lỗ hổng đã bịt cho `REPORT.md` ngày 06/08, khi toàn bộ phần bước 6 của báo cáo
-mentor nằm ngoài cổng và đã lệch thật. Ba tài liệu được thêm là `BAO-CAO-PHASE2.md`, `P9-ERROR-ANALYSIS.md`
-và `BAN-GIAO.md`, đối chiếu với `p9.json`, `p9_error_analysis.json`, `nghiem_thu_A.json`, `cpu_vs_cuda.json`
-và `g0_vae.json`.
+Tại lần chạy ngày **2026-08-14**, sau khi hoàn tất tầng demo: `check_doc` **1.372 giá trị, 0 vấn đề**;
+pytest **240 passed, 1 xpassed**, trong đó **16** test riêng cho artefact A và **11** test riêng cho tầng
+demo.
 
-Lần chạy đầu sau khi mở rộng phát hiện **6 giá trị lệch** trong bốn tài liệu, tất cả đều là lỗi thật của
-người viết chứ không phải cảnh báo giả. Chúng đã được sửa ở nguồn.
+⚠️ **Hai con số này thay đổi theo thời gian và điều đó là mong muốn.** `check_doc` tăng mỗi khi một tài
+liệu mới được đưa vào cổng; số test tăng mỗi khi một bất biến mới được khóa lại. Chúng là **ảnh chụp**, không
+phải mục tiêu. Cách đọc đúng là chạy lại hai lệnh trên, không phải đối chiếu với con số in ở đây.
+
+Cổng tài liệu đã được mở rộng hai lần trong tuần bàn giao. Trước đó `check_doc` dừng ở **1.266** giá trị và
+**không bao gồm báo cáo này** — đúng lỗ hổng đã bịt cho `docs/REPORT.md` ngày 06/08, khi toàn bộ phần bước 6
+của báo cáo mentor nằm ngoài cổng và đã lệch thật. Lần chạy đầu sau khi mở rộng phát hiện **6 giá trị lệch**
+trong bốn tài liệu, tất cả đều là lỗi thật của người viết chứ không phải cảnh báo giả.
 
 `check_doc` xác nhận giá trị JSON xuất hiện đúng trong tài liệu; nó **không** tự nhận biết một câu kết luận
-cũ đã bị kết quả mới thay thế. Với các tài liệu được sinh tự động, thứ nó thực sự bắt là **tài liệu cũ** —
-bộ sinh đổi mà tài liệu chưa chạy lại. Báo cáo này vì vậy vẫn cần thứ tự ưu tiên nguồn và audit thủ công.
+cũ đã bị kết quả mới thay thế. Với các tài liệu sinh tự động, thứ nó thực sự bắt là **tài liệu cũ** — bộ sinh
+đổi mà tài liệu chưa chạy lại. Báo cáo này vì vậy vẫn cần thứ tự ưu tiên nguồn và audit thủ công.
 
 ### 16.4. Chuỗi nguồn của một kết quả
 
@@ -1660,7 +1798,7 @@ Ví dụ lựa chọn A dùng `dang_ky_p8e.json`, `tang12_max.json`, `p8v2_B.jso
 | 13–14/08 | chuẩn bị P9 | đăng ký, hash, test, tách score/label |
 | 14/08 | P9 | mở locked test đúng một lần; A vượt Copula +3,66 điểm, CI95 loại 0 |
 | 14/08 sau P9 | đóng gói + giải thích | bundle A 1.0.0 tái dựng bit-exact; `P9-ERROR-ANALYSIS` hoàn tất |
-| phần còn lại | demo + bàn giao | chạy ví dụ cố định, hoàn thiện slide và hướng dẫn sử dụng |
+| phần còn lại | demo + bàn giao | chạy ví dụ cố định, hoàn thiện báo cáo, demo và tài liệu bàn giao |
 | hoãn nếu thiếu thời gian | P10 onset-only | giữ nguyên đăng ký; chỉ chạy trên development |
 
 Khối lượng công việc nên được đọc qua số quyết định đã được kiểm chứng, không chỉ số ngày. Nhiều kết quả đẹp
@@ -1703,15 +1841,18 @@ batch size và RNG state đã khóa.
 
 ### 18.3. Ba ca bắt buộc
 
-**True positive:** chỉ ra log nào làm feature lệch, mô hình nào đóng góp score và ngày đó thuộc kịch bản gì.
+**True positive:** chỉ ra hành vi tổng hợp trong ngày và feature nào lệch so với baseline neo của chính
+user đó, mô hình nào đóng góp score, và ngày đó thuộc kịch bản gì. Demo đọc dữ liệu đã tổng hợp theo
+`(user, ngày)` và feature store, **không** đọc sự kiện thô.
 
 **False positive:** giải thích vì sao hành vi lạ nhưng label bằng zero; phân biệt báo động giả thật với
 ground truth có thể không bao phủ mọi hành vi đáng ngờ.
 
-**False negative:** chỉ ra ngày độc hại vì sao không lọt ngân sách: score thấp ở cả hai, một model kéo xuống
-hay có nhiều user cạnh tranh hơn trong ngày.
+**False negative:** chỉ ra ngày độc hại vì sao không lọt ngân sách. Với phép `max` chỉ có **hai** nguyên
+nhân khả dĩ: cả hai model đều chấm chưa đủ cao, hoặc các ô khác trong cùng ngày được nâng cao hơn và đẩy
+nó ra ngoài top-N. ⚠️ Không thể do *“một model kéo xuống”* — `max` chỉ nâng điểm, không bao giờ hạ.
 
-### 18.5. Tài sản demo đã dựng
+### 18.4. Tài sản demo đã dựng
 
 Hướng dẫn thao tác đầy đủ ở [`docs/DEMO.md`](../docs/DEMO.md) — sinh tự động, chỉ chứa lệnh và điểm cần
 nói, không lặp lại nội dung báo cáo này.
@@ -1734,14 +1875,14 @@ hình đã phát ra cảnh báo. Phần VAE gộp qua cả năm seed, bỏ số 
 không giải thích được vì sao ô này điểm cao, và ghi rõ rằng đóng góp theo cột sống trong không gian NLL nên
 không cộng tuyến tính lên trung bình phân vị.
 
-### 18.6. Hai hình
+### 18.5. Hai hình
 
 `models/demo_hinh.py` sinh hai hình vào `demo/assets/`, mọi con số lấy từ JSON.
 
 ![các chặng đã đo và kết quả từng chặng](../demo/assets/hinh1_cac_chang.png)
 
 Hình thứ nhất cố ý **không** vẽ thành một phễu thu hẹp đơn điệu. Lịch sử thật không phải một đường đi lên:
-ba lần mở rộng họ mô hình đều cho kết quả âm, và thứ duy nhất mua được gì là một phép gộp. Mỗi chặng vì vậy
+ba lần mở rộng họ mô hình đều cho kết quả âm, và cải thiện duy nhất đến từ cơ chế gộp điểm. Mỗi chặng vì vậy
 mang nhãn kết quả âm hay dương ngay trên hình; nếu bỏ nhãn đó, hình sẽ kể một câu chuyện tiến bộ đều đặn mà
 dự án không hề có.
 
@@ -1752,10 +1893,11 @@ một biểu đồ cột cắt trục gốc sẽ nói dối bằng diện tích,
 
 Ngày 2010-07-15 được chọn theo đúng quy tắc đã đăng ký trước — ngày của ca true positive điểm cao nhất —
 chứ không chọn bằng mắt. Nó **không** phải ngày policy A thắng đẹp nhất: trong ngày đó cả Copula đơn lẫn A
-đều bắt 2/2. Thứ A đổi là thứ hạng của năm ô dương: 1→1 · 6→2 · 2→3 · 28→8 · 46→11.
+đều dùng hai suất để chọn hai true positive — ngày đó có **năm** ô dương, nên **không** policy nào
+bắt hết. Thứ A đổi là thứ hạng của năm ô dương: 1→1 · 6→2 · 2→3 · 28→8 · 46→11.
 Đó chính là kết luận đã ghi trong caveat bắt buộc số 3, và ở đây mentor nhìn thấy nó thay vì nghe nói.
 
-### 18.4. Những gì không cần làm
+### 18.6. Những gì không cần làm
 
 - Không cần xây UI lớn chỉ để demo nghiên cứu.
 - Không mở URL thật trong dataset.
@@ -1800,15 +1942,18 @@ Stop rule đã khoá có ba nhánh. Kết quả rơi vào nhánh thứ nhất:
 **Ba điều phải nói kèm, nếu không con số trên sẽ bị đọc quá mức:**
 
 **a. Cải thiện là ở XẾP HẠNG, không ở PHÁT HIỆN.** Incident recall **28/28 ở cả hai** — A không tìm thêm
-được insider nào, vì không còn insider nào để tìm. `onset_operational_recall` **21/28 so với 22/28** — A
+được insider nào, vì cả hai đã đạt trần **28/28**. `onset_operational_recall` **21/28 so với 22/28** — A
 kém đi một. TTFA trung vị bằng nhau. Phần tăng là **+30 ô dương**, trong đó **+28 thuộc KB2**, kịch bản dài
 chiếm 341/385 ô dương của test. Đúng nghĩa: cùng số incident được bắt, thời gian phát hiện tổng thể gần
 tương đương nhưng A mất một onset; đổi lại analyst nhận **ít nhiễu hơn trong danh sách phải xử**.
 
 **b. `28/28` là trần bão hoà, không phải bằng chứng năng lực.** Một hit trong một cửa sổ tấn công dài cũng
 được tính là "phát hiện incident". Chỉ số này không phân biệt được mô hình nào, và nó **có nguy cơ được làm
-dễ** bởi chính cấu trúc CERT r4.2: dữ liệu mô phỏng, tỉ lệ insider 7,19% so với <0,1% thực tế, KB2 kéo dài
-nhiều tuần.
+dễ** bởi chính cấu trúc CERT r4.2: dữ liệu mô phỏng, tỉ lệ insider **7,09%** trên chính tập test *(28/395
+user)* — cao hơn nhiều bậc so với một tổ chức thật — và KB2 kéo dài nhiều tuần.
+
+*(Tỉ lệ này khác nhau chút ít tuỳ mẫu số: 7,00% trên toàn bộ 1.000 user của r4.2, 7,19% trên development
+(42/584), 7,09% trên test (28/395). Khi trích một con số, phải nói kèm mẫu số của nó.)*
 
 **c. Đây là xác nhận trên MỘT dataset tổng hợp, không phải trên hệ thống thật.** Locked test loại được
 thiên lệch lựa chọn *(A được chọn trên development, xác nhận trên user chưa từng thấy)* — nhưng nó **không**
@@ -1822,6 +1967,62 @@ loại được thiên lệch của bản thân dataset. Vế đó chỉ có P11
 > do điểm onset giảm mà vì ba ô khác được max-percentile nâng cao hơn trong cùng ngày và đẩy nó xuống hạng 4.
 > Bundle A 1.0.0 đã tái dựng bit-exact kết quả P9. **P10 onset-only vẫn hoãn** và chỉ được báo riêng nếu chạy đủ
 > protocol trên development.
+
+---
+
+## §20. Tài liệu tham khảo
+
+**Dữ liệu**
+
+1. Glasser, J. và Lindauer, B. (2013). *Bridging the Gap: A Pragmatic Approach to Generating Insider Threat
+   Data.* IEEE Security and Privacy Workshops. — bộ CERT Insider Threat, trong đó có bản **r4.2** dùng ở
+   báo cáo này. Mô tả năm kịch bản nằm trong `answers/scenarios.txt` của chính bộ dữ liệu.
+
+**Mô hình đã thử ở P7** *(tám mô hình, ba họ)*
+
+2. Mahalanobis, P. C. (1936). *On the generalised distance in statistics.* — khoảng cách dùng ở bước hai
+   của `copula`.
+3. Ledoit, O. và Wolf, M. (2004). *A well-conditioned estimator for large-dimensional covariance matrices.*
+   Journal of Multivariate Analysis. — ước lượng hiệp phương sai có shrinkage; cần thiết vì 88 chiều trên
+   dữ liệu chỉ có ~17 thành phần chính đạt 90% phương sai, nên ma trận gần suy biến.
+4. Liu, F. T., Ting, K. M. và Zhou, Z.-H. (2008). *Isolation Forest.* ICDM.
+5. Breunig, M. M. và cộng sự (2000). *LOF: Identifying Density-Based Local Outliers.* SIGMOD.
+6. Schölkopf, B. và cộng sự (2001). *Estimating the Support of a High-Dimensional Distribution.* Neural
+   Computation. — One-Class SVM.
+7. Ramaswamy, S., Rastogi, R. và Shim, K. (2000). *Efficient Algorithms for Mining Outliers from Large Data
+   Sets.* SIGMOD. — họ k-NN.
+8. Shyu, M.-L. và cộng sự (2003). *A Novel Anomaly Detection Scheme Based on Principal Component
+   Classifier.* — PCA.
+9. Goldstein, M. và Dengel, A. (2012). *Histogram-based Outlier Score (HBOS).* KI.
+10. Li, Z. và cộng sự (2022). *ECOD: Unsupervised Outlier Detection Using Empirical Cumulative Distribution
+    Functions.* IEEE TKDE.
+
+**VAE và điểm bất thường**
+
+11. Kingma, D. P. và Welling, M. (2014). *Auto-Encoding Variational Bayes.* ICLR. — hàm mất mát khi huấn
+    luyện, gồm cả số hạng KL.
+12. An, J. và Cho, S. (2015). *Variational Autoencoder based Anomaly Detection using Reconstruction
+    Probability.* — **điểm bất thường** dùng ở đây; đây là lý do điểm chấm không cộng KL, xem §9.6.
+13. Higgins, I. và cộng sự (2017). *β-VAE.* ICLR. — tham số `beta`, đặt `1,0` ở cấu hình đã chốt.
+
+**Thống kê**
+
+14. Efron, B. (1979). *Bootstrap Methods: Another Look at the Jackknife.* Annals of Statistics. — bootstrap
+    theo cặp, lấy mẫu theo **user**, dùng ở P8-v2 và P9.
+15. Holm, S. (1979). *A Simple Sequentially Rejective Multiple Test Procedure.* Scandinavian Journal of
+    Statistics. — hiệu chỉnh đa phép kiểm khi có nhiều hơn một giả thuyết.
+
+### 20.1. Một con số đã bị gỡ vì không có nguồn
+
+Các bản trước của báo cáo viết rằng tỉ lệ insider trong môi trường thật là **"<0,1%"**. Con số đó **không có
+nguồn kiểm chứng được** trong hồ sơ dự án, nên đã được gỡ. Phát biểu được giữ lại là dạng so sánh, không kèm
+ngưỡng tuyệt đối:
+
+> Tỉ lệ insider của CERT r4.2 — khoảng **7%** tuỳ mẫu số — cao hơn nhiều bậc so với một tổ chức thật, nên
+> mọi precision đo trên bộ dữ liệu này đều lạc quan hơn môi trường vận hành.
+
+Đây là ví dụ của quy tắc ở Phụ lục B: một con số không truy nguyên được thì không được đứng trong báo cáo,
+kể cả khi nó "ai cũng biết".
 
 ---
 
@@ -1853,30 +2054,3 @@ loại được thiên lệch của bản thân dataset. Vế đó chỉ có P11
 8. Không diễn giải `p=0.0000` là xác suất bằng zero.
 9. Không chuyển precision CERT thành precision SOC thật.
 10. Không dùng kết quả P8/P8-v2 như locked-test confirmation.
-
-## Phụ lục C — Nội dung cần cập nhật khi P9 hoàn tất
-
-- [x] Xác minh `p9_da_mo.json`: `started` 00:42:01 → `completed` 00:55:14, **không có lần mở thứ hai**.
-- [x] Xác minh hash registration (`df85715e80a9`), **15 tệp** `source_hashes`, `hash_hang` risk-set
-      (dev `56a34a05258d` · test `bf47b3a97ca0`) và `diem_md5` của score artifact — cả hai script assert
-      trước khi chạy.
-- [x] Đọc [`docs/P9.md`](../docs/P9.md) sinh tự động.
-- [x] Điền bảng §13.5.
-- [x] Điền stop rule ở §13.6 và §19.1 — nhánh `chenh_duong_va_CI_loai_0`.
-- [x] Cập nhật §0.5; **không** sửa ngược P8-v2.
-- [x] `check_doc.py` **1.266/1.266, 0 vấn đề** · pytest **213 passed, 1 xpassed**.
-- [x] **XPASS đã ghi rõ**: `test_p6_tuong_lai[g2]` mang `xfail(strict=False)` và lượt này **xanh** —
-      đúng lý do chọn `strict=False`. Đây là **quarantine có kiểm soát**, không phải bỏ qua: ba test dương
-      trong `tests/test_p9.py` chứng minh policy A độc lập với `g2` *(không nằm trong `nhanh`; không giao
-      cột; đổi giá trị `g2` thì ma trận đầu vào của A **không đổi**)*. Món nợ ghi ở
-      `dang_ky_p9.mon_no_ghi_lai`.
-
-## Phụ lục D — Nội dung cần cập nhật sau P9
-
-- [x] Đóng gói bundle A 1.0.0 và chứng minh tái dựng score P9 không nhãn, bit-exact **820/820 alert**.
-- [x] Kiểm VAE inference qua lần gọi, batch, thứ tự dòng và CPU/GPU; ghi rõ vai trò của RNG state và CUDA.
-- [x] Thêm ba ca TP/FP/FN theo quy tắc chọn cố định, có log và feature cụ thể.
-- [x] Thêm phân rã theo kịch bản, role, tenure và bốn làn Copula/VAE.
-- [ ] Nếu chạy P10 onset-only, điền kết quả theo đúng mẫu số development riêng.
-- [x] Cập nhật hạn chế về policy theo ngày, Monte Carlo VAE, RNG state, batch và CPU/CUDA.
-- [ ] Chốt slide và demo từ chính báo cáo này.

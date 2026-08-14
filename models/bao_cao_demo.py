@@ -164,9 +164,10 @@ def main() -> int:
         f"{ten(nd['bang_top'][N])} — là một ngày tấn công **thật** và nó **bị cắt**, chênh với "
         f"hạng {N} chỉ **{so(nd['chenh_hang_N_va_N+1'], 6)}**. Không phải model sai; là **hết "
         "suất**.",
-        f"3. **Và đây là điều quan trọng nhất** — bảng dưới. Trong ngày này, `copula` đơn cũng bắt "
-        f"**{nd['tp_copula_don']}/{N}**, A cũng **{nd['tp_A']}/{N}**. **A không bắt được nhiều "
-        "hơn.** Thứ A đổi là **thứ hạng**:", "",
+        f"3. **Và đây là điều quan trọng nhất** — bảng dưới. Trong ngày này cả `copula` đơn lẫn A "
+        f"đều dùng **{N}** suất để chọn **{nd['tp_A']}** true positive. ⚠️ Ngày đó có "
+        f"**{nd['n_o_duong']}** ô dương, nên **không** policy nào bắt hết — và **A không bắt "
+        "được nhiều hơn `copula`.** Thứ A đổi là **thứ hạng**:", "",
         "| ô dương thật | KB | hạng nếu `copula` đơn | hạng với **A** | |",
         "|---|---|---:|---:|---|",
     ]
