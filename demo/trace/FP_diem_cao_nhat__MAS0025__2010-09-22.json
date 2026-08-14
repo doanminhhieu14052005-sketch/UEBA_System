@@ -1,0 +1,262 @@
+{
+ "loai": "demo_trace",
+ "nhan_ca": "FP_diem_cao_nhat",
+ "user": "MAS0025",
+ "ngay": "2010-09-22",
+ "tang0_hanh_vi": {
+  "user": "MAS0025",
+  "ngay": "2010-09-22",
+  "role": "InstructionalCoordinator",
+  "tenure": 183,
+  "n_ngay_neo": 60,
+  "n_dong_nghiep_cung_role_hom_do": 2,
+  "ghi_chu": "Hanh vi DA TONG HOP theo (user, ngay) — khong phai log tho. Chi dem gop; khong ten mien, khong ten tep (quy tac R1).",
+  "kenh": {
+   "n_logon_logon": {
+    "ngay_nay": 2.0,
+    "neo_cua_chinh_user": 1.0,
+    "trung_vi_role": 1.5,
+    "lan_so_voi_neo": 2.0
+   },
+   "n_logon_logoff": {
+    "ngay_nay": 2.0,
+    "neo_cua_chinh_user": 1.0,
+    "trung_vi_role": 1.5,
+    "lan_so_voi_neo": 2.0
+   },
+   "n_device_connect": {
+    "ngay_nay": 5.0,
+    "neo_cua_chinh_user": 0.0,
+    "trung_vi_role": 2.5,
+    "lan_so_voi_neo": null
+   },
+   "n_device_disconnect": {
+    "ngay_nay": 5.0,
+    "neo_cua_chinh_user": 0.0,
+    "trung_vi_role": 2.5,
+    "lan_so_voi_neo": null
+   },
+   "n_file": {
+    "ngay_nay": 16.0,
+    "neo_cua_chinh_user": 0.0,
+    "trung_vi_role": 8.0,
+    "lan_so_voi_neo": null
+   },
+   "n_email": {
+    "ngay_nay": 14.0,
+    "neo_cua_chinh_user": 14.0,
+    "trung_vi_role": 13.5,
+    "lan_so_voi_neo": 1.0
+   },
+   "n_email_external": {
+    "ngay_nay": 28.0,
+    "neo_cua_chinh_user": 12.5,
+    "trung_vi_role": 18.0,
+    "lan_so_voi_neo": 2.24
+   },
+   "n_attachments": {
+    "ngay_nay": 0.0,
+    "neo_cua_chinh_user": 0.0,
+    "trung_vi_role": 0.0,
+    "lan_so_voi_neo": null
+   },
+   "email_bytes": {
+    "ngay_nay": 375499.0,
+    "neo_cua_chinh_user": 409303.0,
+    "trung_vi_role": 403644.0,
+    "lan_so_voi_neo": 0.9174108179026296
+   },
+   "n_http": {
+    "ngay_nay": 144.0,
+    "neo_cua_chinh_user": 143.0,
+    "trung_vi_role": 143.5,
+    "lan_so_voi_neo": 1.006993006993007
+   },
+   "n_domain": {
+    "ngay_nay": 13.0,
+    "neo_cua_chinh_user": 38.5,
+    "trung_vi_role": 26.0,
+    "lan_so_voi_neo": 0.33766233766233766
+   }
+  }
+ },
+ "tang1_feature": {
+  "cá nhân": {
+   "chua_tung_thay_n_logon_logon": 1.0,
+   "chua_tung_thay_n_http": 1.0,
+   "lech_mode_n_file": 10.0,
+   "lech_mode_n_device_disconnect": 5.0
+  },
+  "peer / trôi dạt": {
+   "troi_dat_n_email_external": -1.7035822374346963,
+   "troi_dat_email_bytes": -1.4632986062046236
+  },
+  "xu hướng": {
+   "so_ngay_lien_tiep_tang_neo": 1.0,
+   "so_ngay_lien_tiep_tang_truot": 1.0
+  },
+  "đa kênh": {
+   "n_cap_kenh_cung_bat_thuong": 2.772588722239781,
+   "n_events_chuan_neo": 10.0,
+   "n_events_chuan_truot": 10.0
+  }
+ },
+ "tang23_diem_va_vi_tri": {
+  "nguon": "DOC TU `p9__test.npz`, khong tinh lai — `VAE.diem()` khong tat dinh nen cham mot dong rieng se cho so khac (cong G0).",
+  "p_copula": 0.9999376800354531,
+  "p_vae": 0.9935921227564813,
+  "p_max": 0.9999376800354531,
+  "model_quyet_dinh": "copula",
+  "y_nghia_p": "Phan vi so voi phan phoi diem tren TAP FIT. KHONG phai xac suat tan cong: p = 1 chi nghia la cao hon gan nhu toan bo tap fit.",
+  "hang_trong_ngay": 1,
+  "n_o_trong_ngay": 377,
+  "N": 2,
+  "diem_vi_tri_N+1": 0.9948066696210945,
+  "margin": 0.005131010414358594,
+  "duoc_phat": true,
+  "hash_hang_khop": true
+ },
+ "tang4_dong_gop": {
+  "copula": {
+   "cong_thuc": "Mahalanobis = sum_j D_j * (prec_ @ D)_j  (dang toan phuong, cong dung tong)",
+   "diem_tho": 1471.9566324135133,
+   "tong_dong_gop": 1471.9566324135114,
+   "sai_so_phan_ra": 1.8189894035458565e-12,
+   "phan_vi_tinh_lai": 0.9999376800354531,
+   "phan_vi_da_luu": 0.9999376800354531,
+   "khop_phan_vi": true,
+   "tong_duong": 1554.4701690889453,
+   "tong_am": -82.51353667543408,
+   "n_cot_duong": 31,
+   "n_cot": 42,
+   "gop_lon_nhat": [
+    {
+     "cot": "chua_tung_thay_n_logon_logon",
+     "dong_gop": 435.61217091864245,
+     "z": 1.4348637683417818
+    },
+    {
+     "cot": "chua_tung_thay_n_http",
+     "dong_gop": 360.492782659514,
+     "z": 1.579839328094736
+    },
+    {
+     "cot": "n_cap_kenh_cung_bat_thuong",
+     "dong_gop": 266.18909870187133,
+     "z": 1.801974282950785
+    },
+    {
+     "cot": "chua_tung_thay_n_device_disconnect",
+     "dong_gop": 219.90153871574051,
+     "z": 1.5533278390864913
+    },
+    {
+     "cot": "chua_tung_thay_n_file",
+     "dong_gop": 72.3381897280972,
+     "z": 1.9700623187441124
+    },
+    {
+     "cot": "phan_vi_n_http",
+     "dong_gop": 69.95844810977906,
+     "z": 2.9609917017201286
+    },
+    {
+     "cot": "rz_neo_n_domain",
+     "dong_gop": 20.709207299682284,
+     "z": -1.4789040168778274
+    },
+    {
+     "cot": "rz_truot_n_email_external",
+     "dong_gop": 17.319473897007242,
+     "z": 1.4296842830204926
+    }
+   ],
+   "gop_am_nhat": [
+    {
+     "cot": "n_events_chuan_neo",
+     "dong_gop": -25.63247548906447,
+     "z": 4.320551000830677
+    },
+    {
+     "cot": "rz_neo_n_email_external",
+     "dong_gop": -20.134092302370465,
+     "z": 1.784690142543293
+    },
+    {
+     "cot": "rz_truot_n_domain",
+     "dong_gop": -18.14720744583134,
+     "z": -1.8257143328102787
+    }
+   ],
+   "canh_bao": "Goi la DONG GOP VAO DIEM BAT THUONG, khong phai nguyen nhan tan cong. Mot cot co the RAT lech (z lon) ma dong gop AM, vi Mahalanobis tinh ca quan he giua cac cot."
+  },
+  "vae": {
+   "cong_thuc": "(x - x_hat)^2 / exp(logvar_x), trung binh qua L mau va qua ca 5 seed",
+   "da_bo": "So hang 0,5*logvar_x cua NLL bi BO khoi bang vi no HANG SO THEO DONG — no khong giai thich duoc vi sao O NAY diem cao.",
+   "seed": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "phan_vi_tinh_lai_tung_seed": [
+    0.9950628739197873,
+    0.9977841790383337,
+    0.9950628739197873,
+    0.9971125083093286,
+    0.9831182140483049
+   ],
+   "phan_vi_tinh_lai_trung_binh": 0.9936281298471084,
+   "phan_vi_da_luu": 0.9935921227564813,
+   "gop_lon_nhat": [
+    {
+     "cot": "chua_tung_thay_n_logon_logon",
+     "sai_so_chuan_hoa": 175.3762592792511
+    },
+    {
+     "cot": "chua_tung_thay_n_http",
+     "sai_so_chuan_hoa": 57.604762172698976
+    },
+    {
+     "cot": "phan_vi_n_http",
+     "sai_so_chuan_hoa": 49.8156177520752
+    },
+    {
+     "cot": "lech_mode_n_http",
+     "sai_so_chuan_hoa": 44.973742723464966
+    },
+    {
+     "cot": "chua_tung_thay_n_device_disconnect",
+     "sai_so_chuan_hoa": 33.19355170726776
+    },
+    {
+     "cot": "chua_tung_thay_n_file",
+     "sai_so_chuan_hoa": 18.158400344848634
+    },
+    {
+     "cot": "lech_mode_n_email",
+     "sai_so_chuan_hoa": 18.096302345395088
+    },
+    {
+     "cot": "n_cap_kenh_cung_bat_thuong",
+     "sai_so_chuan_hoa": 14.226377487182617
+    }
+   ],
+   "canh_bao": "`p_vae` la TRUNG BINH CUA PHAN VI, ma phan vi la bien doi HANG don dieu cua NLL tho. Dong gop theo cot song trong khong gian NLL nen chung KHONG cong tuyen tinh len trung binh phan vi — bang nay giai thich NLL THO. Va no la uoc luong Monte-Carlo (L mau), chay tren CPU voi seed co dinh, nen phan vi tinh lai co the lech nhe so voi phan vi da luu."
+  }
+ },
+ "tang5_nhan": {
+  "y_event": false,
+  "kich_ban": null,
+  "ngay_khoi_phat": false,
+  "la_insider": true,
+  "ghi_chu": "Nhan doc SAU khi cham xong, thuan mo ta. Test da mo dung mot lan o P9; day KHONG phai mot phep danh gia moi.",
+  "nhan_FP_duoc_phep": [
+   "bat thuong nhung khong co trong ground truth",
+   "co the la hanh vi hop le",
+   "co dau hieu artefact cua simulator",
+   "khong du bang chung ket luan"
+  ]
+ }
+}
