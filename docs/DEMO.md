@@ -8,6 +8,30 @@ Tệp này **chỉ** là hướng dẫn thao tác. Nội dung nghiên cứu nằ
 
 ---
 
+## §0 — Trình tự buổi 20 phút: lúc nào màn hình là gì
+
+Hai tài liệu, hai vai. **Báo cáo gánh phần kể** *(1.882 dòng — không cuộn tay giữa buổi, mở sẵn theo mục)*; **demo gánh phần chứng minh**.
+
+🔴 **Demo đặt SAU §12, không đặt cuối.** Kịch bản demo mở đầu bằng *"báo cáo đã trình bày quá trình xây dựng"* và kết thúc bằng **bảng kết quả P9** — nên nó chính là **đoạn chuyển** vào §13, không phải phần phụ lục dán thêm. Đặt nó sau §13 sẽ khiến bảng P9 bị trình **hai lần**.
+
+| phút | màn hình | mục | nói gì |
+|---|---|---|---|
+| 0–2 | báo cáo | §1–§4 | bài toán UEBA · vì sao CERT r4.2 · **đơn vị `(user, ngày)`** |
+| 2–6 | báo cáo | §5–§8 | sàng suy biến · **rò rỉ persona 75,7%** · feature và guardrail |
+| 6–9 | báo cáo | §9–§11 | tám mô hình / ba họ · vì sao `copula`+`vae` · P8 kết quả âm |
+| 9–11 | báo cáo | §12 | P8-v2 — A thắng **trên development**, B bị loại |
+| **11–16** | **terminal** | **§3 của tệp này** | bundle chạy · một ngày · một ô |
+| 16–18 | báo cáo | **§13** + §15 | ⚠️ bảng P9 **đã hiện ở cuối demo** — ở đây là **đi sâu**: kịch bản KB1/KB2/KB3, bốn caveat, hạn chế |
+| 18–20 | báo cáo | §14 · §19 | error analysis · kết luận · P10/P11 · hỏi đáp |
+
+*(Phân bổ này là **đề xuất**, không phải số đo. Bấm giờ khi diễn thử rồi chỉnh.)*
+
+⚠️ **Chỗ dễ vỡ nhất là đoạn chuyển ở phút 11.** Câu nối: *"Đến đây policy A mới chỉ thắng trên development. Trước khi mở kết quả trên tập test, tôi cho xem nó thực sự chạy như thế nào."* — rồi chuyển terminal.
+
+**Nếu bị cắt còn 10 phút**: bỏ §5–§8 và §14, giữ §1–§4 *(2 phút)* → demo rút gọn *(3 phút)* → §13 + bốn caveat *(3 phút)* → §19 *(2 phút)*. **Không** bỏ bốn caveat.
+
+---
+
 ## §1 — Chuẩn bị *(làm TRƯỚC buổi họp, không làm trước mặt mentor)*
 
 ```bash
