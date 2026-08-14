@@ -1,0 +1,196 @@
+{
+ "ly_do": "Hop dong van hanh (top-N/ngay) + pham vi P8-v2. Noi tiep p8d, KHONG sua nguoc. P8-v2 la EXPLORATORY; xac nhan duy nhat la locked test o P9.",
+ "nam_can_cu_mo_lai": [
+  "Tang rui ro P8d do tren `s_tt` = ensemble F1 — diem so ma chinh GD5 da loai (khuyet tat)",
+  "`CHINH['ma_tran']` la tham so dang ky khong dong nao doc (khuyet tat)",
+  "`copula/rank` == `copula/goc` (Spearman 0,9946-0,9991) => dong ablation +0,73 do mot QUY UOC PHA HOA, khong do mot cai thien (ket luan sai da ghi)",
+  "`vae/rank` chua bao gio duoc do — GD4 quet 7 mo hinh KHONG co `vae` (lo hong thiet ke)",
+  "`F2` (max phan vi) DA dang ky truoc lam gia thuyet P10' tu 2026-08-06 (co tu truoc)"
+ ],
+ "hop_dong_hai_tang": {
+  "k_toan_cuc": {
+   "vai_tro": "benchmark xep hang LICH SU, de doi chieu voi cac buoc truoc",
+   "7_rao_cu": "GIU NGUYEN va CHI co hieu luc o tang nay",
+   "ket_qua_cu": "KHONG xoa, KHONG sua"
+  },
+  "top_n_moi_ngay": {
+   "vai_tro": "HOP DONG VAN HANH CHINH — can cu chon chinh sach mang sang P9",
+   "B": 5,
+   "tran_ngay": 3
+  },
+  "backtest_cuon": {
+   "vai_tro": "phep kiem DO BEN theo thoi gian cua top-N/ngay",
+   "KHONG_phai": "hop dong thu ba",
+   "cam": "khong dung de chon lai sau khi mo locked test"
+  }
+ },
+ "doi_ten_onset": {
+  "onset_head_precision_at_42": {
+   "khoa_artefact": "onset_n",
+   "tang": "k_toan_cuc",
+   "dinh_nghia": "lay top-42 o, dem bao nhieu o la ngay khoi phat",
+   "copula": "9/42"
+  },
+  "onset_operational_recall": {
+   "khoa_artefact": "onset_recall_n",
+   "tang": "top_n_moi_ngay",
+   "dinh_nghia": "trong 42 ngay khoi phat, bao nhieu ngay lot danh sach",
+   "copula": "35/42"
+  },
+  "cam": "KHONG dung chu `onset` tran o bat cu dau"
+ },
+ "hop_dong_van_hanh": {
+  "1_primary": {
+   "chi_so": "precision duoi top-N/ngay",
+   "luat": "> copula",
+   "loai": "cong"
+  },
+  "2_incident_recall": {
+   "nen_copula": "42/42",
+   "bien_suy_giam_toi_da": 0,
+   "luat": "khong duoc mat incident nao",
+   "loai": "cong",
+   "ly_do_bien": "42/42 da kich tran. Mat 1 incident tren dev la 2,4% recall, nhung o muc THUC THE do la mot nguoi bi bo sot HOAN TOAN."
+  },
+  "3_onset_operational_recall": {
+   "nen_copula": "35/42",
+   "bien_suy_giam_toi_da": 1,
+   "luat": ">= 34/42",
+   "loai": "cong",
+   "ly_do_bien": "Phat hien SOM la truc duy nhat chua cai thien duoc suot ca P8 — bien chat."
+  },
+  "4_bao_cao_bat_buoc": {
+   "chi_so": [
+    "macro",
+    "recall kb1",
+    "recall kb2",
+    "recall kb3"
+   ],
+   "loai": "bao cao, KHONG phai cong"
+  },
+  "5_chi_so_an_toan": {
+   "chi_so": [
+    "top5",
+    "persona_excess"
+   ],
+   "loai": "bao cao/an toan",
+   "ghi_chu": "CHUA dat nguong tuyet doi moi khi chua co can cu van hanh. Bao cao de doc, khong de tu dong loai."
+  }
+ },
+ "pham_vi": {
+  "A": {
+   "policy_id": "max(copula_goc, vae_goc) + top-N/ngay",
+   "trang_thai": "da_do",
+   "eligible_for_promotion": true
+  },
+  "B": {
+   "policy_id": "max(copula_goc, vae_rank) + top-N/ngay",
+   "trang_thai": "chua_chay",
+   "eligible_for_promotion": true
+  },
+  "bien_duy_nhat_thay_doi": "ma tran dau vao cua VAE: goc -> rank",
+  "giu_nguyen": [
+   "dac trung",
+   "fold theo user",
+   "5 seed",
+   "epoch",
+   "hieu chinh output ve phan vi",
+   "ngan sach",
+   "cach danh gia"
+  ],
+  "KHONG_mo": [
+   "E1 hai hang doi",
+   "E2 ba lan",
+   "E3 gating",
+   "Deep SVDD",
+   "RRCF",
+   "min_percentile",
+   "product"
+  ],
+  "n_chinh_sach_promotable": 2,
+  "hieu_chinh_boi": "Ho 2 phan tu. Bao ca hai ket qua; khong chon `k` hay chi so sau khi nhin. P8-v2 la EXPLORATORY nen Holm chi kiem soat noi bo.",
+  "can_cu_khong_nhan_cua_B": {
+   "nguon": "models/ket_qua/truc_rank.json",
+   "spearman_goc_rank": 0.911036,
+   "trung_top_k": "153/275",
+   "top5": "0,2691 -> 0,1964",
+   "ket_cuc_cong": "truot -> DAT",
+   "ghi_chu": "Do o tien trinh KHONG NHAN. Day la gia thuyet DUY NHAT P8-v2 mo them."
+  }
+ },
+ "khuyen_nghi_hien_tai": {
+  "baseline_an_toan": "copula + top-N/ngay",
+  "bo_tang_risk_score": "Tren `copula` no lam precision GIAM 0,49 diem (20,10% -> 19,61%). `+3,01` cu do tren ensemble F1 — cau hinh GD5 da loai.",
+  "max_copula_vae": "UNG VIEN TREN DEVELOPMENT — chua phai khuyen nghi san xuat"
+ },
+ "p9_amendment_buoc_4": {
+  "loai": "amendment CO KIEM SOAT, KHONG phai viet lai buoc 4",
+  "khong_doi": [
+   "split dev/test",
+   "benchmark k=385 toan cuc",
+   "khong mo nhan truoc",
+   "khong sua du lieu locked test",
+   "khong mo lai dac trung",
+   "khong mo lai ho mo hinh",
+   "khong mo lai du lieu"
+  ],
+  "bo_sung": "top-N/ngay lam HOP DONG VAN HANH, dang ky TRUOC khi mo test",
+  "dang_ky_truoc_khi_mo_test": [
+   "MOT chinh sach thang duy nhat tu A/B",
+   "top-N/ngay la ket qua van hanh CHINH",
+   "k=385 toan cuc VAN tinh, nhung la benchmark PHU",
+   "backtest KHONG dung de chon lai sau khi mo test",
+   "moi metric tinh trong CUNG MOT lan mo locked test; sau do KHONG chinh model, nguong hay luat thang"
+  ],
+  "hop_dong_cu": "LUU NGUYEN, phan bo sung ghi ro la bo sung"
+ },
+ "caveat_bat_buoc": [
+  "42/42 incident KHONG co nghia 'da phat hien toan bo tan cong'. No co nghia: tren development, voi ngan sach hien tai, moi insider co IT NHAT MOT ngay doc hai lot danh sach. Mot hit trong cua so dai cung tinh. => Chi so nay DA BAO HOA va khong con phan biet duoc cac mo hinh. Van phai do TTFA, onset_operational_recall, tung kich ban.",
+  "42/42 co nguy co duoc LAM DE boi cau truc CERT r4.2: du lieu mo phong, ti le insider cao, kb2 dai nen nhieu co hoi bi bat. Caveat phai nam CA trong ho so ky thuat LAN bao cao ngan cho mentor.",
+  "max(copula,vae) la ensemble that ve mat ky thuat, nhung CHI duoc trinh bay la ensemble cai thien XEP HANG NGAY DOC HAI / precision. CHUA duoc noi no phat hien them incident hoac phat hien som hon.",
+  "Khong bo ket qua tong, nhung BAT BUOC dat canh bang kb1/kb2/kb3 va macro. Phai noi ro 83/86 TP bo sung thuoc kb2; chi dua precision tong thi kb2 se chi phoi con so."
+ ],
+ "da_bi_nhin": {
+  "dinh_bang.json": [
+   "duong p@k 9 moc k",
+   "paired bootstrap 1.000 luot o tung moc",
+   "do on dinh dau",
+   "6 toan tu hop nhat voi du 7 rao",
+   "phan ra 4 lan kem alert/FP/precision",
+   "lift_role va role modal theo k",
+   "attack lift theo role",
+   "3 con so contamination"
+  ],
+  "truc_rank.json": [
+   "copula 4 to hop",
+   "vae 2 to hop",
+   "truc goc|rank",
+   "KHONG NHAN"
+  ],
+  "tang12_max.json": [
+   "4 toan tu duoi top-N/ngay",
+   "bootstrap 1.000 luot",
+   "quy TP them",
+   "TTFA",
+   "4 lan duoi chinh sach",
+   "backtest 4 chan troi cho max VA copula"
+  ],
+  "da_dang_ky_truoc": "`max`/`F2` dang ky 2026-08-06 lam gia thuyet P10' — KHONG phai lua chon moi",
+  "KHONG_dang_ky_truoc": "`min_percentile` va `product` — chan doan, eligible_for_promotion: false, KHONG duoc thang cap"
+ },
+ "dieu_KHONG_duoc_ket_luan": [
+  "KHONG duoc goi P8-v2 la mot phep kiem XAC NHAN. No la EXPLORATORY; locked test P9 moi la xac nhan.",
+  "KHONG duoc noi `max` phat hien them incident hay phat hien som hon — do duoc la KHONG (0 insider moi, TTFA khong cai thien).",
+  "KHONG duoc mang 7 rao cua `k` toan cuc sang cham o top-N/ngay.",
+  "KHONG duoc coi 42/42 incident la bang chung ve nang luc phat hien."
+ ],
+ "khong_doi": [
+  "split_users.csv dong bang",
+  "locked test mo DUNG MOT LAN o P9",
+  "features/tien_xu_ly.json va feature_manifest.csv",
+  "dang_ky_p8 / p8b / p8c / p8d — KHONG sua nguoc",
+  "§11b nhanh onset-only van chay o P10"
+ ],
+ "dang_ky_p8d_goc": "ab09cbb1721ba623a16421eec619230c687b3e4537c170713a67ccbe3c782dcd",
+ "hash_dang_ky": "7b792c9a4dfe6f70d52c7963d1234c1ea347c0d8846f212c444740082d5093ff"
+}

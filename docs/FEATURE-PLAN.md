@@ -1,18 +1,27 @@
 # FEATURE-PLAN — Thiết kế đặc trưng (bước 5)
 
-> **Trạng thái:** bản **v7** (2026-08-05) — ✅ **BƯỚC 5 XONG**. Nhóm 1–5 **đã dựng** (109 cột → **88** cột
-> vào mô hình); §12 **đã cài** (`ueba/preprocess.py`); §11b nhánh onset-only **đã đóng băng**, chạy ở P10.
-> **Sáu vòng sửa** — v1→v2 9 điểm, v2→v3 10, v3→v4 4 (phép đo ở P5), v4→v5 5 (kiểm kê store),
-> v5→v6 6 (phép kiểm rò rỉ lần đầu chạy thật), **v6→v7 5 điểm — trong đó hợp đồng đo lường được
-> MỞ LẠI có kiểm soát và burn-in đánh giá đổi 60 → 90**. Xem §14.
+> **Trạng thái:** bản **v7.1** (2026-08-07) — ✅ **BƯỚC 5 XONG**. Nhóm 1–5 **đã dựng** (109 cột → **88**
+> cột vào mô hình); §12 **đã cài** (`ueba/preprocess.py`); §11b nhánh onset-only **đã đóng băng**, chạy ở P10.
+> **Bảy vòng sửa** — v1→v2 9 điểm, v2→v3 10, v3→v4 4 (phép đo ở P5), v4→v5 5 (kiểm kê store),
+> v5→v6 6 (phép kiểm rò rỉ lần đầu chạy thật), v6→v7 5 điểm *(hợp đồng đo lường được MỞ LẠI có kiểm soát,
+> burn-in đánh giá 60 → 90)*, **v7→v7.1 2 điểm — tầng mô hình dội ngược**. Xem §14.
+>
+> ⚠️ ★★ **HAI PHẢN HỒI NGƯỢC TỪ TẦNG MÔ HÌNH — đọc §13.5 và §13.6 trước khi tin bất kỳ cổng nào ở đây.**
+> §13.5 *(từ P7)*: nhóm 1 **sạch theo mọi cổng đơn biến** mà vẫn làm mô hình tệ đi ở cả ba chỉ số —
+> persona chỉ lộ ra trong **tổ hợp**.
+> §13.6 *(từ P8 GĐ3 + GĐ4)*: trên **đúng cùng 42 cột**, `copula` cho tập trung `role` **1,19×** còn
+> `VAE` cho **5,55×**; và trên 48 cấu hình, `khoi_phat` qua **24/24** còn `tho` chỉ **6/24**. ⇒ **Câu hỏi *"tập đặc trưng này có rò rỉ persona không"* thiếu một vế cho tới khi nêu rõ
+> MÔ HÌNH NÀO đọc nó.** Không cổng nào trong tài liệu này phát hiện được điều đó, vì không cổng nào biết
+> mô hình.
 >
 > ⚠️ **Mốc đánh giá là `burn_in_danh_gia` = 90, không phải 60.** Lý do **cấu trúc**, không phải vì
 > "mất 0 ngày dương" (đó là lập luận dựa trên nhãn, R3 cấm khi chọn tham số):
 > `so_ngay_neo 60 + max_ngay_xu_huong 30 = 90`. Xem §4.1 và §13.4.10.
 > **Đọc trước:** [`Weaknesses.md`](Weaknesses.md) §11 · [`../../docs/REPORT.md`](../../docs/REPORT.md) §12.1.
-> Số liệu sinh từ ba nguồn — `probe_feature_design.py` → `feature_design.json` (thiết kế),
+> Số liệu sinh từ **bốn** nguồn — `probe_feature_design.py` → `feature_design.json` (thiết kế),
 > `features/audit_r2.py` → `audit_r2.json` (cổng R2), `features/audit_store.py` → `store_summary.json`
-> (store đã dựng) — đối chiếu tự động bằng `check_doc.py`. **Không số nào gõ tay.**
+> (store đã dựng), và `models/ensemble.py` → `ensemble.json` (**§13.6**, phản hồi ngược từ P8) — đối chiếu
+> tự động bằng `check_doc.py`. **Không số nào gõ tay.**
 
 
 ---
@@ -1381,6 +1390,8 @@ Ablation trên `copula`, contamination ①, **đăng ký hướng đọc trướ
 **cổng R2 là đơn biến**: từng cột g1 một mình không đủ mạnh để bị gắn cờ (**0/24**), persona chỉ lộ ra
 trong **tổ hợp**. Không cổng nào ở bước 5 đo được tổ hợp.
 
+⚠️ **Và §13.6 cho thấy R2 còn mù thêm một chiều nữa**: nó không biết **mô hình nào** sẽ đọc dữ liệu.
+
 ⚠️ **Đây KHÔNG phải lý do bỏ nhóm 1 khỏi feature store.** Manifest ghi *đã dựng gì*; việc nhóm nào vào mô
 hình là quyết định của tầng mô hình, và nó mới chỉ đo trên **một** mô hình. Đưa vào ablation **P10'**:
 *g1 có hại với mọi mô hình, hay chỉ với mô hình dựa trên phụ thuộc?*
@@ -1389,6 +1400,72 @@ hình là quyết định của tầng mô hình, và nó mới chỉ đo trên 
 > đơn biến** mà vẫn **có hại theo tổ hợp**. Cách duy nhất phát hiện là **bỏ nhóm đó ra rồi đo lại** ở tầng
 > mô hình. Nên "xong bước 5" không bao giờ có nghĩa là "thiết kế đặc trưng đã đúng" — chỉ có nghĩa là
 > "đã dựng xong và chưa cổng nào bắt được lỗi".
+
+---
+
+## §13.6 — ★★ Phản hồi ngược từ P8: **cùng 42 cột, hai mô hình, hai mức rò rỉ persona**
+
+§13.5 kết luận *"một nhóm đặc trưng có thể sạch theo mọi cổng đơn biến mà vẫn có hại theo tổ hợp"*. GĐ3 của bước 7 dội ngược một kết quả **mạnh hơn thế**, và nó lật một giả định ngầm của cả §2.
+
+Ba mô hình dưới đây chạy trên **đúng cùng một tập đặc trưng** — nhánh `ca_nhan` = g3 + g5, **42 cột** sau tiền xử lý — cùng `k`, cùng 5 fold user-OOF, cùng ô:
+
+| Mô hình *(cùng 42 cột g3+g5)* | `p@1.230` | onset | tập trung `role` | top-5 user |
+|---|---:|---:|---:|---:|
+| `copula` Gauss | 24,72% | 9/42 | **1,19×** | 9,43% |
+| `VAE` 5 hạt giống | 27,72% | 5/42 | **5,55×** | 14,80% |
+| `copula` + `VAE` (F1) | 24,88% | 9/42 | **4,88×** | 12,36% |
+
+**Cùng đặc trưng. Tập trung `role` chênh nhau 4,7×.**
+
+### Vì sao điều này quan trọng hơn §13.5
+
+§13.5 tìm ra một **nhóm cột** có hại (g1: lift `role` 1,25× → 4,98×). Hệ quả tự nhiên là *"bỏ nhóm đó ra khỏi mô hình"* — một hành động ở tầng **đặc trưng**. §13.6 thì khác: **không cột nào thay đổi**. Nhánh g3+g5 đã là nhánh sạch nhất, đã qua R1, đã qua R2, đã bỏ 6 cột metadata. Vậy mà `VAE` vẫn dồn **230** cảnh báo vào một `role` duy nhất (**ITAdmin**) trong khi `copula` trên **chính những cột đó** thì không.
+
+> ★★ **Rò rỉ persona không phải thuộc tính của tập đặc trưng. Nó là thuộc tính của cặp (đặc trưng × mô hình).**
+>
+> Cùng 42 cột: `copula` đọc chúng như **phụ thuộc giữa các kênh** và ra lift 1,19×; `VAE` nén chúng qua một không gian ẩn và ra 5,55×. Không cổng nào ở tầng đặc trưng — R1, R2, §13.4, cổng lối tắt — có thể phát hiện điều này, vì **không cổng nào trong số đó biết mô hình nào sẽ đọc dữ liệu**.
+
+### Hệ quả cho ba quy tắc §2
+
+| Quy tắc | Còn đúng không | Phải sửa gì |
+|---|---|---|
+| **R1** *(độ phân giải, allowlist)* | ✅ **còn nguyên** — nó chặn ở tầng *dữ liệu vào*, độc lập mô hình | không |
+| **R2** *(cổng điều tra đơn biến)* | ⚠️ **đúng nhưng yếu hơn ta tưởng** — §13.5 đã cho thấy nó mù với tổ hợp; §13.6 cho thấy nó còn mù với **mô hình** | thêm cảnh báo: R2 xanh **không** hứa gì về bất kỳ mô hình cụ thể nào |
+| **R3** *(locked test mở một lần)* | ✅ còn nguyên | không |
+
+⚠️ **Và đây là lý do `tập trung cảnh báo theo user/role` phải là guardrail BẮT BUỘC, không phải chỉ số phụ.** `CLAUDE.md` điều 8 đã yêu cầu điều đó từ bước 5 vì lý do lý thuyết. GĐ3 là lần đầu nó **bắt được một thứ thật** — và thứ nó bắt được không phải một đặc trưng xấu mà là một **mô hình** xấu trên đặc trưng tốt.
+
+### Điều này KHÔNG nói gì
+
+⚠️ **Không** nói `VAE` là mô hình tồi: `p@k` của nó **27,72%** là **cao nhất** trong ba. Nó nói `VAE` mua precision **bằng cách** thu hẹp về một nhóm người — một cách đổi chác mà hợp đồng đo lường đã đăng ký trước là **không chấp nhận** (trần lift 2,00).
+
+⚠️ **Không** nói tín hiệu là giả. Phản chứng ① trên chính điểm OOF: **78,44%** tín hiệu **không** giải thích được bằng persona. Cả hai điều cùng đúng — có tín hiệu thật, **và** có tập trung persona vượt trần.
+
+⚠️ **Không** phải căn cứ để bỏ g3/g5 hay đổi manifest. Manifest ghi *đã dựng gì*; đây là phát hiện ở tầng **mô hình**, và hệ quả của nó đã được đăng ký trước: bỏ nhánh `copula + vae + X` ở GĐ5. Xem [`ENSEMBLE-PLAN.md`](ENSEMBLE-PLAN.md) §6.10.
+
+#### Cập nhật 2026-08-11 — bằng chứng thứ ba, và nó **không nhìn nhãn**
+
+P8 GĐ4 cho **48 cấu hình** đi qua một cổng ổn định **hoàn toàn không dùng nhãn**, và đo
+`top5_ty_le` của từng cấu hình. Kết quả tách theo **cách biến đổi điểm**:
+
+| `bien_doi_diem` | trung vị `top5` | qua ngưỡng ≤ 0,25 |
+|---|---:|---:|
+| **`khoi_phat`** | **0,1418** | **24/24** |
+| `tho` | 0,3400 | 6/24 |
+
+> ★★ §13.6 nói rò rỉ persona là thuộc tính của cặp **(đặc trưng × mô hình)**. Con số này
+> thêm một chiều thứ ba: **cách biến đổi điểm**. `diem_khoi_phat` chuẩn hoá mỗi user so với
+> trung vị trượt của **chính họ**, nên một người vốn luôn cao thôi không còn chiếm bảng —
+> **phân tán cảnh báo là hệ quả CẤU TẠO của phép biến đổi**, không phải may mắn.
+>
+> ⇒ Câu hỏi đầy đủ không phải *"tập đặc trưng này có rò rỉ persona không"* mà là
+> *"**(đặc trưng, mô hình, biến đổi điểm)** này có rò rỉ persona không"*. Ba vế, và bước 5
+> chỉ nắm được vế đầu.
+
+⚠️ Phép đo này **không nhìn nhãn** nên nó **không** nói `khoi_phat` phát hiện tốt hơn.
+Chi tiết: [`MODEL-PLAN.md`](MODEL-PLAN.md) §6.12 · [`ENSEMBLE-PLAN.md`](ENSEMBLE-PLAN.md) §6.12.
+
+> **Bài học cho thiết kế đặc trưng, tổng quát hơn con số:** §13.5 nói *"xong bước 5" không có nghĩa "thiết kế đặc trưng đã đúng"*. §13.6 nói thêm: nó **cũng không thể** đúng một cách độc lập — một tập đặc trưng chỉ sạch **đối với một mô hình cụ thể**, và câu hỏi *"đặc trưng này có rò rỉ không"* thiếu một vế cho tới khi nêu rõ **mô hình nào đọc nó**.
 
 ---
 
@@ -1543,3 +1620,21 @@ Môi trường: conda env `tf-gpu` · pandas 2.1.0 · pyarrow.
 
 > **Lưu ý an toàn:** readme của CERT ghi *"Most of the domain names are randomly generated, so some may
 > point to malicious websites"* → **không mở bất kỳ URL nào lấy từ dataset**.
+
+### Vòng 7 (v7 → v7.1) — 2 điểm, **do tầng MÔ HÌNH dội ngược, không do đọc lại tài liệu**
+
+Vòng này không sửa một cột nào. Nó sửa một **giả định** nằm dưới cả §2 mà chưa ai viết ra thành câu.
+
+| # | Sửa gì | Mức |
+|---|---|---|
+| 1 | 🔴 **"Tập đặc trưng này có rò rỉ persona không" là câu hỏi THIẾU MỘT VẾ.** Trên **đúng cùng 42 cột** g3+g5, `copula` cho tập trung `role` **1,19×** còn `VAE` cho **5,55×** — chênh **4,7×** mà không cột nào đổi. Rò rỉ persona là thuộc tính của **cặp (đặc trưng × mô hình)**, không phải của tập đặc trưng. Mọi cổng ở bước 5 — R1, R2, §13.4, cổng lối tắt — đều **không thể** phát hiện, vì không cổng nào biết mô hình nào sẽ đọc dữ liệu. → **§13.6 mới** | 🔴 |
+| 2 | 🟠 **`tập trung cảnh báo theo user/role` phải là guardrail BẮT BUỘC, không phải chỉ số phụ.** `CLAUDE.md` điều 8 yêu cầu điều đó từ bước 5 vì lý do lý thuyết; GĐ3 là lần đầu nó **bắt được một thứ thật**. Và thứ nó bắt không phải một đặc trưng xấu mà là một **mô hình** xấu trên đặc trưng tốt — đúng trường hợp mà mọi cổng còn lại đều mù | 🟠 |
+
+**Điều đáng ghi nhớ nhất của vòng này:** ba vòng trước lần lượt được tìm ra bởi *người phản biện* (1–3),
+*phép kiểm kê* (4), và *một phép kiểm tự động hỏi đúng câu hỏi* (5). Vòng này được tìm ra bởi **tầng ở dưới
+dội ngược lên** — bước 7 đo một thứ mà bước 5 không có khái niệm để đo. Cùng khuôn mẫu với §13.5, nhưng
+mạnh hơn: §13.5 còn có thể sửa ở tầng đặc trưng *(bỏ nhóm 1)*, §13.6 thì **không có gì để sửa ở tầng đặc
+trưng cả** — hành động đúng nằm ở tầng mô hình, và nó đã được đăng ký trước khi thấy số.
+
+⚠️ **Và cả hai điểm đều KHÔNG phải căn cứ để đổi manifest hay bỏ nhóm nào.** Manifest ghi *đã dựng gì*.
+Xem §13.6 mục *"Điều này KHÔNG nói gì"*.

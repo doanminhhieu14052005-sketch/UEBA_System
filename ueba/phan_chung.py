@@ -25,6 +25,7 @@ chua NAM phep kiem duoc dang ky truoc, tat ca deu thiet ke de **bac bo** ket lua
 
 from __future__ import annotations
 
+import json
 import time
 
 import numpy as np
@@ -587,7 +588,7 @@ def tuong_quan_diem(df: pd.DataFrame, diem_a: np.ndarray, diem_b: np.ndarray,
 
 # ---------------------------------------------------- 7. user-OOF cho ENSEMBLE
 def oof_ensemble(dev: pd.DataFrame, cot_store: list[str], tao_bo_cham, k: int,
-                 n_fold: int = 5, seed: int = 20260805) -> dict:
+                 n_fold: int = 5, seed: int = 20260805, checkpoint=None) -> dict:
     """★ user-OOF cho ensemble — tra ve **BA** vector tren CUNG fold, CUNG o (user, day).
 
     ⚠️ ⚠️ VI SAO PHAI LA BA. Ban truoc chi tra `F1`, roi `chay_phan_chung` lay
@@ -612,30 +613,92 @@ def oof_ensemble(dev: pd.DataFrame, cot_store: list[str], tao_bo_cham, k: int,
     from .metrics import incident_recall, macro_recall
 
     ma = _chia_fold_phan_tang(dev, n_fold, seed)
-    TEN = ("copula", "vae", "F1")
-    d = {t: np.full(len(dev), np.nan) for t in TEN}
+    # ⚠️ TEN lay tu chinh dict ma `tao_bo_cham` tra ve o fold DAU, khong hardcode.
+    #    Ban truoc co `TEN = ("copula", "vae", "F1")` — dung cho GD3, nhung GD5 can
+    #    `{"copula", "X1", "copula+X1"}`. Hardcode o day se buoc viet ham thu hai, va hai
+    #    ban song song cua cung mot bo may fold la cach chac chan de chung lech nhau.
+    TEN: tuple[str, ...] = ()
+    d: dict[str, np.ndarray] = {}
     chi_tiet = []
     # ⚠️ In tien do TUNG fold, khong doi den cuoi. Mot vong chay ~62 phut ma im lang thi
     #    khong phan biet duoc "dang chay" voi "treo" — va nguoi chay se giet no vi tuong hong.
     t_dau = time.time()
+
+    # ⚠️ ⚠️ CHECKPOINT TUNG FOLD. Mot vong OOF 5 fold x 5 seed VAE mat ~90 phut GPU; neu
+    #    chi ghi sau khi CA NAM fold xong thi mot lan bi giet o fold 3 lam MAT SACH. Da xay
+    #    ra that. Day dung la bai hoc `p8__oof_ensemble.npz` cua GD3 da ghi ro — *"62 phut
+    #    GPU khong duoc phu thuoc vao viec buoc sau co loi hay khong"* — nhung no moi chi
+    #    duoc ap o TANG GOI, khong o tang nay.
+    #
+    # ⚠️ Resume phai CHUNG MINH checkpoint thuoc dung lat nay. Chi so fold, seed va bam
+    #    hang deu vao van tay; lech mot thu la TU CHOI resume chu khong dung tam. Mot bo
+    #    checkpoint lac cho duoc dung nham thi im lang va sai — §7 muc 21.
+    _ck, _xong = None, set()
+    if checkpoint is not None:
+        import hashlib
+        import pathlib
+        _ck = pathlib.Path(checkpoint)
+        _vt = {"n_fold": n_fold, "seed": seed, "n_o": len(dev),
+               "ma_md5": hashlib.md5(ma.astype("int64").tobytes()).hexdigest()[:16],
+               "hang_md5": hashlib.md5(
+                   ",".join(f"{u}|{pd.Timestamp(x).date()}"
+                            for u, x in zip(dev["user"], dev["day"])).encode()
+               ).hexdigest()[:12]}
+        if _ck.exists():
+            z = np.load(_ck, allow_pickle=True)
+            cu = json.loads(str(z["van_tay"]))
+            if cu == _vt:
+                TEN = tuple(json.loads(str(z["TEN"])))
+                d = {t: z[t] for t in TEN}
+                _xong = set(json.loads(str(z["fold_xong"])))
+                chi_tiet = json.loads(str(z["chi_tiet"]))
+                print(f"        checkpoint KHOP — bo qua {len(_xong)} fold da xong: "
+                      f"{sorted(_xong)}", flush=True)
+            else:
+                print("        ⚠️ checkpoint KHONG khop van tay -> chay lai tu dau "
+                      "(khong dung checkpoint lac cho)", flush=True)
+
+    def _ghi_ck(f_xong: set):
+        if _ck is None:
+            return
+        _ck.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            _ck, van_tay=json.dumps(_vt), TEN=json.dumps(list(TEN)),
+            fold_xong=json.dumps(sorted(f_xong)), chi_tiet=json.dumps(chi_tiet), **d)
+
     for f in range(n_fold):
+        if f in _xong:
+            continue
         te, tr = ma == f, ma != f
+        # ⚠️ KHONG dung `end=""` nua: no giu dong MO suot ca fold (~18 phut), nen tien do
+        #    in tu ben trong `tao_bo_cham` (tung seed VAE) bi noi duoi vao dong do va log
+        #    thanh mot khoi khong doc duoc. In het dong ngay, tien do di xuong dong duoi.
         print(f"        fold {f + 1}/{n_fold} — fit {int(tr.sum()):,} o "
-              f"({int(dev.loc[tr, 'user'].nunique())} user) → cham {int(te.sum()):,} o …",
-              end="", flush=True)
+              f"({int(dev.loc[tr, 'user'].nunique())} user) → cham {int(te.sum()):,} o",
+              flush=True)
         t0 = time.time()
         pv = tao_bo_cham(dev[tr])(dev[te])
         assert isinstance(pv, dict), "tao_bo_cham phai tao voi `tra_thanh_phan=True`"
+        if not TEN:
+            TEN = tuple(pv)
+            assert len(TEN) >= 2, f"can >= 2 doi tuong de co NEN ma so; nhan {TEN}"
+            d = {t: np.full(len(dev), np.nan) for t in TEN}
+        else:
+            # ⚠️ Khoa lech giua cac fold = dang cham hai thu khac nhau roi gan cung mot ten.
+            #    Im lang thi no chi hien ra o bang cuoi, khi khong con truy duoc fold nao gay ra.
+            assert tuple(pv) == TEN, f"fold {f} tra khoa {tuple(pv)}, fold 0 tra {TEN}"
         xong = time.time() - t0
         con = (time.time() - t_dau) / (f + 1) * (n_fold - f - 1)
-        print(f" {xong / 60:.1f} phut"
-              + (f"  ·  con ~{con / 60:.0f} phut" if f + 1 < n_fold else "  ·  xong"),
+        print(f"        └─ fold {f + 1}/{n_fold} XONG — {xong / 60:.1f} phut"
+              + (f"  ·  con ~{con / 60:.0f} phut" if f + 1 < n_fold else "  ·  het"),
               flush=True)
         for t in TEN:
             d[t][te] = pv[t]
         chi_tiet.append({"fold": f, "n_user_test": int(dev.loc[te, "user"].nunique()),
                          "n_o_test": int(te.sum()),
                          "n_duong_test": int(dev.loc[te, "y_event"].sum())})
+        _xong.add(f)
+        _ghi_ck(_xong)          # ⚠️ ghi NGAY sau moi fold, truoc khi lam gi tiep
     for t in TEN:
         assert not np.isnan(d[t]).any(), t
 

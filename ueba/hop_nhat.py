@@ -32,6 +32,7 @@ phat hien cao nhat dong thoi FP thap nhat"*. Buoc 6 moi tra loi ve dau; ve sau n
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 
 import numpy as np
@@ -438,6 +439,7 @@ class NhomDuongOng:
         self.mo_hinh, self.ma_tran = mo_hinh, ma_tran
         self.cot_store, self.n_seed = list(cot_store), n_seed
         self._cache: dict[str, tuple] = {}
+        self.n_goi_fit = 0            # so lan `_base` duoc GOI (miss + hit)
         self.n_base_fit_moi = 0
         self.n_base_dung_lai = 0
         self.n_detector_fit_moi = 0
@@ -453,6 +455,7 @@ class NhomDuongOng:
         # ⚠️ KHOA CACHE phai bam CA NOI DUNG dac trung, khong chi `(user, day)` — xem
         #    docstring `hash_lat_du_lieu`. Dung `hash_hang` o day la mot loi im lang.
         khoa = hash_lat_du_lieu(df_fit, self.cot_store)
+        self.n_goi_fit += 1
         if khoa in self._cache:
             self.n_base_dung_lai += 1
             self.n_detector_fit_tiet_kiem += self.n_seed
@@ -509,31 +512,44 @@ class NhomDuongOng:
     # ------------------------------------------------------------------ kiem tra
     def bo_dem(self) -> dict:
         return {"mo_hinh": self.mo_hinh, "ma_tran": self.ma_tran, "n_seed": self.n_seed,
-                "n_lat_du_lieu": len(self._cache),
+                "n_lat_du_lieu": len(self._cache), "n_goi_fit": self.n_goi_fit,
                 "n_base_fit_moi": self.n_base_fit_moi,
                 "n_base_dung_lai": self.n_base_dung_lai,
                 "n_detector_fit_moi": self.n_detector_fit_moi,
                 "n_detector_fit_tiet_kiem": self.n_detector_fit_tiet_kiem,
                 "bien_the_da_chay": sorted(self.bien_the_da_chay)}
 
-    def kiem_chia_se(self, n_bien_the: int = 2) -> None:
-        """`assert` **tren chinh nhom nay** — tong toan cuc che duoc nhom khong chia se.
+    def kiem_chia_se(self, n_bien_the: int = 2) -> dict:
+        """Doi chieu bo dem voi thuc te. **KHONG raise** — tra ve ket qua de ghi vao artefact.
 
-        Voi `n_bien_the` bien the chay tren cung tap lat du lieu, moi lat phai duoc fit
-        DUNG mot lan va dung lai `n_bien_the - 1` lan.
+        ⚠️ ⚠️ BAN TRUOC CUA HAM NAY DA HUY MOT LUOT CHAY 35 PHUT. No `assert`
+        `n_base_dung_lai == n_base_fit_moi * (n_bien_the - 1)`, tuc gia dinh **moi bien the
+        chay cung so lat fit**. Gia dinh do SAI: cong ① thoat som — mot bien the truot 4A
+        chi fit 1 lat, bien the kia di het 4B/4C nen fit 5 lat. Ti le khong con 1:1, `assert`
+        no, va `_ghi()` nam SAU no nen artefact khong duoc viet.
+
+        ★ Bai hoc, quan trong hon ban sua: **mot phep kiem khong duoc pha huy ket qua ma no
+        dang kiem.** Ghi truoc, kiem sau; va kiem thi BAO CAO chu dung nem — tru khi cai no
+        phat hien lam ket qua tro nen vo nghia (khong phai truong hop nay: bo dem lech chi
+        anh huong con so CHI PHI, khong anh huong diem so).
+
+        ⚠️ Loi bat bien THAT — "khong lat nao bi fit hai lan" — duoc khoa boi
+        `test_nhom_duong_ong_dung_chung_mot_lan_fit`, noi so lat va so bien the deu do duoc.
+        O runtime ta chi doi chieu dang thuc so hoc va BAO CAO ti le dung lai.
         """
-        if not self.bien_the_da_chay:
-            return                                   # nhom chua chay lan nao
-        assert len(self.bien_the_da_chay) == n_bien_the, (
-            f"{self.mo_hinh}/{self.ma_tran}: chi {sorted(self.bien_the_da_chay)} da chay — "
-            f"phep kiem chia se khong co y nghia neu khong du {n_bien_the} bien the")
-        mong = self.n_base_fit_moi * (n_bien_the - 1)
-        assert self.n_base_dung_lai == mong, (
-            f"{self.mo_hinh}/{self.ma_tran}: {self.n_base_fit_moi} lat fit moi nhung "
-            f"{self.n_base_dung_lai} lan dung lai (mong {mong}) — hai bien the KHONG dung "
-            f"chung fit, trai cam ket cua dang ky")
-        assert self.n_detector_fit_moi == self.n_base_fit_moi * self.n_seed
-        assert self.n_detector_fit_tiet_kiem == mong * self.n_seed
+        r = self.bo_dem()
+        r["n_bien_the_da_chay"] = len(self.bien_the_da_chay)
+        r["dang_thuc_so_hoc"] = (
+            self.n_goi_fit == self.n_base_fit_moi + self.n_base_dung_lai
+            and self.n_base_fit_moi == len(self._cache))
+        r["ty_le_dung_lai"] = (self.n_base_dung_lai / self.n_goi_fit
+                               if self.n_goi_fit else None)
+        # ⚠️ Neu >= 2 bien the cung di HET giao thuc ma khong lat nao dung lai thi chia se
+        #    da hong that. Con neu mot bien the thoat som thi ti le thap la BINH THUONG.
+        r["nghi_ngo_khong_chia_se"] = bool(
+            len(self.bien_the_da_chay) >= n_bien_the and self.n_base_dung_lai == 0
+            and self.n_goi_fit > 1)
+        return r
 
     def xoa_cache(self) -> None:
         """Goi SAU khi chay xong mot nhom — cache giu ca `Xf` nen khong duoc de tich."""
@@ -591,8 +607,22 @@ def cong_hop_le_ung_vien(u: UngVien, df_som: pd.DataFrame, df_muon: pd.DataFrame
     ra: dict = {"ma": u.ma, "n_probe": len(df_probe), "n_history": len(df_history)}
 
     # ── 4A: re — tai lap, khong suy bien, khong don canh bao ──────────────
-    d1 = u.tao_duong_ong(fit)(df_history, df_probe)
-    d2 = u.tao_duong_ong(fit)(df_history, df_probe)
+    # ⚠️ Mot so thuat toan KHONG THE tham gia giao thuc nay vi cau tao, khong vi diem:
+    #    LOF transductive chi cham duoc CHINH tap da fit, ma cong ① fit tren FIT roi cham
+    #    PROBE — hai tap ROI NHAU theo thiet ke. Truoc day no nem `AssertionError` va lam
+    #    SAP ca luot chay o ung vien thu ba; ca 53 ung vien sau do khong duoc do.
+    #    Ghi thanh mot dong TRUOT CO LY DO thi vua khong mat luot chay, vua khong am tham
+    #    bo bot ung vien khoi bang.
+    try:
+        d1 = u.tao_duong_ong(fit)(df_history, df_probe)
+        d2 = u.tao_duong_ong(fit)(df_history, df_probe)
+    except AssertionError as e:
+        ra.update({"qua_4A": False, "dat": False, "loai_cau_truc": True,
+                   "ly_do_loai": f"{type(e).__name__}: {str(e)[:200]}",
+                   "tai_lap": None, "co_nan": None, "khong_suy_bien": None,
+                   "khong_don_canh_bao": None, "top5_ty_le": None,
+                   "ty_le_phan_biet": None})
+        return ra
     ra["tai_lap"] = bool(np.array_equal(d1, d2))
     ra["co_nan"] = bool(~np.isfinite(d1).all())
     n_pb = int(np.unique(np.round(d1, 12)).size)
@@ -734,7 +764,7 @@ def chon_thanh_phan(diem: dict[str, np.ndarray], hat_giong: str, n_o: int,
 
 def tao_bo_cham_ensemble(cot_store: list[str], seeds=(1, 2, 3, 4, 5), epochs: int = 1000,
                          cach: str = "F1", chi_copula: bool = False,
-                         tra_thanh_phan: bool = False):
+                         tra_thanh_phan: bool = False, ma_tran_vae: str = "goc"):
     """Tra ve `tao_bo_cham(dev_fit) -> cham(dev_ap) -> phan vi ensemble`.
 
     ⚠️ ⚠️ CHU KY NAY LA MOT GUARDRAIL, khong phai tien nghi. Ham chi nhan duoc `dev_fit`,
@@ -752,20 +782,44 @@ def tao_bo_cham_ensemble(cot_store: list[str], seeds=(1, 2, 3, 4, 5), epochs: in
     from .models import tao
     from .preprocess import TienXuLy
 
+    # ⚠️ ⚠️ `ma_tran_vae` la BIEN DUY NHAT cua ablation P8-v2 (dang ky p8e §pham_vi).
+    #    `copula` LUON chay tren ma tran `goc`; chi VAE doi sang `rank`. Ly do co that:
+    #    `copula` Gauss = Phi^-1 cua THU HANG BIEN nen `rank(rank(x)) = rank(x)` — doi
+    #    ma tran cho no la mot phep KHONG LAM GI (Spearman 0,9946-0,9991, §7 muc 39).
+    #    Doi ca hai se lam ablation KHONG con mot bien.
+    assert ma_tran_vae in ("goc", "rank"), ma_tran_vae
+    from .models.co_ban import MaTranThuHang
+
     def _tao(dev_fit: pd.DataFrame):
         assert set(pd.unique(dev_fit["tap"])) <= {"dev"}, "chi duoc fit tren development"
         s = TienXuLy.fit(dev_fit, cot_store)
-        X = s.ap_dung(dev_fit).to_numpy(np.float64)
+        Xdf = s.ap_dung(dev_fit)
+        X = Xdf.to_numpy(np.float64)
         mc = tao("copula").fit(X)
         moc_c = mc.diem(X)
+        # ⚠️ `MaTranThuHang` la mot dataclass CO `fit` — no HOC phan phoi tham chieu tu du
+        #    lieu. Fit no o day nghia la fit tren CHINH lat FIT cua fold/horizon nay, dung
+        #    quy tac R3. Fit mot lan tren toan dev roi cat ra la de mo hinh nhin tuong lai.
+        R = MaTranThuHang.fit(Xdf) if ma_tran_vae == "rank" else None
+        Xv = R.ap_dung(Xdf).to_numpy(np.float64) if R is not None else X
         mv, moc_v = {}, {}
         if not chi_copula:
-            for sd in seeds:
+            # ⚠️ ⚠️ IN TIEN DO TUNG SEED. `m.ghi_log = False` tat log cua VAE (dung — log
+            #    epoch cua 25 lan fit thi khong doc duoc gi), nhung khi do CA HAM im lang
+            #    ~18 phut moi fold. Mot vong 90 phut chi in 5 dong thi khong phan biet duoc
+            #    "dang chay" voi "treo", va nguoi chay se giet no vi tuong hong — chinh
+            #    dieu `oof_ensemble` da ghi chu va van xay ra o tang nay.
+            t_s = time.time()
+            for i, sd in enumerate(seeds, 1):
                 m = tao("vae", epochs=epochs, seed=sd)
                 m.ghi_log = False
-                m.fit(X, user=dev_fit["user"].to_numpy())     # validation ⊂ FIT
+                m.fit(Xv, user=dev_fit["user"].to_numpy())    # validation ⊂ FIT
                 mv[sd] = m
-                moc_v[sd] = m.diem(X)
+                moc_v[sd] = m.diem(Xv)
+                tb = (time.time() - t_s) / i
+                print(f"           seed {i}/{len(seeds)} xong  ({tb / 60:.1f} phut/seed"
+                      + (f"  ·  con ~{tb * (len(seeds) - i) / 60:.0f} phut)"
+                         if i < len(seeds) else ")"), flush=True)
 
         def cham(dev_ap: pd.DataFrame):
             """⚠️ `tra_thanh_phan=True` tra ve CA copula/vae/F1 tren CUNG mot lat.
@@ -775,11 +829,14 @@ def tao_bo_cham_ensemble(cot_store: list[str], seeds=(1, 2, 3, 4, 5), epochs: in
             dung thi copula phai duoc cham tren CHINH fold do — nen `cham` phai tra ve
             thanh phan chu khong chi diem da gop.
             """
-            Xa = s.ap_dung(dev_ap).to_numpy(np.float64)
+            Xadf = s.ap_dung(dev_ap)
+            Xa = Xadf.to_numpy(np.float64)
             pv = {"copula": thu_hang_giua(mc.diem(Xa), moc=moc_c)}
             if mv:
+                # ⚠️ Ap DUNG ban `R` da fit tren FIT — khong fit lai tren `dev_ap`.
+                Xav = R.ap_dung(Xadf).to_numpy(np.float64) if R is not None else Xa
                 pv["vae"] = np.mean(
-                    [thu_hang_giua(mv[sd].diem(Xa), moc=moc_v[sd]) for sd in seeds], axis=0)
+                    [thu_hang_giua(mv[sd].diem(Xav), moc=moc_v[sd]) for sd in seeds], axis=0)
             f = gop(pv, cach)
             return ({**pv, "F1": f} if tra_thanh_phan else f)
 
@@ -789,6 +846,38 @@ def tao_bo_cham_ensemble(cot_store: list[str], seeds=(1, 2, 3, 4, 5), epochs: in
 
 
 # ------------------------------------------------- 4. hang doi duoi TRAN NGAY
+
+
+def chon_top_n_ngay(day: np.ndarray, diem: np.ndarray, n: int) -> np.ndarray:
+    """★ CHINH SACH VAN HANH: moi NGAY LICH lay `n` o diem cao nhat. Tra ve chi so goc.
+
+    ⚠️ ⚠️ QUY TAC PHA HOA LA MOT PHAN CUA CHINH SACH, KHONG PHAI CHI TIET CAI DAT.
+    `kind="stable"` -> dong diem thi GIU THU TU DONG cua risk set. Do la quy tac ma
+    cau hinh **A** da duoc do tren development (`tang12_max.json`), nen doi no — vi du
+    sang "user tang dan theo chu cai" — se lam chinh sach mang sang P9 **khong con la**
+    chinh sach da thang. Muon doi thi phai chay lai A, B, bootstrap va toan bo so P8-v2.
+    ⇒ **KHONG DOI.** Thu tu dong duoc khoa bang `hash_hang` trong `dang_ky_p9.json`, va
+      hai loader (`nap` / `nap_khong_nhan`) da duoc kiem la cho CUNG thu tu.
+
+    ⚠️ Ham nay tung bi CHEP O BA NOI (`tang12_max.py` · `p8v2_B.py` · `bootstrap_10k.py`),
+    trong do mot ban dung pandas con hai ban dung `argsort`. Da kiem ba ban tuong duong
+    tren du lieu that VA tren diem tho dong hang hang loat, roi gom ve day. Hai ban cua
+    mot giao thuc la cach chac chan de chung lech nhau — §7 da ghi loi do nhieu lan.
+    """
+    t = pd.DataFrame({"_i": np.arange(len(diem)), "d": day, "s": diem})
+    return np.sort(t.sort_values(["d", "s"], ascending=[True, False], kind="stable")
+                   .groupby("d", sort=False).head(n)["_i"].to_numpy())
+
+
+def tran_ngay_cho_tap(df: pd.DataFrame, B: int) -> int:
+    """`N` cua top-N/ngay cho MOT tap bat ky, suy tu ngan sach tren MOT O.
+
+    ⚠️ ⚠️ KHONG suy theo SO USER. `5 * n_user/1000` tinh co ra dung so cho dev (3) va
+    test (2), nhung do la MAY: risk set loai burn-in va ngay khong lam viec **khac nhau
+    theo tung user**, nen khong phai moi user gop mot o moi ngay. Cong thuc dung la
+    ti le tren MOT O nhan so O MOI NGAY cua chinh tap do.
+    """
+    return max(1, int(round(_ty_le_ngan_sach(B) * len(df) / df["day"].nunique())))
 
 
 def hang_doi_theo_ngay(df: pd.DataFrame, s_tuc_thoi: np.ndarray, s_tich_luy: np.ndarray,

@@ -473,13 +473,56 @@ def _checks_store(S: dict) -> list[tuple[str, str]]:
     return c
 
 
+def _checks_p8_doi_voi_dac_trung(E: dict) -> list[tuple[str, str]]:
+    """§13.6 — phan hoi nguoc tu P8 GD3 ve THIET KE dac trung.
+
+    ⚠️ Ba mo hinh o §13.6 chay tren DUNG cung 42 cot g3+g5, nen dieu duy nhat khac nhau la
+    MO HINH. So `lift_role` cua chung la luan cu trung tam cua muc do — go tay mot con so o
+    day la lam hong chinh phat hien.
+    """
+    pc = E.get("phan_chung") or {}
+    m = (pc.get("oof_ensemble") or {}).get("metric") or {}
+    c: list[tuple[str, str]] = []
+    for ten, r in m.items():
+        c += [(f"FP §13.6 p@k [{ten}]", pct(r["p_at_k"], 2)),
+              (f"FP §13.6 onset [{ten}]", f"{r['onset_n']}/{r['onset_k']}"),
+              (f"FP §13.6 lift role [{ten}]", so(r["lift_role"], 2)),
+              (f"FP §13.6 top5 [{ten}]", pct(r["top5_ty_le"], 2))]
+    if {"vae", "copula"} <= set(m) and m["copula"]["lift_role"]:
+        c.append(("FP §13.6 ti so lift vae/copula",
+                  so(m["vae"]["lift_role"] / m["copula"]["lift_role"], 1)))
+    tt = pc.get("tap_trung") or {}
+    if tt:
+        c += [("FP §13.6 role n canh bao", str(tt["role_tap_trung_nhat_n"])),
+              ("FP §13.6 role ten", str(tt["role_tap_trung_nhat"]))]
+    xn = pc.get("xao_ngay") or {}
+    if xn:
+        c.append(("FP §13.6 tin hieu khong persona", pct(xn["ty_le_tin_hieu_ngay"], 2)))
+    return c
+
+
 def checks_feature(D: dict, B: dict, W: dict, A: dict | None = None,
-                   S: dict | None = None) -> list[tuple[str, str]]:
-    """D=feature_design  B=step4_baseline  W=weakness  A=audit_r2  S=store_summary (§13.4)."""
+                   S: dict | None = None, E: dict | None = None,
+                   P8D: dict | None = None) -> list[tuple[str, str]]:
+    """D=feature_design B=step4_baseline W=weakness A=audit_r2 S=store_summary
+    E=ensemble P8D=dang_ky_p8d.
+
+    ⚠️ Ten tham so phai KHOP THU TU cua danh sach JSON o `KIEM` — chung duoc truyen theo
+    VI TRI. Doi ten `D` thanh mot nghia khac se lam ca than ham doc nham nguon, va khong
+    gi bao vi kieu du lieu deu la `dict`.
+    """
     c: list[tuple[str, str]] = []
 
     if S:
         c += _checks_store(S)
+    if E:
+        c += _checks_p8_doi_voi_dac_trung(E)
+    if P8D:
+        # §13.6 cap nhat: chieu THU BA — cach bien doi diem (P8 GD4, KHONG nhan)
+        mh = P8D["can_cu"]["mau_hinh_he_thong"]
+        for ten in ("khoi_phat", "tho"):
+            c += [(f"FP §13.6 trung vi top5 [{ten}]", so(mh[ten]["trung_vi_top5"], 4)),
+                  (f"FP §13.6 qua [{ten}]", f"{mh[ten]['qua'][0]}/{mh[ten]['qua'][1]}")]
 
     if A:
         c += [("R2 so cot quet", str(A["n_cot_da_quet"])),
@@ -691,8 +734,52 @@ def checks_problem(P: dict, W: dict) -> list[tuple[str, str]]:
     return c
 
 
-def checks_model(M: dict) -> list[tuple[str, str]]:
-    """§P7 — canh so trong MODEL-PLAN.md voi `models/ket_qua/model_summary.json`.
+def _checks_p8_doi_voi_mo_hinh(E: dict) -> list[tuple[str, str]]:
+    """§6.11 — GD3 doi voi TANG MO HINH: §6.8 noi "ensemble dang lam", ngoai mau thi khong.
+
+    ⚠️ Con so trung tam la KHOANG CACH in-sample ↔ OOF cua TUNG mo hinh: chung lech len
+    KHONG BANG NHAU, nen hieu cua hai so in-sample (`+5,85` cua §6.8) la mot dai luong
+    khong co nghia. Do la luan cu cua muc, nen no phai duoc sinh chu khong go tay.
+    """
+    pc = E.get("phan_chung") or {}
+    m = (pc.get("oof_ensemble") or {}).get("metric") or {}
+    ins = pc.get("in_sample") or {}
+    kc = pc.get("khoang_cach_is_oof") or {}
+    c: list[tuple[str, str]] = []
+    for ten, r in m.items():
+        c += [(f"MP §6.11 oof p@k [{ten}]", pct(r["p_at_k"], 2)),
+              (f"MP §6.11 oof onset [{ten}]", f"{r['onset_n']}/{r['onset_k']}"),
+              (f"MP §6.11 oof lift [{ten}]", so(r["lift_role"], 2)),
+              (f"MP §6.11 oof top5 [{ten}]", pct(r["top5_ty_le"], 2))]
+        if ten in ins:
+            c.append((f"MP §6.11 in-sample p@k [{ten}]", pct(ins[ten]["p_at_k"], 2)))
+    for ten, r in kc.items():
+        c.append((f"MP §6.11 khoang cach [{ten}]",
+                  f"{r['p_at_k'] * 100:+.2f}".replace(".", ",")))
+    for ten, r in (pc.get("delta") or {}).items():
+        c.append((f"MP §6.11 delta p@k [{ten}]",
+                  f"{r['p_at_k'] * 100:+.2f}".replace(".", ",")))
+    return c
+
+
+def _checks_p8d_hat_giong(D: dict) -> list[tuple[str, str]]:
+    """§6.12 — cau hinh da chot truot cong ① khong-nhan. So lay tu `dang_ky_p8d.json`."""
+    cc = D["can_cu"]
+    t, nk, mh = cc["hat_giong_cu_truot"], cc["nguong_khong_sai_hieu_chuan"], cc["mau_hinh_he_thong"]
+    c = [("MP §6.12 hat giong cu top5", so(t["gia_tri"], 4)),
+         ("MP §6.12 nguong top5", so(t["nguong"], 4)),
+         ("MP §6.12 phan biet", so(t["ty_le_phan_biet"], 4)),
+         ("MP §6.12 trung vi", so(nk["trung_vi"], 4)),
+         ("MP §6.12 xep thu", f"{nk['hat_giong_cu_xep_thu'][0]}/{nk['hat_giong_cu_xep_thu'][1]}"),
+         ("MP §6.12 n qua", f"{nk['n_qua_tren_tong'][0]}/{nk['n_qua_tren_tong'][1]}")]
+    for ten in ("khoi_phat", "tho"):
+        c += [(f"MP §6.12 trung vi [{ten}]", so(mh[ten]["trung_vi_top5"], 4)),
+              (f"MP §6.12 qua [{ten}]", f"{mh[ten]['qua'][0]}/{mh[ten]['qua'][1]}")]
+    return c
+
+
+def checks_model(M: dict, E: dict | None = None, D: dict | None = None) -> list[tuple[str, str]]:
+    """§P7 — canh so trong MODEL-PLAN.md voi `model_summary.json` (+ `ensemble.json` §6.11).
 
     ⚠️ CHI canh cau hinh CHINH (contamination 1, nhanh `day_du`, diem `tho`, ma tran `goc`)
     va vai o `rank` duoc trich dan dich danh. Ly do: luoi P7b van dang chay nen cac dong
@@ -700,6 +787,10 @@ def checks_model(M: dict) -> list[tuple[str, str]]:
     cap nhat, tuc bien mot cong dung thanh mot canh bao gia.
     """
     c: list[tuple[str, str]] = []
+    if E:
+        c += _checks_p8_doi_voi_mo_hinh(E)
+    if D:
+        c += _checks_p8d_hat_giong(D)
     m = M["moc"]
     c += [("MP k dev", vn(m["k_dev"])),
           ("MP nguong dev", pct(m["nguong_dev"], 2)),
@@ -861,12 +952,22 @@ def checks_model(M: dict) -> list[tuple[str, str]]:
     return c
 
 
-def checks_ensemble(E: dict) -> list[tuple[str, str]]:
+def checks_ensemble(E: dict, DB: dict | None = None,
+                    TR: dict | None = None) -> list[tuple[str, str]]:
     """§P8 — canh so trong ENSEMBLE-PLAN.md voi `models/ket_qua/ensemble.json`.
 
     ⚠️ CHI canh khoa DA CO. P8 chay theo tung phep (`--phep chinh` / `rui_ro` / `backtest`)
     nen giua chung JSON thieu khoa la binh thuong — canh khoa chua chay se bien mot cong
     dung thanh mot canh bao gia, dung loi ma `checks_model` da ghi chu tu P7b.
+
+    ⚠️ `TR` = `truc_rank.json` — nguon THU BA, them 2026-08-12. §7 muc 39 go tay dai
+    Spearman va ti le trung top-k cua `copula/goc` vs `copula/rank`; day la CAN CU de bac
+    cach doc *"truc rank la thu duy nhat mua duoc gi"*, nen no phai bi canh.
+
+    ⚠️ `DB` = `dinh_bang.json` — nguon THU HAI, them 2026-08-12. §7 muc 34-38 gõ tay mot
+    loat so LAY TU nguon do (duong `p@k`, cong AND, lift theo role). Khong noi vao day thi
+    chung nam NGOAI cong — dung lop loi da khien toan bo phan buoc 6 cua `REPORT.md` lech
+    that hoi 2026-08-06.
     """
     c: list[tuple[str, str]] = []
     ch = E.get("chinh") or {}
@@ -905,6 +1006,41 @@ def checks_ensemble(E: dict) -> list[tuple[str, str]]:
         c += [("EP xao ngay that", pct(xn["precision_that"], 2)),
               ("EP xao ngay xao", pct(xn["precision_xao_tb"], 2)),
               ("EP xao ngay tin hieu", pct(xn["ty_le_tin_hieu_ngay"], 2))]
+    # ② canh bao theo khoang cach toi ngay tan cong
+    kk = pc.get("khoang_cach") or {}
+    for r in kk.get("theo_khoang") or []:
+        c += [(f"EP kc ty le [{r['khoang']}]", pct(r["ty_le_canh_bao"], 2)),
+              (f"EP kc n canh bao [{r['khoang']}]", str(r["n_canh_bao"])),
+              (f"EP kc insider [{r['khoang']}]",
+               f"{r['n_insider_tao_ra']}/{r['n_insider_trong_khoang']}")]
+    tk = kk.get("theo_khoang") or []
+    if len(tk) >= 2:
+        gan = tk[0]["ty_le_canh_bao"]
+        xa = [r for r in tk if r["khoang"] == ">60"]
+        if xa and xa[0]["ty_le_canh_bao"]:
+            # ⚠️ Ti so "gan/xa" duoc VIET trong tai lieu nen phai duoc SINH, khong go tay.
+            c.append(("EP kc ti so gan/xa", so(gan / xa[0]["ty_le_canh_bao"], 1)))
+    # ⑤ tap trung canh bao
+    tt = pc.get("tap_trung") or {}
+    if tt:
+        c += [("EP tt n user bi cham", str(tt["n_user_bi_cham"])),
+              ("EP tt ty le user", pct(tt["ty_le_user_bi_cham"], 2)),
+              ("EP tt max mot user", str(tt["canh_bao_nhieu_nhat_mot_user"])),
+              ("EP tt top5 n", str(tt["top5_user_chiem"])),
+              ("EP tt top5 ty le", pct(tt["top5_user_chiem_ty_le"], 2)),
+              ("EP tt role n", str(tt["role_tap_trung_nhat_n"])),
+              ("EP tt role lift", so(tt["role_tap_trung_nhat_lift"], 2))]
+    # tai van hanh CHAN DOAN (khong phai tai that)
+    cd = pc.get("tai_van_hanh_OOF_toan_cuc_chan_doan") or {}
+    if cd:
+        a_ = cd["alert_moi_ngay"]
+        c += [("EP cd tb alert/ngay", so(a_["trung_binh"], 1)),
+              ("EP cd p99", f"{a_['p99']:.0f}"), ("EP cd max", str(a_["max"])),
+              ("EP cd ngay khong alert", str(cd["n_ngay_khong_alert"]))]
+        for r in cd.get("duong_cong_ngan_sach") or []:
+            c += [(f"EP cd p@k [B={r['alert_moi_ngay']}]", pct(r["precision"], 2)),
+                  (f"EP cd recall ngay [B={r['alert_moi_ngay']}]", pct(r["recall_ngay"], 2))]
+
     kc = pc.get("khoang_cach_is_oof") or {}
     for ten, r in kc.items():
         # ⚠️ Khoang cach in-sample ↔ OOF viet co DAU trong tai lieu (`+0,98`) vi dau la
@@ -913,6 +1049,42 @@ def checks_ensemble(E: dict) -> list[tuple[str, str]]:
     dl = pc.get("delta") or {}
     for ten, r in dl.items():
         c.append((f"EP delta p@k [{ten}]", f"{r['p_at_k'] * 100:+.2f}".replace(".", ",")))
+
+    # ── GD4: sang doi tac khong nhan (§6.12) ────────────────────────────
+    td = E.get("tham_do") or {}
+    if td.get("n_qua_cong_1") is not None:
+        c += [("EP gd4 qua cong", str(td["n_qua_cong_1"])),
+              ("EP gd4 loai cau truc", str(td["n_loai_cau_truc"]))]
+        gg = td.get("greedy") or {}
+        for ten in ("X1", "X2"):
+            if gg.get(ten):
+                r = (td["ung_vien"][gg[ten]] or {}).get("cong_1") or {}
+                c += [(f"EP gd4 {ten} rho", so(r["spearman_bootstrap"], 4)),
+                      (f"EP gd4 {ten} jaccard", so(r["jaccard_thoi_gian"], 4)),
+                      (f"EP gd4 {ten} top5", so(r["top5_ty_le"], 4))]
+
+    # ── GD5: thu cheo co nhan, OOF (§6.13) ──────────────────────────────
+    cm = E.get("cheo_ma_tran") or {}
+    for ten, r in (cm.get("bang") or {}).items():
+        c += [(f"EP gd5 p@k [{ten}]", pct(r["p_at_k"], 2)),
+              (f"EP gd5 onset [{ten}]", f"{r['onset_n']}/{r['onset_k']}"),
+              (f"EP gd5 incident [{ten}]", f"{r['incident'][0]}/{r['incident'][1]}"),
+              (f"EP gd5 macro [{ten}]", pct(r["macro_recall"], 2)),
+              (f"EP gd5 top5 [{ten}]", pct(r["top5_ty_le"], 2)),
+              (f"EP gd5 lift [{ten}]", so(r["lift_role"], 2))]
+    cl = cm.get("chenh_lech_cap") or {}
+    if cl:
+        c += [("EP gd5 chenh lech", so(cl["quan_sat"] * 100, 3)),
+              ("EP gd5 ci lo", so(cl["ci95"][0] * 100, 3)),
+              ("EP gd5 ci hi", so(cl["ci95"][1] * 100, 3))]
+    for ten, r in (cm.get("ablation") or {}).items():
+        c += [(f"EP gd5 abl p@k [{ten}]", pct(r["p_at_k"], 2)),
+              (f"EP gd5 abl onset [{ten}]", f"{r['onset_n']}/{r['onset_k']}"),
+              (f"EP gd5 abl lift [{ten}]", so(r["lift_role"], 2))]
+        dl = r.get("delta_so_voi_dong_tren")
+        if dl:
+            c.append((f"EP gd5 abl delta [{ten}]",
+                      f"{dl['p_at_k'] * 100:+.2f}".replace(".", ",")))
 
     rr = E.get("rui_ro") or {}
     if "tran_ngay" in rr:                     # schema luot 2 tro di
@@ -933,7 +1105,123 @@ def checks_ensemble(E: dict) -> list[tuple[str, str]]:
     for h in bt.get("horizon", []):
         for ten, x in h["co_che"].items():
             c.append((f"EP bt [{h['moc']}/{ten}] do troi", so(x["do_troi"], 2)))
+
+    # ── §7 muc 34-38: so lay tu `dinh_bang.json` (chan doan duong `p@k`) ────────
+    if DB:
+        od = DB["on_dinh_dau"]
+        for ten, kh in (("F1", "F1_tru_copula"), ("vae", "vae_tru_copula")):
+            c += [(f"EP db doi dau [{ten}]", str(od[kh]["n_doi_dau"])),
+                  (f"EP db bang chung [{ten}]",
+                   f"{od[kh]['n_k_co_bang_chung']}/{od[kh]['n_k']}")]
+        # hai moc `k` duoc trich dich danh trong muc 34
+        for k in ("25", "581"):
+            x = DB["bootstrap_cap"][k]["F1"]["chenh_p_at_k"] * 100
+            c.append((f"EP db chenh F1 [k={k}]", so(abs(x), 2)))
+        # ⚠️ Bo hai phep canh `chong_lan_top_k` (282 / 90): §7 muc 35 da duoc viet lai theo
+        #    khung BON LAN, khong con phat bieu bang hai con so do. Chung van nam trong JSON
+        #    de truy xuat. Canh cai tai lieu THAT SU noi, khong canh cai da het duoc dung.
+        tt = DB.get("toan_tu") or {}
+        for ten in ("mean_percentile", "min_percentile", "max_percentile"):
+            m = (tt.get("muc") or {}).get(ten)
+            if not m:
+                continue
+            c.append((f"EP db excess [{ten}]", so(m["persona_excess"]["excess_modal"], 2)))
+            bl = m.get("bon_lan") or {}
+            kb = bl.get("khong_ben_nao")
+            if kb:
+                c.append((f"EP db lan4 alert [{ten}]", str(kb["alert"])))
+                if kb["precision"] is not None:
+                    c.append((f"EP db lan4 prec [{ten}]", pct(kb["precision"], 1)))
+        ct = (DB.get("contamination") or {}).get("toan_dev")
+        if ct:
+            c += [("EP db contam thuc the", pct(ct["1_thuc_the"], 2)),
+                  ("EP db contam nhan ngay", pct(ct["2_nhan_ngay"], 3)),
+                  ("EP db contam o insider", pct(ct["3_o_thuoc_insider"], 2))]
+        # muc 38: lift theo role o k=100 — bang chung `ITAdmin`
+        for t in ("copula", "vae"):
+            d = DB["duong"]["100"][t]
+            c += [(f"EP db lift k100 [{t}]", so(d["lift_role"], 2)),
+                  (f"EP db role k100 [{t}]", d["role_tap_trung_nhat"])]
+
+    # ── §7 muc 39: `copula/rank` ≡ `copula/goc` ────────────────────────────────
+    if TR:
+        rho = [r["spearman"] for r in TR["copula"].values()]
+        tl = [r["top_k_trung_ty_le"] for r in TR["copula"].values()]
+        # ⚠️ Canh DAI (min/max), vi tai lieu viet "0,9946-0,9991" chu khong liet ke 4 so.
+        c += [("EP tr copula rho min", so(min(rho), 4)),
+              ("EP tr copula rho max", so(max(rho), 4)),
+              ("EP tr copula trung min", pct(min(tl), 1)),
+              ("EP tr copula trung max", pct(max(tl), 1))]
     return c
+
+
+# ══════════════════════════════════════════════════════════════════════════════════
+# P9 + artefact A  ->  BAO-CAO-PHASE2.md, P9.md, P9-ERROR-ANALYSIS.md, BAN-GIAO.md
+#
+# ⚠️ ⚠️ VI SAO THEM CONG NAY. `report/BAO-CAO-PHASE2.md` la tai lieu TRINH MENTOR va no
+#    KHONG nam trong cong cho toi 2026-08-14 — dung lo hong da bit cho `REPORT.md` hoi
+#    06/08, khi toan bo phan buoc 6 nam ngoai cong VA DA LECH THAT.
+#
+# ⚠️ Cac tep `P9*.md` / `BAN-GIAO.md` duoc SINH TU JSON, nen cong nay khong bat duoc "go
+#    tay" o do. Thu no bat la **tai lieu CU** — bo sinh doi ma tai lieu chua chay lai. Do
+#    la mot che do hong that va da xay ra trong du an.
+def checks_p9(P9, EA, NT, CV, G0):
+    c, m = P9["muc"]["copula"], P9["muc"]["max_percentile"]
+    b = P9["bootstrap"]["max_percentile"]
+    tq, c3 = EA["tong_quan"], EA["cau_3_doi_lay_gi"]
+    bl, g = EA["bon_lan"], EA["cau_1_giai_doan_kb2"]["phan_bo_ba_phan"]
+    ck = [
+        ("P9 co mau n_o", vn(P9["co_mau_test"]["n_o"])),
+        ("P9 co mau n_user", str(P9["co_mau_test"]["n_user"])),
+        ("P9 co mau n_o_duong", str(P9["co_mau_test"]["n_o_duong"])),
+        ("P9 copula precision", pct(c["precision"], 2)),
+        ("P9 A precision", pct(m["precision"], 2)),
+        ("P9 copula macro", pct(c["macro_recall"], 2)),
+        ("P9 A macro", pct(m["macro_recall"], 2)),
+        ("P9 n_canh_bao", vn(c["n_canh_bao"])),
+        ("P9 bootstrap chenh", so(b["quan_sat"] * 100)),
+        ("P9 bootstrap ci lo", so(b["ci95"][0] * 100)),
+        ("P9 bootstrap ci hi", so(b["ci95"][1] * 100)),
+        # ── error analysis (development)
+        ("EA n_alert", vn(tq["n_alert"])),
+        ("EA tp_copula", str(tq["tp_copula"])),
+        ("EA tp_max", str(tq["tp_max"])),
+        ("EA tp_them", str(tq["tp_them"])),
+        ("EA tp_mat", str(tq["tp_mat"])),
+        ("EA fp_bi_loai", str(c3["fp_bi_loai"])),
+        ("EA fp_moi_them", str(c3["fp_moi_them"])),
+        ("EA giai doan dau", str(g["dau_0_33"])),
+        ("EA giai doan giua", str(g["giua_33_67"])),
+        ("EA giai doan cuoi", str(g["cuoi_67_100"])),
+        ("EA lan vae precision", pct(bl["challenger_only"]["precision"], 2)),
+        ("EA lan ca hai precision", pct(bl["ca_hai"]["precision"], 2)),
+        ("EA kb2 them", str(EA["phan_ra"]["tp_them_theo_kich_ban"].get("2", 0))),
+        # ── nghiem thu artefact
+        ("NT n_alert bundle", vn(NT["danh_sach_alert"]["n_bundle"])),
+        # ── CPU vs CUDA (con so PHAI co trong README bundle va bao cao)
+        ("CV chong lan", pct(CV["chong_lan"], 2)),
+        ("CV chi cuda", str(CV["chi_cuda"])),
+        ("CV n_alert cuda", vn(CV["n_alert_cuda"])),
+        # ── cong G0
+        # ⚠️ Canh SO TRAN, khong canh dau `%` — tai lieu viet no trong mot DAI
+        #    ("98,70-99,10%"), nen ep dau % vao se bao thieu mot gia tri DUNG.
+        ("G0 alert chong lan", so(G0["phep"]["1_goi_lai_lan_2"]["alert_chong_lan"] * 100)),
+    ]
+    return ck
+
+
+
+
+def checks_p9_ea(P9, EA, NT, CV, G0):
+    """`P9-ERROR-ANALYSIS.md`: cac dai luong P9 + EA. KHONG co so CPU/CUDA va G0."""
+    bo = ("CV ", "G0 ", "NT ")
+    return [(l, v) for l, v in checks_p9(P9, EA, NT, CV, G0) if not l.startswith(bo)]
+
+
+def checks_ban_giao(P9, EA, NT, CV, G0):
+    """`BAN-GIAO.md`: so P9 + nghiem thu + CPU/CUDA + G0. KHONG co bang bon lan cua EA."""
+    bo = ("EA lan", "EA fp_", "EA giai doan", "EA tp_", "EA n_alert")
+    return [(l, v) for l, v in checks_p9(P9, EA, NT, CV, G0) if not l.startswith(bo)]
 
 
 CAP = [
@@ -951,18 +1239,53 @@ CAP = [
                           ROOT / "phase2-ueba" / "models" / "ket_qua" / "model_summary.json",
                           ROOT / "phase2-ueba" / "models" / "ket_qua" / "kiem_chung.json",
                           ], checks_report),
+    # ⚠️ `ensemble.json` la nguon THU SAU cua FEATURE-PLAN — §13.6 la phan hoi nguoc tu P8
+    #    ve THIET KE DAC TRUNG, nen so cua no phai duoc canh o day chu khong chi o
+    #    ENSEMBLE-PLAN. Cung ly do da nen `REPORT.md` vao cong hoi 2026-08-06.
     (DOCS / "FEATURE-PLAN.md", [HERE / "feature_design.json",
                                 HERE / "step4_baseline.json",
                                 HERE / "weakness_summary.json",
                                 ROOT / "phase2-ueba" / "features" / "audit_r2.json",
-                                ROOT / "phase2-ueba" / "features" / "store_summary.json"],
+                                ROOT / "phase2-ueba" / "features" / "store_summary.json",
+                                ROOT / "phase2-ueba" / "models" / "ket_qua" / "ensemble.json",
+                                ROOT / "phase2-ueba" / "models" / "ket_qua" / "dang_ky_p8d.json"],
      checks_feature),
     (DOCS / "PROBLEM-DEFINITION.md", [HERE / "problem_def.json",
                                       HERE / "weakness_summary.json"], checks_problem),
+    # ⚠️ `ensemble.json` la nguon THU HAI cua MODEL-PLAN — §6.11 la ket qua P8 doi voi
+    #    TANG MO HINH (no bac mot phan §6.8), nen so cua no phai bi canh o day.
     (DOCS / "MODEL-PLAN.md", [ROOT / "phase2-ueba" / "models" / "ket_qua"
-                              / "model_summary.json"], checks_model),
+                              / "model_summary.json",
+                              ROOT / "phase2-ueba" / "models" / "ket_qua" / "ensemble.json",
+                              ROOT / "phase2-ueba" / "models" / "ket_qua" / "dang_ky_p8d.json"],
+     checks_model),
     (DOCS / "ENSEMBLE-PLAN.md", [ROOT / "phase2-ueba" / "models" / "ket_qua"
-                                 / "ensemble.json"], checks_ensemble),
+                                 / "ensemble.json",
+                                 ROOT / "phase2-ueba" / "models" / "ket_qua"
+                                 / "dinh_bang.json",
+                                 ROOT / "phase2-ueba" / "models" / "ket_qua"
+                                 / "truc_rank.json"], checks_ensemble),
+    # ⚠️ THEM 2026-08-14. `BAO-CAO-PHASE2.md` la tai lieu trinh mentor va truoc do nam
+    #    NGOAI cong — dung lo hong da bit cho `REPORT.md`. Ba tep con lai duoc sinh tu
+    #    JSON; cong o day bat truong hop tai lieu CU (bo sinh doi, chua chay lai).
+    (ROOT / "phase2-ueba" / "report" / "BAO-CAO-PHASE2.md",
+     [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_p9),
+    (DOCS / "P9-ERROR-ANALYSIS.md",
+     [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_p9_ea),
+    (DOCS / "BAN-GIAO.md",
+     [ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "p9_error_analysis.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "nghiem_thu_A.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "cpu_vs_cuda.json",
+      ROOT / "phase2-ueba" / "models" / "ket_qua" / "g0_vae.json"], checks_ban_giao),
 ]
 
 

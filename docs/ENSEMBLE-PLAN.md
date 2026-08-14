@@ -1,16 +1,31 @@
 # ENSEMBLE-PLAN — Tầng gộp + risk score (bước 7, P8)
 
-> **Trạng thái:** 🔨 **CHƯA XONG.** Các thí nghiệm **đã đăng ký** thì đã chạy (P8a · P8c · P8d, và
-> **nhánh xác nhận** của P8b), nhưng **nhánh thăm dò của P8b chưa được viết** (`--phep tham_do` không tồn
-> tại trong CLI) và **mục tiêu của bước 7 CHƯA ĐẠT** — xem §6.7. Cập nhật **2026-08-06**.
+> **Trạng thái:** ✅ **ĐÃ CHẠY HẾT** — P8a · P8c · P8d · **GĐ3** · **GĐ4** · **GĐ5** *(2026-08-11)*.
+> 🔴 **Kết luận của bước 7 là một KẾT QUẢ ÂM, và nó được đóng theo đúng quy tắc đã đăng ký trước**:
+> `copula + X1` trượt **5/7** guardrail, `p@k` **−14,07** điểm với CI95 **[−19,107 … −8,156]** nằm
+> **trọn dưới 0** ⇒ `neu_khong_vuot` ⇒ **giữ `copula` đơn + top-N/ngày, sang P9**. Xem §6.13.
+>
+> ⚠️ *"Chạy hết thí nghiệm đã đăng ký"* **≠** *"đạt mục tiêu"*. Mục tiêu *"kết hợp nhiều thuật toán
+> để phát hiện cao nhất"* **KHÔNG đạt** — và đó là một kết quả có giá trị vì nó **có kiểm định**,
+> không phải một chỗ bỏ dở.
 >
 > ⚠️ *"Đã chạy hết thí nghiệm đã đăng ký"* **≠** *"bước 7 xong"*. Bản trước của dòng này gộp hai thứ đó
-> làm một và dán nhãn ✅ — sai.
+> làm một và dán nhãn ✅ — sai. Bản sau lại nói *"`--phep tham_do` không tồn tại"* sau khi nó đã được viết
+> — cũng sai, theo chiều ngược lại. Trạng thái phải phân biệt **ba** mức: chưa viết · đã viết chưa chạy ·
+> đã chạy.
 >
-> **Ba kết luận đã có:** ① ensemble **đạt** quy tắc đăng ký nhưng **không** chứng minh được là hơn `copula` đơn
-> (CI của chênh lệch chứa 0) · ② tầng risk score **giảm FP thật**: **+3,01** điểm precision ở cùng ngân
-> sách, đổi lấy **4** ngày khởi phát · ③ cơ chế phát cảnh báo nên là **top-N mỗi ngày** — cùng lift với
-> ngưỡng nhưng tải bị chặn theo cấu tạo, còn **cooldown xoá TP tỉ lệ ~5:1**.
+> **Năm kết luận đã có:**
+> ① ensemble **đạt** quy tắc đăng ký nhưng **không** chứng minh được là hơn `copula` đơn — CI của chênh
+> lệch `[−1,31 … +2,39]` chứa 0 ·
+> ② tầng risk score **giảm FP thật**: **+3,01** điểm precision ở cùng ngân sách, đổi lấy **4** ngày khởi phát ·
+> ③ cơ chế phát cảnh báo nên là **top-N mỗi ngày** — cùng lift với ngưỡng nhưng tải bị chặn theo cấu tạo,
+> còn **cooldown xoá TP tỉ lệ ~5:1** ·
+> ④ 🆕 **ensemble TỔNG QUÁT** — khoảng cách in-sample ↔ OOF chỉ **+0,98** điểm; kịch bản xấu nhất đã không
+> xảy ra, và tín hiệu là thật (**78,44%** không giải thích được bằng persona, cảnh báo dồn **11,3×** về
+> 14 ngày trước tấn công) ·
+> ⑤ 🔴 🆕 **nhưng nó TRƯỢT 2/7 guardrail về TẬP TRUNG cảnh báo**, và nguồn là `VAE`: lift `role`
+> **4,88** so với **1,19** của `copula` đơn. **Gộp `VAE` vào không làm tăng phát hiện — nó kéo persona
+> `role` vào.** ⇒ §1.1 dòng 1 ⇒ **nhánh `copula + vae + X` chết**.
 > **Đọc trước:** [`MODEL-PLAN.md`](MODEL-PLAN.md) §3.1 *(vì sao không được báo `precision@k`
 > một mình)* · §6.5 *(vì sao `precision@581` không phải ngưỡng triển khai)* · §6.8 *(vì sao
 > phải gộp ĐIỂM chứ không gộp METRIC)*.
@@ -463,6 +478,46 @@ và **cả 4 cấu hình trên nó đều dùng `rank`** — xem bảng đầy �
 
 Xáo ngày trong từng user, 200 lần: precision thật **24,88%** → xáo **5,36%**. ⇒ **78,44%** tín hiệu **không** giải thích được bằng persona. Đây là con số mạnh nhất của bước 7, và nay nó đứng trên điểm **ngoài mẫu**.
 
+#### Phản chứng ② — cảnh báo dồn về **ngay trước** ngày tấn công
+
+| Khoảng cách tới ngày tấn công | số ô | cảnh báo | tỉ lệ ô bị cảnh báo | insider tạo ra |
+|---|---:|---:|---:|---:|
+| **1-14** ngày | 408 | 44 | **10,78%** | 21/42 |
+| **15-30** ngày | 467 | 5 | **1,07%** | 3/42 |
+| **31-60** ngày | 790 | 9 | **1,14%** | 4/41 |
+| **>60** ngày | 3.470 | 33 | **0,95%** | 13/35 |
+
+Trong **14 ngày trước** khi tấn công bắt đầu, **10,78%** số ô bị cảnh báo — so với **0,95%** ở vùng xa hơn 60 ngày, tức **11,3×**. Và 21/42 insider có ít nhất một cảnh báo trong cửa sổ đó.
+
+> ★ Đây là bằng chứng **thời gian**, độc lập với ①. ① nói tín hiệu không phải persona; ② nói nó **đúng lúc**. Một mô hình chỉ học *"người này đáng ngờ"* sẽ cảnh báo đều suốt 410 ngày, không dồn về cửa sổ 14 ngày.
+
+⚠️ Nhưng nó **không** nói mô hình phát hiện *sớm*: ngày khởi phát vẫn chỉ **9/42**. Cảnh báo dồn về vùng gần tấn công **không** đồng nghĩa bắt được **ngày đầu tiên**.
+
+#### Phản chứng ⑤ — tập trung cảnh báo, và vì sao nó làm `F1` trượt
+
+| | |
+|---|---:|
+| user bị chạm | **215** / 584 (**36,82%**) |
+| cảnh báo nhiều nhất về **một** user | **49** |
+| 5 user nhiều nhất chiếm | 152/1,230 = **12,36%** *(trần 12,00%)* |
+| `role` tập trung nhất | **ITAdmin** — 230 cảnh báo, lift **4,88** *(trần 2,00)* |
+
+**230/1.230 cảnh báo rơi vào một `role` duy nhất.** Đây chính là dạng rò rỉ persona mà `Weaknesses.md` §7 đo được **75,7%** và §2/R2 sinh ra để chặn — nhưng R2 là cổng **đơn biến**, nên nó không thấy. Xem `FEATURE-PLAN.md` §13.6.
+
+#### Tải vận hành *(chẩn đoán — không phải tải thật)*
+
+Trên 410 ngày lịch: trung bình **3,0** cảnh báo/ngày, nhưng P99 = **12**, max = **18**, và **81** ngày không có cảnh báo nào.
+
+> ⚠️ Đây là **ngưỡng offline** — xếp hạng cả 410 ngày rồi lấy top-k, tức chọn ngưỡng **sau khi** thấy điểm của tương lai. **Không phải tải triển khai được.** Tải thật lấy từ `backtest_van_hanh` (P8a, dùng lại — cùng cấu hình), và nó là lý do §6.5 chốt **top-N mỗi ngày**.
+
+**Đường cong ngân sách** *(cùng điểm OOF)*:
+
+| ngân sách | `k` | `p@k` | recall ngày |
+|---|---:|---:|---:|
+| 2 alert/ngày | 492 | **29,47%** | 24,96% |
+| 5 alert/ngày | 1.230 | **24,88%** | 52,67% |
+| 10 alert/ngày | 2.459 | **16,27%** | 68,85% |
+| 20 alert/ngày | 4.919 | **9,58%** | 81,07% |
 #### Bảng quyết định §1.1 rơi vào dòng nào
 
 Đăng ký định nghĩa *"sụp"* = **trượt ≥ 1 trong 7 guardrail trên số OOF**. `copula` qua sạch cả năm ngưỡng tuyệt đối; `VAE` trượt 3; `F1` trượt 2.
@@ -475,15 +530,133 @@ Xáo ngày trong từng user, 200 lần: precision thật **24,88%** → xáo **
 
 ---
 
+### 6.12 — GĐ4: sàng đối tác **không nhãn**, và hạt giống phải đổi
+
+> ⚠️ Toàn bộ mục này **không nhìn nhãn**: tiến trình nạp qua `nap_khong_nhan` (`khoa_risk_set.parquet` + feature store), và `tap_trung_khong_nhan` `assert` không có `y_event`/`la_insider`/`kich_ban`.
+
+#### 🔴 Hạt giống đã đăng ký **trượt cổng ①**
+
+Lượt chạy đầu dừng ngay ở ứng viên thứ nhất: `copula/goc/ca_nhan/tho/c1` — **cấu hình sản xuất chốt ở bước 6** — trượt tầng 4A. Không phải NaN, không phải suy biến, không phải bất định. Nó trượt đúng một mục: **tập trung cảnh báo**.
+
+| | giá trị | ngưỡng | |
+|---|---:|---:|---|
+| `tai_lap` | True | — | ✅ |
+| `co_nan` | False | — | ✅ |
+| `ty_le_phan_biet` | 0,2738 | ≥ 0,01 | ✅ |
+| **`top5_ty_le`** | **0,2800** | ≤ 0,25 | ❌ |
+
+**Ngưỡng không sai hiệu chuẩn.** Đo `top5` của cả 48 ứng viên chạy được: trung vị **0,2055**, **30/48** qua. Hạt giống xếp thứ **34/48** từ thấp lên — nó ở nửa tệ hơn.
+
+**Và có một mẫu hình hệ thống:**
+
+| `bien_doi_diem` | trung vị `top5` | qua ngưỡng |
+|---|---:|---:|
+| **`khoi_phat`** | **0,1418** | **24/24** |
+| `tho` | 0,3400 | 6/24 |
+
+> ★ `diem_khoi_phat` **phân tán cảnh báo theo cấu tạo** — nó chuẩn hoá mỗi user so với trung vị trượt của **chính họ**, nên một người vốn luôn cao thôi không còn chiếm bảng. Đây là bằng chứng thứ ba về cùng một trục, ba giao thức độc lập: §6.10 *(có nhãn, OOF)* · `FEATURE-PLAN` §13.6 *(cặp đặc trưng × mô hình)* · và đây *(score transform, hoàn toàn không nhãn)*.
+
+⚠️ Phép đo này **không nói gì về chất lượng phát hiện** — nó không nhìn nhãn.
+
+⇒ `dang_ky_p8d.json` đổi hạt giống sang `copula/goc/ca_nhan/khoi_phat/c1` *(chỉ đổi một trục)*, băm **trước** khi chạy lại. ⚠️ **Đổi hạt giống KHÔNG xoá phát hiện**: cấu hình sản xuất không qua nổi cổng ổn định không-nhãn của chính dự án, và đó là một kết luận về **bước 6** phải báo mentor.
+
+#### Kết quả cổng ①
+
+| | số ứng viên |
+|---|---:|
+| ✅ **qua cổng** | **27**/56 |
+| ✗ trượt 4A *(tập trung / suy biến)* | 18 |
+| ✗ trượt 4B *(bootstrap)* | 3 |
+| ⊘ **loại vì CẤU TRÚC** *(`lof`)* | 8 |
+
+⚠️ **`lof` không loại vì điểm — nó loại vì thuật toán.** LOF transductive chỉ chấm được **chính tập đã fit**, trong khi cổng ① fit trên FIT rồi chấm PROBE, hai tập **rời nhau theo thiết kế**. Đăng ký p8b đếm 56 khi giả định cả 7 mô hình đều chạy được giao thức này — một **giả định sai chưa ai kiểm trước khi chạy**. Thực tế: **48** chạy được.
+
+**Trong 27 ứng viên qua cổng:** `khoi_phat` 22 · `tho` 5  |  `rank` 16 · `goc` 11  |  `day_du` 14 · `ca_nhan` 13
+
+#### Shortlist
+
+| | `candidate_id` | họ | `ρ` bootstrap | Jaccard thời gian | `top5` |
+|---|---|---|---:|---:|---:|
+| **X1** *(chính)* | `hbos/rank/day_du/khoi_phat/c1` | `cdf` | 0,9859 | 0,7477 | 0,2042 |
+| `X2` *(sensitivity)* | `knn/rank/day_du/khoi_phat/c1` | `khoang_cach` | 0,9499 | 0,6322 | 0,1021 |
+
+`X2` thuộc **họ thuật toán khác** `X1` — đúng ràng buộc §1.6. Cả hai đều `khoi_phat`, đều `rank/day_du`.
+
+⚠️ **Greedy chọn theo ĐỘ KHÁC BIỆT, không theo chất lượng.** `X1` chưa được chấm bằng bất kỳ chỉ số có nhãn nào — đó là việc của GĐ5.
+
+#### 🔴 Vấn đề mở: cổng ① chưa tái lập được giữa hai tiến trình
+
+Hai lượt chạy GĐ4 trên **cùng mã, cùng dữ liệu** khác nhau **đúng 2/56** — cả hai đều `iforest/goc/ca_nhan` (`tho` và `khoi_phat`), lượt đầu **DAT**, lượt sau **trượt 4B** (`ρ` = 0,8963 và 0,7878 so với ngưỡng 0,90).
+
+Đo riêng cùng cấu hình đó **6 lần liên tiếp qua 2 tiến trình**: `ρ` = **0,998100997** ở cả 6, `md5` của cả hai vector điểm giống hệt. Con số đứng riêng **không khớp lượt chạy đầy đủ nào** — nên có thứ gì đó trong ngữ cảnh chạy đầy đủ làm đổi kết quả, và **tôi chưa xác định được là gì**.
+
+> ⚠️ `tai_lap` của tầng 4A chỉ kiểm **trong cùng tiến trình** (`d1 == d2`). Nó xanh trong khi tái lập **giữa các tiến trình** hỏng. Cùng lớp với flake `test_p6_tuong_lai[g2]` đang **chặn P9**.
+
+★ **Kết quả chọn KHÔNG bị ảnh hưởng:** `X1`/`X2` **giống hệt** ở cả hai lượt, và hai ứng viên bập bênh đều không được chọn. Nhưng cổng không tái lập được thì mọi con số của nó chỉ đúng *cho lượt chạy đó* — phải giải quyết trước P9.
+
+---
+
+### 6.13 — ★★ GĐ5: **đóng P8 với kết luận âm**, và một lỗ hổng cấu trúc của cổng không-nhãn
+
+> Ứng viên chính đã khoá ở §1.2 **trước** mọi kết quả: `copula + X1`, với `X1 = hbos/rank/day_du/khoi_phat/c1` do GĐ4 chọn **không nhìn nhãn**. Chấm bằng **OOF 5 fold**, nền `copula_OOF` *(`dang_ky_p8c` mục 3)*.
+
+| user-OOF 5 fold, `k` = 1.230 | `p@k` | onset | incident | macro | top-5 | lift `role` |
+|---|---:|---:|---:|---:|---:|---:|
+| `copula` *(nền)* | **24,72%** | 9/42 | 42/42 | 68,31% | 9,43% | 1,19 |
+| `X1` một mình | **4,39%** | 3/42 | 27/42 | 38,10% | 16,91% | 1,24 |
+| **`copula + X1`** | **10,65%** | 11/42 | 40/42 | 49,44% | 10,65% | 1,18 |
+
+> 🔴 **TRƯỢT 5/7 guardrail**: `p@k` · `incident` · `macro` · `kb2` · `kb3`.
+>
+> Paired bootstrap trên **chênh lệch**: **-14,065** điểm, CI95 **[-19,107 … -8,156]** — **toàn bộ nằm dưới 0**. Đây không phải *"không có bằng chứng cải thiện"* như §6.1; đây là **bằng chứng mạnh về một sự suy giảm**.
+
+⇒ Áp đúng điều đã đăng ký ở `neu_khong_vuot`: **giữ `copula` đơn + top-N/ngày, đóng P8 với kết luận âm, sang P9. Không mở thêm mô hình vô hạn.**
+
+#### ★★ Vì sao điều này xảy ra — và nó là lỗi **cấu trúc**, không phải xui
+
+`ENSEMBLE-PLAN` §7 **mục 1** *(viết từ 2026-08-06)* đã ghi chính xác nguy cơ này:
+
+> *"Đo độ khác biệt mà không có cổng nào chặn mô hình yếu. Không cần giả thuyết: `hbos` có thật, `p@581` = **6,02%** — **dưới** trần persona 9,33% — onset **0,00%**, incident **10/42**."*
+
+**Và GĐ4 chọn đúng `hbos`.** Cổng ① được thêm vào để sửa mục 1, nhưng nó chỉ chặn được mô hình **suy biến / bất ổn** — nó **không thể** chặn mô hình **yếu**, vì đo yếu cần **nhãn**, mà GĐ4 theo thiết kế không được nhìn nhãn.
+
+> ★★ **Không thể sàng chất lượng khi không có nhãn.** Một phép tìm kiếm đa dạng không-nhãn sẽ vui vẻ chọn một mô hình yếu, vì *"khác `copula` nhất"* và *"tệ nhất"* thường là **cùng một hướng** — mô hình càng ít bắt được tín hiệu thật thì điểm của nó càng ít tương quan với `copula`.
+>
+> Bản sửa cho mục 1 *(thêm cổng ổn định)* **không giải quyết vấn đề mục 1 nêu ra**. Nó chỉ đổi *"chọn mô hình hỏng"* thành *"chọn mô hình yếu nhưng ổn định"*.
+
+Bằng chứng trực tiếp: `X1` một mình đạt `p@k` **4,39%** — bằng khoảng **1/6** `copula`, và **dưới** cả nền 0,4003% nhân lift. Nó qua cổng ① với `ρ` bootstrap 0,9859 và Jaccard thời gian 0,7477: **rất ổn định, và ổn định ở chỗ sai**.
+
+#### Bốn dòng ablation *(chẩn đoán — `eligible_for_promotion: false`)*
+
+| `copula` + … | `p@k` | onset | lift `role` | phép thêm | Δ so với dòng trên |
+|---|---:|---:|---:|---|---|
+| goc/ca_nhan/tho | 24,72% | 9/42 | 1,19 | moc | — |
+| → rank | 25,45% | 9/42 | 1,21 | doi ma tran | `p@k` +0,73 · onset +0 |
+| → + day_du | 24,07% | 8/42 | 1,13 | doi nhanh dac trung | `p@k` -1,38 · onset -1 |
+| → + khoi_phat | 23,82% | 10/42 | 1,17 | doi bien doi diem | `p@k` -0,24 · onset +2 |
+
+Nhánh `day_du` **lấy đi 1,38** điểm; `khoi_phat` gần như trung tính về `p@k` nhưng **+2** ngày khởi phát.
+
+🔴 ~~★ **Trục `rank` là thứ duy nhất mua được gì**: `+0,73` điểm, đúng chiều giả thuyết §6.8.~~ **Câu này đã bị bác — xem §7 mục 39.** `copula/rank` và `copula/goc` là **gần như cùng một mô hình** *(Spearman 0,9946–0,9991, trùng top-`k` 97,8% – 100,0%)*, vì copula Gauss **đã là** một phép đổi thứ hạng: `rank(rank(x)) = rank(x)`. `+0,73` ở `k`=1.230 ≈ **9 ô** — đúng quy mô nhiễu của **quy ước đồng hạng**, không phải một cải thiện mô hình. ⇒ Trục `rank` **không** mua được gì **cho `copula`**; nó chỉ có nghĩa với các mô hình dựa trên **khoảng cách** *(xem `co_ban.MaTranThuHang`)*.
+
+⚠️ **Bốn dòng này KHÔNG được thăng cấp** — khoá `eligible_for_promotion: false` gắn cùng dòng với con số. Thiếu nó, bảng ablation lại thành một vòng tìm cấu hình bằng nhãn, đúng điều R3 cấm. Dòng `→ rank` **hấp dẫn nhưng không phải ứng viên**; muốn dùng thì phải **đăng ký lại và đo trên dữ liệu chưa chạm** — đó là việc của P10, không phải của P8.
+
+#### Nhánh đã loại
+
+`copula + vae + X1` **không được tính** — loại theo `dang_ky_p8c` mục 1, một quy tắc viết trước khi thấy số này. Artefact ghi lý do ở `nhanh_da_loai`.
+
+---
+
 ### 6.9 — Việc còn nợ của bước 7
 
 | Nợ | Trạng thái |
 |---|---|
-| `--phep tham_do` — cổng ① + greedy | ✅ đã viết · ❌ **chưa chạy** *(≈30–35 phút GPU)* ← **việc kế tiếp** |
+| `--phep tham_do` — cổng ① + greedy | ✅ **ĐÃ CHẠY 2026-08-11** — §6.12. 27/56 qua cổng; `X1 = hbos/rank/day_du/khoi_phat/c1` · `X2 = knn/rank/day_du/khoi_phat/c1`. 🔴 Hạt giống đã đăng ký **trượt cổng**, phải đổi (`dang_ky_p8d`) |
 | `--phep phan_chung` — §6 phản chứng **trên điểm ensemble** | ✅ **ĐÃ CHẠY 2026-08-07** — kết quả ở §6.10; ensemble **tổng quát** nhưng **trượt 2/7 guardrail** về tập trung cảnh báo |
-| `--phep cheo_ma_tran` — kiểm giả thuyết §6.8 | ✅ đã viết, kèm 4 dòng ablation · ❌ chưa chạy. 🔴 **Nhánh sensitivity `copula + vae + X` đã CHẾT** theo §1.1 dòng 1 |
+| `--phep cheo_ma_tran` — kiểm giả thuyết §6.8 | ✅ **ĐÃ CHẠY 2026-08-11** — §6.13. 🔴 `copula + X1` **trượt 5/7 guardrail**, `p@k` **−14,07** điểm, CI95 **[−19,107 … −8,156]** toàn bộ dưới 0 ⇒ **ĐÓNG P8 với kết luận âm** |
 | Khối `tham_do` cũ trong `ensemble.json` | 🔴 **đã cách ly** → `tham_do_LOI_THOI_truoc_khi_sua_loi_3`; do bản code có lỗi §7 mục 12 sinh ra, **phải chạy lại** |
-| `test_p6_tuong_lai[g2]` flake **1/3** ở chế độ chạy toàn bộ | ❌ chưa truy được — **chặn P9**. Dự án **chưa phải git repo**, đó là lý do không lần lại được |
+| `test_p6_tuong_lai[g2]` flake **1/3** ở chế độ chạy toàn bộ | ❌ chưa truy được — **chặn P9**. *(Dự án ĐÃ là git repo — commit `930a727`; câu "chưa phải git repo" ở bản trước là sai)* |
+| 🔴 Cổng ① **chưa tái lập giữa hai tiến trình** — 2/56 ứng viên lật kết quả | ❌ chưa xác định nguyên nhân — §6.12. `tai_lap` của 4A chỉ kiểm **trong cùng tiến trình**. **Chặn P9** |
 
 ⚠️ **Ba phép đã viết nhưng CHƯA CHẠY lần nào.** Trạng thái *"đã viết"* ở đây nghĩa là mã tồn tại và
 qua test đường ống trên dữ liệu giả — **không** nghĩa là có kết quả. Đúng loại nhầm lẫn mà §7 mục 12
@@ -495,7 +668,14 @@ vế nữa — **hàm chạy được KHÔNG chứng minh nó đã chạy**.
 điểm. Nhưng phép đo trả về một câu trả lời **khác** cho một câu hỏi không ai hỏi: ensemble **trượt 2/7
 guardrail** về **tập trung cảnh báo**, và nguồn là `VAE`.
 
-### 6.7 — ★★ Kết luận **tạm thời**: mục tiêu bước 7 **CHƯA ĐẠT**
+### 6.7 — ★★ Kết luận **CUỐI**: mục tiêu bước 7 **KHÔNG ĐẠT**, và đã đóng đúng quy tắc
+
+> ✅ **Cập nhật 2026-08-11 — bước 7 ĐÓNG.** GĐ5 chạy xong và `copula + X1` trượt **5/7**
+> guardrail với `p@k` **−14,07** điểm *(CI95 trọn dưới 0)*. Điều khoản `neu_khong_vuot` của
+> đăng ký được kích hoạt: **giữ `copula` đơn + top-N/ngày, sang P9, không mở thêm mô hình**.
+>
+> Mọi con số dưới đây vẫn đúng; điều đổi là chữ *"tạm thời"* — nay không còn phép đo nào
+> đang chờ để lật chúng. Xem **§6.13**.
 
 > 🔴 **Nói thẳng trước khi vào bảng.** Mục tiêu bước 7 là *"kết hợp nhiều thuật toán → phát hiện cao nhất,
 > FP thấp nhất"*. **Vế thứ nhất cho kết quả RỖNG** — ensemble không hơn một mô hình đơn ở mức thống kê.
@@ -568,9 +748,32 @@ buộc ngân sách vận hành**. Hai câu khác nhau.
 | 25 | Không có checkpoint sau OOF | 62 phút GPU sinh ra ba vector, rồi một `KeyError` ở bước in bảng sau đó là **mất sạch**. ⇒ Ghi `p8__oof_ensemble.npz` **ngay** sau OOF, kèm sidecar mang **bam hàng · bam fold · bam đăng ký · bam khoá risk set** — để một checkpoint lạc chỗ bị phát hiện thay vì được dùng nhầm | 🟡 |
 | 26 | Tên khoá `tai_van_hanh_in_sample` | **Gọi nhầm chiều.** Điểm truyền vào là điểm **OOF**; cái in-sample ở đó không phải điểm mà là **cách chọn ngưỡng** (xếp hạng toàn cục 410 ngày rồi lấy top-k). Người đọc báo cáo sẽ tưởng đây là đối chứng in-sample của bảng trên. ⇒ `tai_van_hanh_OOF_toan_cuc_chan_doan` | 🟡 |
 | 27 | Bảng quyết định §1.1 — bốn dòng | **Bốn dòng không loại trừ nhau.** Kết quả GĐ3 thoả **cả** dòng 1 *(`VAE` và `F1` cùng sụp ⇒ vấn đề ở `VAE`)* **lẫn** dòng 3 *(`F1` ≈ `copula`, không hơn)*. Đăng ký viết ra để tránh diễn giải tuỳ ý mà lại để hở đúng chỗ đó. ⇒ Áp dòng **mang hệ quả** và có điều kiện thoả nguyên văn (dòng 1), ghi rõ dòng 3 cũng đúng. Lần sau: bảng quyết định phải **vét cạn và loại trừ lẫn nhau**, hoặc có thứ tự ưu tiên viết sẵn | 🟠 |
+| 28 | `kiem_chia_se` — chính phép kiểm viết ra để thay `assert` đếm nhầm *(mục 14)* | 🔴 **Nó huỷ một lượt chạy 35 phút GPU.** Nó `assert` tỉ lệ dùng lại `1:1`, tức giả định mỗi biến thể chạy cùng số lát fit — **sai**, vì cổng ① **thoát sớm**: biến thể trượt 4A chỉ fit 1 lát, biến thể kia đi hết 4B/4C nên fit 5. Nó nổ, và `_ghi()` nằm **sau** nó ⇒ toàn bộ điểm số bị vứt **dù không con số nào trong đó sai**. ⇒ Hai quy tắc: **ghi trước, kiểm sau**; và phép kiểm **báo cáo** chứ không ném, trừ khi thứ nó phát hiện làm kết quả vô nghĩa | 🔴 |
+| 29 | Cổng ① giả định mọi mô hình đều chấm được tập ngoài fit | `lof` transductive chỉ chấm được **chính tập đã fit**; nó ném `AssertionError` và **làm sập lượt chạy ở ứng viên thứ ba** — 53 ứng viên sau đó không được đo. ⇒ Ghi thành dòng **trượt có lý do** (`⊘ LOẠI-CẤU-TRÚC`), vừa không mất lượt chạy vừa không âm thầm bỏ ứng viên khỏi bảng. ⚠️ Và `n_cau_hinh_logic = 56` của p8b là một **giả định chưa ai kiểm trước khi chạy** — thực tế **48** | 🟠 |
+| 30 | `--phep tham_do` nạp theo `dk["nhanh"]` | Một nửa ứng viên dùng nhánh `day_du` (g1..g5) nhưng bảng chỉ nạp `["g3","g5"]` ⇒ `KeyError` **56 cột**. ⚠️ Nạp thêm nhóm **không** làm rò rỉ gì: `nap_khong_nhan` đọc `khoa_risk_set.parquet` + feature store, cả hai đều không mang nhãn — **phạm vi cột rộng hơn ≠ nhìn nhãn** | 🟠 |
+| 31 | *"dự án chưa phải git repo"* *(§6.9 bản trước)* | **Sai.** Repo có sẵn, commit `930a727`, 245 tệp. Câu đó được viết từ suy đoán chứ không từ `git rev-parse`. Nó vô hại ở đây nhưng cùng khuôn với mọi mục khác của nhật ký này: **một tuyên bố không đo mà viết ra như đã đo** | 🟡 |
+| 32 | `tai_lap` của tầng 4A — *"mô hình tái lập được"* | Nó kiểm `d1 == d2` **trong cùng một tiến trình**. Hai lượt GĐ4 cùng mã cùng dữ liệu khác nhau **2/56** trong khi `tai_lap` xanh cả hai lượt. ⇒ Tái lập **giữa các tiến trình** là một tính chất khác và **chưa có phép kiểm nào đo nó**. Chưa xác định nguyên nhân — **chặn P9** | 🔴 |
+| 33 | Cổng ① — bản sửa cho §7 **mục 1** *("đo độ khác biệt mà không có cổng nào chặn mô hình yếu")* | 🔴 **Bản sửa không giải quyết vấn đề mục 1 nêu ra.** Cổng ① chặn được mô hình **suy biến / bất ổn**, nhưng đo **yếu** thì cần **nhãn** — mà GĐ4 theo thiết kế không được nhìn nhãn. Kết quả: greedy chọn đúng `hbos`, mô hình mà mục 1 đã dẫn ra làm ví dụ (`p@581` = 6,02%, dưới trần persona 9,33%). ⇒ **Không thể sàng chất lượng khi không có nhãn**; *"khác `copula` nhất"* và *"tệ nhất"* thường là **cùng một hướng**. Bản sửa chỉ đổi *"chọn mô hình hỏng"* thành *"chọn mô hình yếu nhưng ổn định"* — `X1` qua cổng với `ρ` 0,9859: **rất ổn định, và ổn định ở chỗ sai** | 🔴 |
+| 34 | *"ensemble xếp hạng tốt hơn ở đầu bảng nên vẫn chọn được"* — **phản biện từ user**, dựa trên `+5,85` điểm ở `k`=581 | Kiểm bằng cách quét **9 mốc `k`** (`docs/DINH-BANG-VA-GOP.md` §1): chênh `F1 − copula` **đổi dấu 5 lần** và chỉ có bằng chứng ở **1/9** mốc; ở `k`=25 ensemble **thua 16,00 điểm**. `+5,85` là **một điểm trên một đường dao động**. ⚠️ **Nhưng phản biện chỉ sai ở đối tượng, không sai ở hướng**: `vae` **một mình** hơn `copula` với CI loại 0 ở **5/9** mốc và **không đổi dấu lần nào** — nó vẫn trượt **3/7** rào (`onset` 5/42 · `top5` 14,80% · `lift_role` 5,55×) | 🟡 |
+| 35 | Phép gộp `F1` — tôi gọi nó là *"trung bình điều hoà"* và *"cổng AND"* ngày 2026-08-12 | 🔴 **Cả hai tên đều SAI.** `gop(...,"F1")` là `P.mean(axis=0)` — **trung bình CỘNG phân vị**. Nó không chặn kiểu AND mà **pha loãng tín hiệu đơn phương**. Tên hiển thị từ nay: **`mean_percentile`** *(`F1`)* · **`max_percentile`** *(`F2`)*; khoá artefact giữ nguyên để truy xuất. **Sự kiện đo được vẫn đúng nhưng phải đọc HAI CHIỀU:** ở `k`=1.230, `mean` giữ **51/93** ô dương riêng của `copula` và **40/130** riêng của `vae` — nó giết tín hiệu đơn phương của **cả hai phía**, net so với `copula` chỉ **+2** TP. Bản trước chỉ kể phía `vae` | 🔴 |
+| 35b | Nhóm thứ tư của phân rã TP — **bản trước không có** | Một ô có thể **không** thuộc top-`k` của mô hình nào mà vẫn được ensemble nâng vào top-`k`. Đo được: `mean` tiêu **39** suất ở làn đó với precision **10,3%**; `min` tiêu **113** suất *(9,2% ngân sách)* ở **7,1%** — **dưới nền `copula` 24,72%**. `max` tiêu **0**. ⇒ Bảng chỉ đếm TP **không nhìn thấy chi phí này**; mọi bảng phân rã từ nay phải có **alert · FP · precision** từng làn | 🔴 |
+| 35c | *"Đồng thuận là máy dò persona"* — tôi phát biểu như kết luận | Hạ xuống **giả thuyết**: *"trong cặp `copula`–`vae` hiện tại, mức đồng thuận cao **có liên hệ mạnh** với dồn cảnh báo vào `ITAdmin`"* *(`lift_role` 5,39 → 4,88 → 1,22 theo `min` → `mean` → `max`)*. Ba toán tử đổi **nhiều thứ cùng lúc** — mức đồng thuận, hình học điểm, thứ tự ở đuôi — nên chưa tách được nhân quả | 🟡 |
+| 35d | Rào `lift_role ≤ 2,0` — **sai mẫu số** | Nó chia cho **tỉ trọng dân số**. Nhưng tấn công **thật sự** dồn vào vài role: `ITAdmin` có **attack lift 2,24×** và chứa **toàn bộ 6 insider kb3**; `AdministrativeStaff` **52,12×**. Thay bằng **`persona_excess` = alert share / attack share**: `copula` **1,08** · `max_percentile` **1,10** · `mean_percentile` **2,17** · `min_percentile` **2,40** · `vae` **2,48**. Kèm điều kiện hỗ trợ *(≥20 ô dương **và** ≥1,0% ô dev)* để role tí hon không lọt vào rào, và tách riêng đại lượng *"alert rơi vào role có 0 ô dương"* vì mẫu số bằng 0 thì `excess` **không xác định** | 🔴 |
+| 36 | `lift_role` — đọc ở **một** `k` | 🔴 `vae` cho lift **6,52×** ở `k`=100 và **5,55×** ở `k`=1.230, nhưng ở `k`=581 cả ba mô hình **cùng** cho 1,19×. Rào tập trung đọc ở một `k` **không mô tả hết hành vi**, và `k` mà GĐ3 dùng lại rơi đúng vào chỗ nó không phân biệt được gì. Cùng họ với mục 34: **một con số ở một `k`** | 🔴 |
+| 37 | `onset_n` — **hai định nghĩa cùng tên**, mắc khi viết `models/dinh_bang.py` | Guardrail đã đăng ký dùng `onset_n` = **precision@42** *(top-42 ô, đếm ô khởi phát → `copula` 9/42)*. Tệp mới tính **recall** *(trong 42 ngày khởi phát, bao nhiêu lọt top-`k` → 42/42)* và **đặt trùng tên**. Bảng guardrail sinh ra in **42/42 thay vì 9/42** và trông hoàn toàn hợp lý. `ensemble.py::chay_rui_ro` **đã ghi đúng cảnh báo này** ở cuối hàm từ trước — tôi vẫn mắc lại. Đã sửa: đổi tên thành `onset_recall_n`, báo cáo đọc từ `metric_dang_ky`, và một `assert` chặn hai đại lượng bằng nhau | 🟡 |
+| 38 | 🔴 **Phát hiện mới — `vae`/`F1` dồn cảnh báo vào `ITAdmin`** | Ở `k`=100 và `k`=1.230, role tập trung nhất của `vae`/`F1` là **`ITAdmin`** (lift 6,52× / 5,55×), còn `copula` là **`ProductionLineWorker`** — một role đông người — với lift **≈1,05–1,19×** *(gần đúng tỉ trọng dân số, tức không dồn)*. Ghép với **điều 2** *(rò rỉ persona 75,7%)*: một mô hình có đầu bảng dồn vào `ITAdmin` đang làm **một phần việc đoán persona** — *"chức danh này trông đáng ngờ"*. Đây là hình dạng mà hợp đồng đo lường sinh ra để chặn, và là lý do lập luận *"ưu tiên đầu bảng"* **không cứu** được `vae` | 🔴 |
+| 39 | 🔴 **Ablation `→ rank` `+0,73` điểm — đọc sai suốt từ GĐ5.** Cả kế hoạch lẫn `README` đều ghi *"trục `rank` là thứ duy nhất mua được gì"* | `copula/rank` và `copula/goc` **gần như cùng một mô hình**: Spearman **0,9946–0,9991** trên cả 4 tổ hợp nhánh × biến đổi, trùng top-`k` **97,8% – 100,0%**. Lý do là **cấu tạo**: copula Gauss = điểm chuẩn tắc `Φ⁻¹` của **thứ hạng biên** + Mahalanobis — nó **đã là** một phép đổi thứ hạng, nên bôi thêm `MaTranThuHang` là `rank(rank(x)) = rank(x)`. `+0,73` ở `k`=1.230 ≈ **9 ô**, đúng quy mô bất đồng do **quy ước đồng hạng**. ⇒ Con số đó đo một **quy ước phá hoà**, không đo một cải thiện mô hình. `cdf.py` đã ghi manh mối từ P7 *("chênh nhỏ còn lại là do quy ước hoá — `MaTranThuHang` dùng THỨ HẠNG GIỮA theo §5.1b")* và không ai nối hai chỗ lại | 🔴 |
+| 40 | `CHINH["ma_tran"] = "nghiem_ngat"` — tham số **đăng ký mà không ai đọc** | Không dòng nào trong `models/` hay `ueba/` đọc `dk["ma_tran"]`; chỗ duy nhất đọc `ma_tran` là `uv["ma_tran"]` của không gian ứng viên GĐ4. Và `"nghiem_ngat"` **không phải giá trị của trục `goc\|rank`** — nó trông như bị chép từ `cuon_nghiem_ngat`. ⇒ Đăng ký tuyên bố một thứ vừa **không cưỡng chế được** vừa **không thuộc trục nó đặt tên**; cấu hình sản xuất chạy trên ma trận **gốc** vì không có gì bắt nó chạy khác. Cùng họ với `p8c` mục 4 (`p_at_k_toi_thieu` chưa từng được `_cham_7_guardrail` đọc) và §7 mục 18 | 🔴 |
+| 41 | 🔴 🔴 **`+3,01` điểm của tầng risk score ĐỔI DẤU trên cấu hình thực sự giữ lại.** `chay_rui_ro` luôn chạy trên `s_tt` = **ensemble F1** — điểm số mà chính GĐ5 đã loại | Đo lại trên `copula` đơn *(`--nen-diem copula`)*, cùng ngân sách 1.229 cảnh báo: đối chứng chỉ-tức-thời **20,10%** · R3 lai **19,61%** ⇒ **−0,49 điểm**, **−5** onset recall *(36→31)*, **−1,0** điểm kb2. Trên ensemble cùng phép đó cho **+3,01** · −4 onset · **+7,5** kb2. ⇒ Kết luận đã ghi *"thứ thật sự giảm FP là tầng risk score"* **chỉ đúng cho một cấu hình không còn tồn tại**. Trên cấu hình giữ lại, tầng này thua ở **cả ba** trục. ★ Và `copula` đơn dưới top-N/ngày *(20,10% · onset 36/42)* **hơn** đối chứng của ensemble *(19,61% · 33/42)* ở cả hai | 🔴 |
+| 42 | *"Dataset 7% insider"* — dùng làm lập luận về rủi ro của mô hình one-class | 🔴 **Trộn ba mức contamination.** Trên dev: ① thực thể **7,19%** *(42/584 user)* · ② **nhãn ngày 0,402%** *(581/144.416 ô)* — ***cái objective one-class thật sự nhìn*** · ③ ô thuộc insider **4,31%**, trong đó **3,91%** là ngày **chưa** tấn công. Nói "7%" để mô tả contamination của objective là **sai ~18×**. Và rủi ro thật của ③ **khác hướng**: hypersphere học **persona insider như bình thường** ⇒ **giảm phát hiện**, không phải tăng FP | 🟡 |
 
-**Điều rút ra:** trong **27** mục thì **4 mục do chính bộ test hoặc chính phép đo bắt được** (8 · 9 · 10, và cổng probe chung), **15 mục do phản biện ngoài bắt được** (12–26), **1 mục do chính phép đo bắt được** (27), và **0 mục do đọc lại code một mình**. Cùng khuôn mẫu với `FEATURE-PLAN` §14 và `MODEL-PLAN` §7: lỗi nguy hiểm ở đề tài này **không làm mã gãy**.
-⚠️ Và **sáu** mục — 13 · 14 · 18 · 19 · 22 · 23 — là **lỗi của chính lớp phòng vệ**: một bản sửa đẻ ra mâu thuẫn mới, một `assert` đếm nhầm đại lượng, một lá cờ không cưỡng chế gì, một `or True`, và **bộ đếm sinh ra để thay cái `assert` đó lại mắc đúng bệnh của nó** (mục 22). Cơ chế an toàn hỏng **nguy hiểm hơn** không có cơ chế, vì nó tạo niềm tin giả.
+| 43 | 🔴 🔴 **Tín hiệu KHÔNG NHÃN đảo chiều dưới nhãn — và `vae_rank` bị loại.** `truc_rank.json` đo được `vae/rank` **giảm** dồn cảnh báo: `top5` **0,2691 → 0,1964**, từ **trượt** cổng thành **đạt**. Đó là căn cứ **duy nhất** để P8-v2 mở giả thuyết **B** = `max(copula, vae_rank)` | Đo có nhãn, OOF 5 fold, dưới top-N/ngày: `top5` của `vae_rank` là **18,63%** — **CAO HƠN** `vae_goc` **14,97%**. Ma trận thứ hạng làm nó **dồn NHIỀU hơn**, ngược hẳn phép sàng. Và toàn bộ chính sách B trượt **2/3** cổng của hợp đồng vận hành đã đăng ký: precision **17,41%** < nền **18,88%**, incident **41/42** < **42/42** *(biên đăng ký = 0)*. Paired bootstrap `vae_rank` đơn **−5,13** điểm, CI95 **[−7,16, −1,14]** **trọn dưới 0**. ⇒ Sàng không nhãn chạy trên lát probe GĐ4 *(`k`=275, chia fit/probe)*; đây là OOF-theo-user dưới top-N/ngày — **không suy được từ cái nọ sang cái kia**. Lần thứ **ba** dự án học lại đúng bài đó *(GĐ4 chọn `hbos` · `copula/rank` ≡ `copula/goc` · và lần này)*. ★ Luật thắng chốt **trước** khi B chạy là thứ ngăn kết quả bị đọc thành *"B gần bằng A, lấy B vì lý thuyết đẹp hơn"* — chênh chỉ **1,46** điểm và CI chứa 0 | 🔴 |
+| 44 | Checkpoint OOF — *"đã có ở GĐ3 rồi"* | 🟡 `p8__oof_ensemble.npz` chỉ ghi **sau khi cả 5 fold xong**, tức bài học *"62 phút GPU không được phụ thuộc vào bước sau"* mới được áp ở **tầng gọi**, không ở trong `oof_ensemble`. `p8v2_B.py` bị dừng giữa fold 3/5 và **mất sạch 36 phút**. Đã sửa: `oof_ensemble(checkpoint=…)` ghi **sau từng fold**, resume phải khớp **vân tay** *(`n_fold` · `seed` · md5 phân bổ fold · md5 hàng)* nếu không thì **từ chối** chứ không dùng tạm *(§7 mục 21)*. Sau đó B bị teardown **4 lần nữa** và **không mất fold nào**. ⇒ Đời thứ tư của cùng một cơ chế an toàn: *"bài học đã ghi nhưng chỉ áp một tầng"* | 🟡 |
+
+| 45 | ★ **Thu hẹp được §7 mục 32 — cổng ① không tái lập giữa hai tiến trình.** Một phép kiểm **miễn phí**: vector `copula` của lát **A** *(`p8__oof_ensemble.npz`)* và lát **B** *(`p8v2_B__oof.npz`)* được sinh ở **hai tiến trình khác nhau**, cách nhau nhiều giờ, cùng seed và cùng phân bổ fold | **Trùng khớp bit-chính-xác**: **0/144.416** ô lệch, Spearman **1,000000000**. ⇒ Đường ống `store → TienXuLy → copula → chia fold → hiệu chỉnh phân vị` **tái lập được giữa các tiến trình**. Nên chỗ hỏng của cổng ① **không nằm ở đường ống chung** — nó khu trú ở `NhomDuongOng` hoặc ở chính `iforest` *(đúng ứng viên đã lệch: `iforest/goc/ca_nhan`)*. Đây là lần đầu thứ chặn P9 này được **thu hẹp bằng số** thay vì bằng suy đoán. ⚠️ **Chưa** phải lời giải: nó thu hẹp phạm vi, không tìm ra nguyên nhân | 🟡 |
+
+**Điều rút ra:** trong **45** mục thì **4 mục do chính bộ test hoặc chính phép đo bắt được** (8 · 9 · 10, và cổng probe chung), **17 mục do phản biện ngoài bắt được** (12–26, và **34** · **35** — cả hai bắt nguồn từ một câu hỏi của user về *"đầu bảng"*), **17 mục do chính phép đo hoặc lượt chạy bắt được** (27–33, 36–45), và **0 mục do đọc lại code một mình** — mục **39** và **40** đến từ việc user hỏi *"còn hướng ma trận rank thì sao"*, tức vẫn là **phản biện ngoài** châm ngòi rồi phép đo mới kết luận. Cùng khuôn mẫu với `FEATURE-PLAN` §14 và `MODEL-PLAN` §7: lỗi nguy hiểm ở đề tài này **không làm mã gãy**.
+⚠️ Và **mười một** mục — 13 · 14 · 18 · 19 · 22 · 23 · 28 · 32 · **36** · **37** · **44** — là **lỗi của chính lớp phòng vệ**: một bản sửa đẻ ra mâu thuẫn mới, một `assert` đếm nhầm đại lượng, một lá cờ không cưỡng chế gì, một `or True`, bộ đếm sinh ra để thay cái `assert` đó lại mắc đúng bệnh của nó (mục 22), và **phép kiểm viết ra để thay bộ đếm đó thì huỷ mất một lượt chạy 35 phút** (mục 28). Ba đời liên tiếp của **cùng một cơ chế an toàn**, mỗi đời hỏng theo một kiểu mới. Cơ chế an toàn hỏng **nguy hiểm hơn** không có cơ chế, vì nó tạo niềm tin giả.
 
 
 ---
@@ -608,6 +811,11 @@ buộc ngân sách vận hành**. Hai câu khác nhau.
 | `ueba/phan_chung.py` → `oof_ensemble` | trả **ba** vector `copula`/`vae`/`F1` trên **cùng fold, cùng ô** — nền của guardrail |
 | `ueba/store.py` → `khoa_risk_set.parquet` | khoá risk set **không nhãn** (`user`·`day`·`tenure`·`tap`), dựng **một lần ở tiến trình riêng**; bam của nó vào mọi artefact |
 | `models/ket_qua/dang_ky_p8b.json` | đăng ký GĐ4–GĐ5: 6 quyết định khoá bằng số, nối vào chuỗi băm |
+| `models/bao_cao_gd45.py` → `docs/KET-QUA-GD4-GD5.md` | ★ **output + đánh giá GĐ4/GĐ5 để đọc và quyết định** — tệp `.md` được **sinh tự động** từ `ensemble.json` + ba tệp đăng ký, không con số nào gõ tay. Mạnh hơn `check_doc` *(canh SAU khi gõ)* vì ở đây **không có bước gõ nào để sai** |
+| `models/dinh_bang.py` → `models/ket_qua/dinh_bang.json` | 🔴 **CHẨN ĐOÁN, KHÔNG đăng ký** — đường `p@k` theo `k` cho `copula`/`vae`/`copula+vae`, paired bootstrap theo user ở **9 mốc `k`**. Quét nhiều `k` là **phơi nhiễm so sánh bội**, nên artefact tự mang cờ `loai: chan_doan_KHONG_dang_ky`. `k` của hợp đồng **không đổi** |
+| `models/bao_cao_dinh_bang.py` → `docs/DINH-BANG-VA-GOP.md` | ★ **sinh tự động** từ `dinh_bang.json` — trả lời *"đầu bảng ai tốt hơn"*, và **§2.1 phát hiện `vae`/`F1` dồn cảnh báo vào `ITAdmin`** trong khi `copula` dồn theo tỉ trọng dân số |
+| `models/tang12_max.py` → `models/ket_qua/tang12_max.json` | 🔨 **P8-v2 Tầng 1.2** — `max_percentile` dưới **chính sách vận hành** *(top-N/ngày)*, kèm paired bootstrap **áp lại chính sách trong từng lượt tái lấy mẫu** *(`bootstrap_cap_theo_user` lấy top-`k` **toàn cục**, không dùng được ở đây)*, TTFA, quy TP thêm về insider, bốn làn |
+| **`models/bao_cao_p8v2.py` → [`docs/P8-V2.md`](P8-V2.md)** | ★★ **Tập kết quả RIÊNG của P8-v2**, sinh tự động. Hồ sơ bước 7 **đã đóng** nằm ở tệp này và `KET-QUA-GD4-GD5.md`; **P8-V2.md chỉ chứa việc mở lại**. `dang_ky_p8e.json` **chưa ghi** ⇒ chưa ứng viên nào đủ tư cách thăng cấp |
 | `tests/test_p8_duong_ong.py` | ★ **test đường ống**: điều phối → schema artefact → xuất xứ → hợp đồng nền OOF. Tồn tại vì test **đơn vị** không chứng minh được hàm **được gọi** |
 
 ```bash

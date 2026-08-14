@@ -1,0 +1,55 @@
+{
+ "ly_do": "He qua cua GD3 (phan chung ngoai mau). Noi tiep p8b, KHONG sua nguoc p8b.",
+ "can_cu": {
+  "nguon": "phan_chung.oof_ensemble — 5 fold user-OOF, cung o, nen = copula_OOF",
+  "F1_truot": [
+   "top5",
+   "lift_role"
+  ],
+  "vae_truot": [
+   "onset",
+   "top5",
+   "lift_role"
+  ],
+  "copula_dat_moi_nguong_tuyet_doi": true,
+  "quy_tac_ap_dung": "dang_ky_p8b §1.1 dong 1 — copula on, VAE va F1 sup ⇒ van de o VAE"
+ },
+ "nhanh_bi_loai": [
+  "copula + vae + X"
+ ],
+ "nhanh_bi_loai_ly_do": "He qua DA DANG KY TRUOC o §1.1 dong 1, ap theo so OOF cua GD3. VAE khong lam tang phat hien (p@k +0,16 diem, onset 9/42 = 9/42) ma keo tap trung `role` len 4,88x (tran 2,00). Day KHONG phai quyet dinh moi — no la viec thi hanh mot quy tac viet ra truoc khi thay so.",
+ "sensitivity": [
+  "copula + X2",
+  "4 dong ablation"
+ ],
+ "rut_lai_quy_tac": {
+  "quy_tac": "D(X) = max( J_k(X, copula), J_k(X, vae) )",
+  "ly_do_rut": "nhanh ba mo hinh da chet (muc 1) — do bo sung so voi VAE khong con mua gi",
+  "ghi_chu_quan_trong": "⚠️ Quy tac nay CHUA TUNG DUOC CAI. `chon_thanh_phan` greedy khoi tu hat giong `copula` va VAE khong nam trong tap ung vien (`vae_mien_cong_1 = true`), nen `J_k(X, vae)` khong bao gio duoc tinh. No la dieu khoan tren giay suot tu p8b. Ghi lai o day de lan sau doi chieu dang ky <-> code truoc khi chay, khong phai sau — cung ho loi voi §7 muc 14 va 18."
+ },
+ "gd5_giao_thuc": {
+  "truoc": "in-sample — fit toan dev, cham toan dev, nen = copula in-sample",
+  "sau": "user-OOF 5 fold, cung o, nen = copula_OOF",
+  "n_fold": 5,
+  "ly_do": "GD3 do duoc: muc lac quan in-sample KHAC NHAU tuy mo hinh — copula +0,65 diem, VAE +2,76 diem, tuc gap 4,2 lan. Nen HIEU cua hai so in-sample khong co nghia. Rui ro cu the o GD5: X1 co the la `knn` hoac `lof`, hai mo hinh LUU THANG hang huan luyen — cham in-sample thi lang gieng gan nhat cua mot diem la CHINH NO, nen muc lac quan co the lon hon VAE rat nhieu.",
+  "day_la_doi_gi": "Doi GIAO THUC DO, khong phai noi rao. Quy tac 'phai hon copula' KHONG doi; chi gia tri tham chieu di theo giao thuc. Bam TRUOC khi tham_do chay.",
+  "p_at_k_tham_chieu_moi": 0.2472,
+  "p_at_k_tham_chieu_cu": 0.2537
+ },
+ "dinh_chinh_p8b": {
+  "truong": "guardrail_thang_cap.p_at_k_toi_thieu",
+  "gia_tri": 0.2537,
+  "trang_thai": "khong_duoc_cuong_che",
+  "ghi_chu": "⚠️ `_cham_7_guardrail` CHUA TUNG doc truong nay — rao `p@k` hoan toan tuong doi so voi `nen`. He qua tot: doi giao thuc sang OOF lam nguong tu di theo (24,72%) ma KHONG can sua mot dong code nao. He qua xau: dang ky chua mot con so ma khong ai cuong che, va no da nam do tu p8b. Giu truong lai (khong xoa) de doi chieu duoc, nhung danh dau ro."
+ },
+ "khong_doi": [
+  "ung_vien_chinh = copula + X1 (khoa o §1.2, KHONG phu thuoc ket qua)",
+  "thu_tu_chon X1/X2 (§1.6)",
+  "cong_hop_le_on_dinh — 4 nguong",
+  "ablation 4 dong, eligible_for_promotion = false",
+  "neu_khong_vuot — giu copula don + top-N/ngay, dong P8",
+  "GD4 KHONG doc nhan"
+ ],
+ "dang_ky_p8b_goc": "0e4986dedd606ca1367a2b678c71808dee1b5a10607ec195eb3260397189e428",
+ "hash_dang_ky": "5ae9859ac4f4ef00e7949950bf71d0ae80fecfd3611bc3d313bb2fed5e5f2ac2"
+}

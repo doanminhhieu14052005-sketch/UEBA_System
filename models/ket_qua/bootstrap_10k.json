@@ -1,0 +1,97 @@
+{
+ "loai": "bootstrap_10k_sau_dang_ky",
+ "hash_dang_ky_p8e": "7b792c9a4dfe6f70d52c7963d1234c1ea347c0d8846f212c444740082d5093ff",
+ "n_lan": 10000,
+ "seed": 7,
+ "don_vi": "user",
+ "nen": "copula",
+ "chinh_sach": {
+  "ten": "top-N moi ngay",
+  "B": 5,
+  "tran_ngay": 3
+ },
+ "canh_bao": "Ban 1.000 luot DA BI NHIN va da khai trong p8e. Ban nay chay SAU khi dang ky chot; KHONG duoc sua luat thang du ket qua the nao.",
+ "tai_lap_hai_tien_trinh": {
+  "trung_khop_bit_chinh_xac": true,
+  "n_o_lech": 0,
+  "ty_le_o_lech": 0.0,
+  "max_abs_lech": 0.0,
+  "spearman": 1.0,
+  "ghi_chu": "`copula` cua lat A va lat B sinh o HAI TIEN TRINH khac nhau, cung seed, cung phan bo fold. Lech = bang chung truc tiep cho §7 muc 32."
+ },
+ "precision": {
+  "copula": 0.1887713588283157,
+  "A_max(copula,vae_goc)": 0.23189585028478438,
+  "vae_goc": 0.21562245728234336,
+  "B_max(copula,vae_rank)": 0.1741253051261188,
+  "vae_rank": 0.13751017087062653
+ },
+ "muc": {
+  "A_max(copula,vae_goc)": {
+   "quan_sat": 0.04312449145646868,
+   "trung_binh_boot": 0.039005018113050814,
+   "ci95": [
+    0.018790466186474605,
+    0.06026058631921824
+   ],
+   "p_hai_phia": 0.0,
+   "ty_le_luot_duong": 1.0,
+   "co_bang_chung": true
+  },
+  "vae_goc": {
+   "quan_sat": 0.026851098454027666,
+   "trung_binh_boot": 0.027427222284983566,
+   "ci95": [
+    0.004065040650406498,
+    0.05383360522022837
+   ],
+   "p_hai_phia": 0.0196,
+   "ty_le_luot_duong": 0.9902,
+   "co_bang_chung": true
+  },
+  "B_max(copula,vae_rank)": {
+   "quan_sat": -0.014646053702196904,
+   "trung_binh_boot": -0.004993926259938091,
+   "ci95": [
+    -0.023615635179153105,
+    0.014634146341463428
+   ],
+   "p_hai_phia": 0.6248,
+   "ty_le_luot_duong": 0.2836,
+   "co_bang_chung": false
+  },
+  "vae_rank": {
+   "quan_sat": -0.051261187957689164,
+   "trung_binh_boot": -0.044754248042920136,
+   "ci95": [
+    -0.0741042345276873,
+    -0.013832384052074875
+   ],
+   "p_hai_phia": 0.0052,
+   "ty_le_luot_duong": 0.0022,
+   "co_bang_chung": true
+  }
+ },
+ "holm": {
+  "ho": [
+   "A_max(copula,vae_goc)",
+   "B_max(copula,vae_rank)"
+  ],
+  "alpha": 0.05,
+  "ket_qua": {
+   "A_max(copula,vae_goc)": {
+    "hang": 1,
+    "p": 0.0,
+    "nguong_holm": 0.025,
+    "bac_bo_H0": true
+   },
+   "B_max(copula,vae_rank)": {
+    "hang": 2,
+    "p": 0.6248,
+    "nguong_holm": 0.05,
+    "bac_bo_H0": false
+   }
+  },
+  "ghi_chu": "Ho chi gom CHINH SACH HOAN CHINH promotable. `vae_goc` va `vae_rank` don la CHAN DOAN, khong vao ho, khong thang cap."
+ }
+}

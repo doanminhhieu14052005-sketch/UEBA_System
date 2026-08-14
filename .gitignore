@@ -1,21 +1,33 @@
-# Du lieu CERT cuc bo: raw CSV, parquet trung gian va panel. Khong commit du lieu nguon.
-/data/
-
-# Moi truong va cache Python cuc bo.
-/.venv/
-/.pytest_cache/
-**/__pycache__/
+# ── Python ───────────────────────────────────────────────────────────
+__pycache__/
 *.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
 
-# Artefact kiem thu cuc bo.
+# Moi truong, du lieu CERT va artefact kiem thu cuc bo.
+/.venv/
+/data/
+/.codex/
 .coverage
 htmlcov/
 
-# Ket qua train/evaluate va file phat sinh cua dashboard local.
-/models/ket_qua/
-/.codex/
+# File phat sinh cua dashboard local.
 /dashboard/web/node_modules/
 /dashboard/web/dist/
 /dashboard/web/*.tsbuildinfo
 /dashboard/web/vite.config.js
 /dashboard/web/vite.config.d.ts
+
+# ── Tep nhap trong phien lam viec ────────────────────────────────────
+# ⚠️ `_gd3.md` da tung lot vao mot commit that. Cac tep `_*.md` la ban
+#    trung gian sinh tu JSON de chen vao tai lieu — chung KHONG phai
+#    nguon su that, va giu chung lai se tao ra mot ban thu hai cua so
+#    lieu ma khong ai canh.
+_*.md
+_*.py
+
+# ── KHONG ignore: ket qua va dang ky ─────────────────────────────────
+# `models/ket_qua/*.json` va `dang_ky_lich_su.jsonl` PHAI duoc theo doi.
+# Chuoi bam chi co nghia neu lich su cua no truy nguoc duoc.
+!models/ket_qua/*.json
+!models/ket_qua/*.jsonl

@@ -376,6 +376,744 @@ def dang_ky_p8b(chi_xem: bool = False) -> dict:
     return noi_dung
 
 
+DANG_KY_C = RA / "dang_ky_p8c.json"
+
+# ══════════════════════════════ PHU LUC DANG KY P8c — HE QUA CUA GD3
+#
+# ⚠️ ⚠️ VI SAO PHAI CO PHU LUC THU BA thay vi sua `dang_ky_p8b.json`. Ba trong bon muc duoi
+#    day duoc viet SAU khi da thay so co nhan cua GD3. Sua nguoc vao p8b roi coi la "van la
+#    thi nghiem cu" se xoa mat dung dieu quan trong nhat: rang chung la HE QUA cua mot phep
+#    do, chu khong phai gia dinh ban dau. Chuoi bam chi noi them, khong bao gio sua lui.
+#
+# ⚠️ Va muc 3 (doi GD5 sang OOF) PHAI duoc bam TRUOC khi `--phep tham_do` chay. Neu chot
+#    giao thuc sau khi da thay shortlist thi khong ai — ke ca chinh nguoi viet — phan biet
+#    duoc "doi giao thuc vi bai hoc phuong phap" voi "doi giao thuc vi so khong dep".
+DANG_KY_P8C = {
+    "ly_do": ("He qua cua GD3 (phan chung ngoai mau). Noi tiep p8b, KHONG sua nguoc p8b."),
+    "can_cu": {
+        "nguon": "phan_chung.oof_ensemble — 5 fold user-OOF, cung o, nen = copula_OOF",
+        "F1_truot": ["top5", "lift_role"],
+        "vae_truot": ["onset", "top5", "lift_role"],
+        "copula_dat_moi_nguong_tuyet_doi": True,
+        "quy_tac_ap_dung": "dang_ky_p8b §1.1 dong 1 — copula on, VAE va F1 sup ⇒ van de o VAE",
+    },
+
+    # ── 1 ────────────────────────────────────────────────────────────────
+    "nhanh_bi_loai": ["copula + vae + X"],
+    "nhanh_bi_loai_ly_do": (
+        "He qua DA DANG KY TRUOC o §1.1 dong 1, ap theo so OOF cua GD3. VAE khong lam tang "
+        "phat hien (p@k +0,16 diem, onset 9/42 = 9/42) ma keo tap trung `role` len 4,88x "
+        "(tran 2,00). Day KHONG phai quyet dinh moi — no la viec thi hanh mot quy tac viet "
+        "ra truoc khi thay so."),
+    "sensitivity": ["copula + X2", "4 dong ablation"],
+
+    # ── 2 ────────────────────────────────────────────────────────────────
+    "rut_lai_quy_tac": {
+        "quy_tac": "D(X) = max( J_k(X, copula), J_k(X, vae) )",
+        "ly_do_rut": "nhanh ba mo hinh da chet (muc 1) — do bo sung so voi VAE khong con mua gi",
+        "ghi_chu_quan_trong": (
+            "⚠️ Quy tac nay CHUA TUNG DUOC CAI. `chon_thanh_phan` greedy khoi tu hat giong "
+            "`copula` va VAE khong nam trong tap ung vien (`vae_mien_cong_1 = true`), nen "
+            "`J_k(X, vae)` khong bao gio duoc tinh. No la dieu khoan tren giay suot tu p8b. "
+            "Ghi lai o day de lan sau doi chieu dang ky <-> code truoc khi chay, khong phai "
+            "sau — cung ho loi voi §7 muc 14 va 18."),
+    },
+
+    # ── 3 ────────────────────────────────────────────────────────────────
+    "gd5_giao_thuc": {
+        "truoc": "in-sample — fit toan dev, cham toan dev, nen = copula in-sample",
+        "sau": "user-OOF 5 fold, cung o, nen = copula_OOF",
+        "n_fold": 5,
+        "ly_do": (
+            "GD3 do duoc: muc lac quan in-sample KHAC NHAU tuy mo hinh — copula +0,65 diem, "
+            "VAE +2,76 diem, tuc gap 4,2 lan. Nen HIEU cua hai so in-sample khong co nghia. "
+            "Rui ro cu the o GD5: X1 co the la `knn` hoac `lof`, hai mo hinh LUU THANG hang "
+            "huan luyen — cham in-sample thi lang gieng gan nhat cua mot diem la CHINH NO, "
+            "nen muc lac quan co the lon hon VAE rat nhieu."),
+        "day_la_doi_gi": (
+            "Doi GIAO THUC DO, khong phai noi rao. Quy tac 'phai hon copula' KHONG doi; chi "
+            "gia tri tham chieu di theo giao thuc. Bam TRUOC khi tham_do chay."),
+        "p_at_k_tham_chieu_moi": 0.2472,
+        "p_at_k_tham_chieu_cu": 0.2537,
+    },
+
+    # ── 4 ────────────────────────────────────────────────────────────────
+    "dinh_chinh_p8b": {
+        "truong": "guardrail_thang_cap.p_at_k_toi_thieu",
+        "gia_tri": 0.2537,
+        "trang_thai": "khong_duoc_cuong_che",
+        "ghi_chu": (
+            "⚠️ `_cham_7_guardrail` CHUA TUNG doc truong nay — rao `p@k` hoan toan tuong doi "
+            "so voi `nen`. He qua tot: doi giao thuc sang OOF lam nguong tu di theo "
+            "(24,72%) ma KHONG can sua mot dong code nao. He qua xau: dang ky chua mot con "
+            "so ma khong ai cuong che, va no da nam do tu p8b. Giu truong lai (khong xoa) "
+            "de doi chieu duoc, nhung danh dau ro."),
+    },
+
+    "khong_doi": [
+        "ung_vien_chinh = copula + X1 (khoa o §1.2, KHONG phu thuoc ket qua)",
+        "thu_tu_chon X1/X2 (§1.6)",
+        "cong_hop_le_on_dinh — 4 nguong",
+        "ablation 4 dong, eligible_for_promotion = false",
+        "neu_khong_vuot — giu copula don + top-N/ngay, dong P8",
+        "GD4 KHONG doc nhan",
+    ],
+}
+
+
+def dang_ky_p8c(chi_xem: bool = False) -> dict:
+    """Phu luc thu ba — he qua cua GD3. Noi tiep chuoi bam cua p8b."""
+    noi_dung = dict(DANG_KY_P8C)
+    if not DANG_KY_B.exists():
+        raise SystemExit("⛔ Chua co dang_ky_p8b.json — chay `--dang-ky-p8b` TRUOC.")
+    noi_dung["dang_ky_p8b_goc"] = json.loads(
+        DANG_KY_B.read_text(encoding="utf-8"))["hash_dang_ky"]
+    h = _bam(noi_dung)
+
+    print(f"\n  ══ PHU LUC DANG KY P8c — HE QUA CUA GD3 ══   hash {h[:16]}…")
+    print(f"  noi tiep p8b: {noi_dung['dang_ky_p8b_goc'][:16]}…\n")
+    cc = noi_dung["can_cu"]
+    print(f"  Can cu : {cc['quy_tac_ap_dung']}")
+    print(f"           VAE truot {cc['vae_truot']} · F1 truot {cc['F1_truot']}\n")
+    print(f"  ① LOAI nhanh   : {', '.join(noi_dung['nhanh_bi_loai'])}")
+    print(f"     con sensitivity: {', '.join(noi_dung['sensitivity'])}")
+    r = noi_dung["rut_lai_quy_tac"]
+    print(f"  ② RUT quy tac  : {r['quy_tac']}")
+    print(f"     ⚠️ quy tac nay CHUA TUNG DUOC CAI — xem ghi_chu_quan_trong")
+    g5 = noi_dung["gd5_giao_thuc"]
+    print(f"  ③ GD5 giao thuc: {g5['truoc']}")
+    print(f"                 → {g5['sau']}")
+    print(f"     nguong p@k tham chieu: {g5['p_at_k_tham_chieu_cu']*100:.2f}% "
+          f"→ {g5['p_at_k_tham_chieu_moi']*100:.2f}%  (copula OOF)")
+    print(f"     ⚠️ {g5['day_la_doi_gi']}")
+    d4 = noi_dung["dinh_chinh_p8b"]
+    print(f"  ④ DINH CHINH   : `{d4['truong']}` = {d4['gia_tri']} → {d4['trang_thai']}")
+    print(f"\n  KHONG doi: {' · '.join(noi_dung['khong_doi'])}\n")
+
+    if chi_xem:
+        print("  (--xem: KHONG ghi, KHONG noi chuoi bam)\n")
+        return noi_dung
+
+    RA.mkdir(parents=True, exist_ok=True)
+    truoc = None
+    if LICH_SU.exists():
+        dong = [x for x in LICH_SU.read_text(encoding="utf-8").splitlines() if x.strip()]
+        truoc = json.loads(dong[-1])["hash"] if dong else None
+    with LICH_SU.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"thoi_diem": time.strftime("%Y-%m-%dT%H:%M:%S"), "hash": h,
+                            "hash_truoc": truoc, "loai": "p8c_he_qua_gd3",
+                            "python": platform.python_version()}, ensure_ascii=False) + "\n")
+    noi_dung["hash_dang_ky"] = h
+    DANG_KY_C.write_text(json.dumps(noi_dung, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  da ghi {DANG_KY_C.name} + noi vao {LICH_SU.name}\n")
+    return noi_dung
+
+
+DANG_KY_D = RA / "dang_ky_p8d.json"
+
+# ══════════════════════════ PHU LUC DANG KY P8d — DOI HAT GIONG CUA GD4
+#
+# ⚠️ ⚠️ DAY LA THAY DOI NHAY CAM NHAT CUA CA BUOC 7, va no phai chiu duoc mot cau hoi:
+#    *"co phai ban doi hat giong vi hat giong cu cho ket qua xau khong?"*
+#
+#    Tra loi: phep do dan toi thay doi nay **khong nhin nhan**. `tap_trung_khong_nhan`
+#    `assert` khong co `y_event`/`la_insider`/`kich_ban`, va ca tien trinh chay qua
+#    `nap_khong_nhan` (doc `khoa_risk_set.parquet`, khong cham `panel_full.parquet`).
+#    Khong co con so co nhan nao ton tai trong tien trinh do. Nen day KHONG phai chon
+#    theo ket qua — R3 khong bi vi pham.
+#
+# ⚠️ Nhung mot dieu KHAC thi phai noi thang: hat giong cu la **cau hinh san xuat da chot
+#    o buoc 6**, va no **truot cong on dinh khong-nhan cua chinh du an nay**. Doi hat
+#    giong KHONG xoa dieu do. No van la mot ket luan ve buoc 6 va phai duoc bao cao.
+DANG_KY_P8D = {
+    "ly_do": ("Hat giong cua greedy GD4 truot cong ① tang 4A. Doi sang bien the "
+              "`khoi_phat`. Can cu KHONG NHAN. Noi tiep p8c, KHONG sua nguoc."),
+
+    "hat_giong_cu": "copula/goc/ca_nhan/tho/c1",
+    "hat_giong_moi": "copula/goc/ca_nhan/khoi_phat/c1",
+    "chi_doi_mot_truc": "bien_doi_diem: tho → khoi_phat (4 truc con lai giu nguyen)",
+
+    "can_cu": {
+        "khong_nhan": True,
+        "nguon": ("models/ket_qua/chan_doan/gd4_top5_4A.csv — 4A tren 48 ung vien chay "
+                  "duoc, tien trinh nap qua `nap_khong_nhan`"),
+        "lat_do": {"fit": 99802, "history": 12311, "probe": 32303, "k_B5": 275},
+        "hat_giong_cu_truot": {
+            "muc": "khong_don_canh_bao (top5_ty_le)",
+            "gia_tri": 0.28, "nguong": 0.25,
+            "tai_lap": True, "co_nan": False, "ty_le_phan_biet": 0.2738,
+            "ghi_chu": "chi truot DUNG mot muc; ba muc con lai cua 4A deu qua"},
+        "hat_giong_moi_dat": {"top5_ty_le": 0.2036, "nguong": 0.25},
+        "nguong_khong_sai_hieu_chuan": {
+            "n_qua_tren_tong": [30, 48], "trung_vi": 0.2055,
+            "hat_giong_cu_xep_thu": [34, 48],
+            "ket_luan": ("nguong 0,25 nam TREN trung vi va 62,5% ung vien qua duoc, nen "
+                         "no khong sai hieu chuan cho lat probe nay. Hat giong cu nam o "
+                         "nua te hon — no truot THAT.")},
+        "mau_hinh_he_thong": {
+            "khoi_phat": {"trung_vi_top5": 0.1418, "qua": [24, 24]},
+            "tho": {"trung_vi_top5": 0.3400, "qua": [6, 24]},
+            "co_che": ("`diem_khoi_phat` chuan hoa moi user so voi trung vi truot cua "
+                       "CHINH HO, nen mot nguoi von luon cao thoi khong con chiem bang. "
+                       "Phan tan canh bao la he qua CAU TAO, khong phai may man.")},
+    },
+
+    "dieu_KHONG_duoc_ket_luan": [
+        "KHONG duoc noi `khoi_phat` phat hien TOT HON — phep do nay khong nhin nhan.",
+        "KHONG duoc noi buoc 6 chon sai — buoc 6 chon theo p@k/onset CO NHAN, day la mot "
+        "truc khac va mot cong khac.",
+        "KHONG duoc coi viec doi hat giong la da xu ly xong viec cau hinh san xuat truot "
+        "cong on dinh. Do van la mot ket luan ve buoc 6, phai bao cao mentor.",
+    ],
+
+    # ── LOF: loai vi ly do CAU TRUC, khong phai vi diem ──────────────────
+    "lof_loai_cau_truc": {
+        "n_cau_hinh": 8,
+        "ly_do": ("LOF (transductive) chi cham duoc CHINH tap da fit. Giao thuc cong ① la "
+                  "fit tren FIT roi cham PROBE — hai tap ROI NHAU theo thiet ke. LOF "
+                  "khong the tham gia, va do la tinh chat cua thuat toan chu khong phai "
+                  "ket qua cua no."),
+        "he_qua_so_dem": "56 cau hinh logic → 48 chay duoc (44 → 40 cau hinh fit)",
+        "ghi_chu": ("Dang ky p8b dem 56 khi gia dinh ca 7 mo hinh deu chay duoc giao thuc "
+                    "nay. Do la mot gia dinh SAI ma khong ai kiem truoc khi chay."),
+    },
+
+    "khong_doi": [
+        "ung_vien_chinh = copula + X1 (khoa o §1.2)",
+        "thu_tu_chon X1/X2 (§1.6) — J_k@5 → worst-case J_k → rho → chu cai",
+        "4 nguong cua cong ① (0,90 · 0,30 · 0,01 · 0,25)",
+        "GD5 cham bang OOF, nen copula_OOF (p8c muc 3)",
+        "GD4 KHONG doc nhan",
+        "neu_khong_vuot — giu copula don + top-N/ngay, dong P8",
+    ],
+}
+
+
+def dang_ky_p8d(chi_xem: bool = False) -> dict:
+    """Phu luc thu tu — doi hat giong GD4. Noi tiep chuoi bam cua p8c."""
+    noi_dung = dict(DANG_KY_P8D)
+    if not DANG_KY_C.exists():
+        raise SystemExit("⛔ Chua co dang_ky_p8c.json — chay `--dang-ky-p8c` TRUOC.")
+    noi_dung["dang_ky_p8c_goc"] = json.loads(
+        DANG_KY_C.read_text(encoding="utf-8"))["hash_dang_ky"]
+    h = _bam(noi_dung)
+
+    print(f"\n  ══ PHU LUC DANG KY P8d — DOI HAT GIONG GD4 ══   hash {h[:16]}…")
+    print(f"  noi tiep p8c: {noi_dung['dang_ky_p8c_goc'][:16]}…\n")
+    print(f"  hat giong : {noi_dung['hat_giong_cu']}")
+    print(f"           →  {noi_dung['hat_giong_moi']}")
+    print(f"              ({noi_dung['chi_doi_mot_truc']})\n")
+    cc = noi_dung["can_cu"]
+    t = cc["hat_giong_cu_truot"]
+    print(f"  Can cu (KHONG NHAN — {cc['nguon'].split(' — ')[0]}):")
+    print(f"     hat giong cu truot `{t['muc']}`: {t['gia_tri']:.4f} > {t['nguong']}")
+    print(f"     hat giong moi     : {cc['hat_giong_moi_dat']['top5_ty_le']:.4f} <= "
+          f"{cc['hat_giong_moi_dat']['nguong']}")
+    nk = cc["nguong_khong_sai_hieu_chuan"]
+    print(f"     nguong co sai hieu chuan khong? KHONG — {nk['n_qua_tren_tong'][0]}/"
+          f"{nk['n_qua_tren_tong'][1]} ung vien qua, trung vi {nk['trung_vi']:.4f}; "
+          f"hat giong cu xep thu {nk['hat_giong_cu_xep_thu'][0]}/"
+          f"{nk['hat_giong_cu_xep_thu'][1]}")
+    mh = cc["mau_hinh_he_thong"]
+    print(f"     mau hinh: khoi_phat trung vi {mh['khoi_phat']['trung_vi_top5']:.4f} "
+          f"(qua {mh['khoi_phat']['qua'][0]}/{mh['khoi_phat']['qua'][1]})  ·  "
+          f"tho {mh['tho']['trung_vi_top5']:.4f} "
+          f"(qua {mh['tho']['qua'][0]}/{mh['tho']['qua'][1]})")
+    print(f"\n  ⚠️ KHONG duoc ket luan:")
+    for x in noi_dung["dieu_KHONG_duoc_ket_luan"]:
+        print(f"     · {x}")
+    lf = noi_dung["lof_loai_cau_truc"]
+    print(f"\n  LOF loai vi CAU TRUC ({lf['n_cau_hinh']} cau hinh): {lf['he_qua_so_dem']}")
+    print(f"\n  KHONG doi: {' · '.join(noi_dung['khong_doi'])}\n")
+
+    if chi_xem:
+        print("  (--xem: KHONG ghi, KHONG noi chuoi bam)\n")
+        return noi_dung
+
+    RA.mkdir(parents=True, exist_ok=True)
+    truoc = None
+    if LICH_SU.exists():
+        dong = [x for x in LICH_SU.read_text(encoding="utf-8").splitlines() if x.strip()]
+        truoc = json.loads(dong[-1])["hash"] if dong else None
+    with LICH_SU.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"thoi_diem": time.strftime("%Y-%m-%dT%H:%M:%S"), "hash": h,
+                            "hash_truoc": truoc, "loai": "p8d_doi_hat_giong",
+                            "python": platform.python_version()}, ensure_ascii=False) + "\n")
+    noi_dung["hash_dang_ky"] = h
+    DANG_KY_D.write_text(json.dumps(noi_dung, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  da ghi {DANG_KY_D.name} + noi vao {LICH_SU.name}\n")
+    return noi_dung
+
+
+DANG_KY_E = RA / "dang_ky_p8e.json"
+
+# ══════════════════════════ PHU LUC DANG KY P8e — HOP DONG VAN HANH + PHAM VI P8-v2
+#
+# ⚠️ ⚠️ DAY LA DANG KY CUA MOT BUOC DA TUNG DONG. Buoc 7 dong 2026-08-11 voi ket luan
+#    AM da dang ky truoc. Mo lai vi *"ket qua te"* la dung hinh dang ma chuoi bam sinh
+#    ra de chan — nen p8e phai mang theo NAM CAN CU doc lap voi viec ket qua dep hay xau,
+#    va ca nam deu duoc phat hien SAU khi P8 dong.
+#
+# ⚠️ Moi con so o §"da_bi_nhin" DA BI NHIN truoc khi dang ky nay ton tai. Khai ra la bat
+#    buoc: khong duoc gia vo bat dau tu so khong. Do la ly do p8e KHONG the tuyen bo minh
+#    la mot phep kiem xac nhan — no la EXPLORATORY, va locked test P9 moi la xac nhan.
+DANG_KY_P8E = {
+    "ly_do": ("Hop dong van hanh (top-N/ngay) + pham vi P8-v2. Noi tiep p8d, KHONG sua "
+              "nguoc. P8-v2 la EXPLORATORY; xac nhan duy nhat la locked test o P9."),
+
+    "nam_can_cu_mo_lai": [
+        "Tang rui ro P8d do tren `s_tt` = ensemble F1 — diem so ma chinh GD5 da loai (khuyet tat)",
+        "`CHINH['ma_tran']` la tham so dang ky khong dong nao doc (khuyet tat)",
+        "`copula/rank` == `copula/goc` (Spearman 0,9946-0,9991) => dong ablation +0,73 do "
+        "mot QUY UOC PHA HOA, khong do mot cai thien (ket luan sai da ghi)",
+        "`vae/rank` chua bao gio duoc do — GD4 quet 7 mo hinh KHONG co `vae` (lo hong thiet ke)",
+        "`F2` (max phan vi) DA dang ky truoc lam gia thuyet P10' tu 2026-08-06 (co tu truoc)",
+    ],
+
+    # ── 1. HOP DONG DO LUONG HAI TANG ────────────────────────────────────
+    "hop_dong_hai_tang": {
+        "k_toan_cuc": {
+            "vai_tro": "benchmark xep hang LICH SU, de doi chieu voi cac buoc truoc",
+            "7_rao_cu": "GIU NGUYEN va CHI co hieu luc o tang nay",
+            "ket_qua_cu": "KHONG xoa, KHONG sua",
+        },
+        "top_n_moi_ngay": {
+            "vai_tro": "HOP DONG VAN HANH CHINH — can cu chon chinh sach mang sang P9",
+            "B": 5, "tran_ngay": 3,
+        },
+        "backtest_cuon": {
+            "vai_tro": "phep kiem DO BEN theo thoi gian cua top-N/ngay",
+            "KHONG_phai": "hop dong thu ba",
+            "cam": "khong dung de chon lai sau khi mo locked test",
+        },
+    },
+
+    # ── 2. DOI TEN DUT KHOAT HAI DAI LUONG `onset` ───────────────────────
+    #    ⚠️ Day la lop loi DA MAC MOT LAN (§7 muc 37): bang guardrail sinh ra in 42/42
+    #       thay vi 9/42 va TRONG HOAN TOAN HOP LY. Khoa artefact giu nguyen de khong pha
+    #       check_doc; chi TEN HIEN THI doi — cung cach da lam voi F1/F2.
+    "doi_ten_onset": {
+        "onset_head_precision_at_42": {
+            "khoa_artefact": "onset_n", "tang": "k_toan_cuc",
+            "dinh_nghia": "lay top-42 o, dem bao nhieu o la ngay khoi phat",
+            "copula": "9/42"},
+        "onset_operational_recall": {
+            "khoa_artefact": "onset_recall_n", "tang": "top_n_moi_ngay",
+            "dinh_nghia": "trong 42 ngay khoi phat, bao nhieu ngay lot danh sach",
+            "copula": "35/42"},
+        "cam": "KHONG dung chu `onset` tran o bat cu dau",
+    },
+
+    # ── 3. HOP DONG VAN HANH — NAM muc, KHONG phai bo 7 rao thu hai ──────
+    #    ⚠️ Vi sao khong mang bo 7 rao sang: duoi top-N/ngay chinh `copula` — NEN, cau hinh
+    #       dang giu lai — truot `top5` 12,21% (tran cu 12%) va `macro` 63,08% (san cu 65%).
+    #       Mot bo rao danh truot chinh nen cua no thi khong cham duoc ai. Tran 12% von duoc
+    #       dat khi copula = 8,54% o `k` toan cuc, KHONG co suy dan van hanh nao.
+    "hop_dong_van_hanh": {
+        "1_primary": {"chi_so": "precision duoi top-N/ngay", "luat": "> copula",
+                      "loai": "cong"},
+        "2_incident_recall": {"nen_copula": "42/42", "bien_suy_giam_toi_da": 0,
+                              "luat": "khong duoc mat incident nao", "loai": "cong",
+                              "ly_do_bien": ("42/42 da kich tran. Mat 1 incident tren dev la "
+                                             "2,4% recall, nhung o muc THUC THE do la mot "
+                                             "nguoi bi bo sot HOAN TOAN.")},
+        "3_onset_operational_recall": {"nen_copula": "35/42", "bien_suy_giam_toi_da": 1,
+                                       "luat": ">= 34/42", "loai": "cong",
+                                       "ly_do_bien": ("Phat hien SOM la truc duy nhat chua "
+                                                      "cai thien duoc suot ca P8 — bien chat.")},
+        "4_bao_cao_bat_buoc": {"chi_so": ["macro", "recall kb1", "recall kb2", "recall kb3"],
+                               "loai": "bao cao, KHONG phai cong"},
+        "5_chi_so_an_toan": {"chi_so": ["top5", "persona_excess"],
+                             "loai": "bao cao/an toan",
+                             "ghi_chu": ("CHUA dat nguong tuyet doi moi khi chua co can cu "
+                                         "van hanh. Bao cao de doc, khong de tu dong loai.")},
+    },
+
+    # ── 4. PHAM VI — DUNG HAI CAU HINH, ABLATION MOT BIEN ────────────────
+    "pham_vi": {
+        "A": {"policy_id": "max(copula_goc, vae_goc) + top-N/ngay", "trang_thai": "da_do",
+              "eligible_for_promotion": True},
+        "B": {"policy_id": "max(copula_goc, vae_rank) + top-N/ngay", "trang_thai": "chua_chay",
+              "eligible_for_promotion": True},
+        "bien_duy_nhat_thay_doi": "ma tran dau vao cua VAE: goc -> rank",
+        "giu_nguyen": ["dac trung", "fold theo user", "5 seed", "epoch",
+                       "hieu chinh output ve phan vi", "ngan sach", "cach danh gia"],
+        "KHONG_mo": ["E1 hai hang doi", "E2 ba lan", "E3 gating", "Deep SVDD", "RRCF",
+                     "min_percentile", "product"],
+        "n_chinh_sach_promotable": 2,
+        "hieu_chinh_boi": ("Ho 2 phan tu. Bao ca hai ket qua; khong chon `k` hay chi so sau "
+                           "khi nhin. P8-v2 la EXPLORATORY nen Holm chi kiem soat noi bo."),
+        "can_cu_khong_nhan_cua_B": {
+            "nguon": "models/ket_qua/truc_rank.json",
+            "spearman_goc_rank": 0.911036, "trung_top_k": "153/275",
+            "top5": "0,2691 -> 0,1964", "ket_cuc_cong": "truot -> DAT",
+            "ghi_chu": "Do o tien trinh KHONG NHAN. Day la gia thuyet DUY NHAT P8-v2 mo them."},
+    },
+
+    # ── 5. KHUYEN NGHI HIEN TAI ──────────────────────────────────────────
+    "khuyen_nghi_hien_tai": {
+        "baseline_an_toan": "copula + top-N/ngay",
+        "bo_tang_risk_score": ("Tren `copula` no lam precision GIAM 0,49 diem "
+                               "(20,10% -> 19,61%). `+3,01` cu do tren ensemble F1 — cau "
+                               "hinh GD5 da loai."),
+        "max_copula_vae": "UNG VIEN TREN DEVELOPMENT — chua phai khuyen nghi san xuat",
+    },
+
+    # ── 6. P9 — AMENDMENT CO KIEM SOAT CHO BUOC 4 ────────────────────────
+    "p9_amendment_buoc_4": {
+        "loai": "amendment CO KIEM SOAT, KHONG phai viet lai buoc 4",
+        "khong_doi": ["split dev/test", "benchmark k=385 toan cuc",
+                      "khong mo nhan truoc", "khong sua du lieu locked test",
+                      "khong mo lai dac trung", "khong mo lai ho mo hinh", "khong mo lai du lieu"],
+        "bo_sung": "top-N/ngay lam HOP DONG VAN HANH, dang ky TRUOC khi mo test",
+        "dang_ky_truoc_khi_mo_test": [
+            "MOT chinh sach thang duy nhat tu A/B",
+            "top-N/ngay la ket qua van hanh CHINH",
+            "k=385 toan cuc VAN tinh, nhung la benchmark PHU",
+            "backtest KHONG dung de chon lai sau khi mo test",
+            "moi metric tinh trong CUNG MOT lan mo locked test; sau do KHONG chinh model, "
+            "nguong hay luat thang",
+        ],
+        "hop_dong_cu": "LUU NGUYEN, phan bo sung ghi ro la bo sung",
+    },
+
+    # ── 7. BON CAVEAT BAT BUOC NOI KEM MOI CON SO ────────────────────────
+    "caveat_bat_buoc": [
+        ("42/42 incident KHONG co nghia 'da phat hien toan bo tan cong'. No co nghia: tren "
+         "development, voi ngan sach hien tai, moi insider co IT NHAT MOT ngay doc hai lot "
+         "danh sach. Mot hit trong cua so dai cung tinh. => Chi so nay DA BAO HOA va khong "
+         "con phan biet duoc cac mo hinh. Van phai do TTFA, onset_operational_recall, tung "
+         "kich ban."),
+        ("42/42 co nguy co duoc LAM DE boi cau truc CERT r4.2: du lieu mo phong, ti le "
+         "insider cao, kb2 dai nen nhieu co hoi bi bat. Caveat phai nam CA trong ho so ky "
+         "thuat LAN bao cao ngan cho mentor."),
+        ("max(copula,vae) la ensemble that ve mat ky thuat, nhung CHI duoc trinh bay la "
+         "ensemble cai thien XEP HANG NGAY DOC HAI / precision. CHUA duoc noi no phat hien "
+         "them incident hoac phat hien som hon."),
+        ("Khong bo ket qua tong, nhung BAT BUOC dat canh bang kb1/kb2/kb3 va macro. Phai noi "
+         "ro 83/86 TP bo sung thuoc kb2; chi dua precision tong thi kb2 se chi phoi con so."),
+    ],
+
+    # ── 8. SO PHOI NHIEM — DA BI NHIN TRUOC KHI DANG KY NAY TON TAI ──────
+    "da_bi_nhin": {
+        "dinh_bang.json": ["duong p@k 9 moc k", "paired bootstrap 1.000 luot o tung moc",
+                           "do on dinh dau", "6 toan tu hop nhat voi du 7 rao",
+                           "phan ra 4 lan kem alert/FP/precision",
+                           "lift_role va role modal theo k", "attack lift theo role",
+                           "3 con so contamination"],
+        "truc_rank.json": ["copula 4 to hop", "vae 2 to hop", "truc goc|rank", "KHONG NHAN"],
+        "tang12_max.json": ["4 toan tu duoi top-N/ngay", "bootstrap 1.000 luot",
+                            "quy TP them", "TTFA", "4 lan duoi chinh sach",
+                            "backtest 4 chan troi cho max VA copula"],
+        "da_dang_ky_truoc": ("`max`/`F2` dang ky 2026-08-06 lam gia thuyet P10' — KHONG phai "
+                            "lua chon moi"),
+        "KHONG_dang_ky_truoc": ("`min_percentile` va `product` — chan doan, "
+                                "eligible_for_promotion: false, KHONG duoc thang cap"),
+    },
+
+    "dieu_KHONG_duoc_ket_luan": [
+        "KHONG duoc goi P8-v2 la mot phep kiem XAC NHAN. No la EXPLORATORY; locked test P9 "
+        "moi la xac nhan.",
+        "KHONG duoc noi `max` phat hien them incident hay phat hien som hon — do duoc la "
+        "KHONG (0 insider moi, TTFA khong cai thien).",
+        "KHONG duoc mang 7 rao cua `k` toan cuc sang cham o top-N/ngay.",
+        "KHONG duoc coi 42/42 incident la bang chung ve nang luc phat hien.",
+    ],
+
+    "khong_doi": [
+        "split_users.csv dong bang",
+        "locked test mo DUNG MOT LAN o P9",
+        "features/tien_xu_ly.json va feature_manifest.csv",
+        "dang_ky_p8 / p8b / p8c / p8d — KHONG sua nguoc",
+        "§11b nhanh onset-only van chay o P10",
+    ],
+}
+
+
+def dang_ky_p8e(chi_xem: bool = False) -> dict:
+    """Phu luc thu nam — hop dong van hanh + pham vi P8-v2. Noi tiep chuoi bam cua p8d."""
+    noi_dung = dict(DANG_KY_P8E)
+    if not DANG_KY_D.exists():
+        raise SystemExit("⛔ Chua co dang_ky_p8d.json — chay `--dang-ky-p8d` TRUOC.")
+    noi_dung["dang_ky_p8d_goc"] = json.loads(
+        DANG_KY_D.read_text(encoding="utf-8"))["hash_dang_ky"]
+    h = _bam(noi_dung)
+
+    hv = noi_dung["hop_dong_van_hanh"]
+    pv = noi_dung["pham_vi"]
+    print(f"\n  ══ PHU LUC DANG KY P8e — HOP DONG VAN HANH + PHAM VI P8-v2 ══   hash {h[:16]}…")
+    print(f"  noi tiep p8d: {noi_dung['dang_ky_p8d_goc'][:16]}…\n")
+    print("  HOP DONG HAI TANG:")
+    print("     k toan cuc     -> benchmark lich su, 7 rao cu CHI hieu luc o day")
+    print("     top-N/ngay     -> HOP DONG VAN HANH CHINH")
+    print("     backtest cuon  -> phep kiem DO BEN, khong phai hop dong thu ba\n")
+    print("  DOI TEN `onset` (khong dung chu `onset` tran nua):")
+    for t, d in noi_dung["doi_ten_onset"].items():
+        if isinstance(d, dict):
+            print(f"     {t:<32} {d['copula']:>6}  [{d['khoa_artefact']}]  tang {d['tang']}")
+    print("\n  HOP DONG VAN HANH — 5 muc:")
+    print(f"     1 primary      precision > copula")
+    print(f"     2 incident     nen {hv['2_incident_recall']['nen_copula']}, "
+          f"bien suy giam toi da = {hv['2_incident_recall']['bien_suy_giam_toi_da']}")
+    print(f"     3 onset_op     nen {hv['3_onset_operational_recall']['nen_copula']}, "
+          f"bien = {hv['3_onset_operational_recall']['bien_suy_giam_toi_da']} "
+          f"=> {hv['3_onset_operational_recall']['luat']}")
+    print(f"     4 bao cao      {', '.join(hv['4_bao_cao_bat_buoc']['chi_so'])}")
+    print(f"     5 an toan      {', '.join(hv['5_chi_so_an_toan']['chi_so'])} "
+          f"(KHONG dat nguong tuyet doi moi)")
+    print(f"\n  PHAM VI — {pv['n_chinh_sach_promotable']} chinh sach, ablation MOT bien "
+          f"({pv['bien_duy_nhat_thay_doi']}):")
+    for k2 in ("A", "B"):
+        print(f"     {k2}  {pv[k2]['policy_id']:<44} {pv[k2]['trang_thai']}")
+    print(f"     KHONG mo: {' · '.join(pv['KHONG_mo'])}")
+    print(f"\n  ⚠️ KHONG duoc ket luan:")
+    for x in noi_dung["dieu_KHONG_duoc_ket_luan"]:
+        print(f"     · {x}")
+    print()
+
+    if chi_xem:
+        print("  (--xem: KHONG ghi, KHONG noi chuoi bam)\n")
+        return noi_dung
+
+    RA.mkdir(parents=True, exist_ok=True)
+    truoc = None
+    if LICH_SU.exists():
+        dong = [x for x in LICH_SU.read_text(encoding="utf-8").splitlines() if x.strip()]
+        truoc = json.loads(dong[-1])["hash"] if dong else None
+    with LICH_SU.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"thoi_diem": time.strftime("%Y-%m-%dT%H:%M:%S"), "hash": h,
+                            "hash_truoc": truoc, "loai": "p8e_hop_dong_van_hanh",
+                            "python": platform.python_version()}, ensure_ascii=False) + "\n")
+    noi_dung["hash_dang_ky"] = h
+    DANG_KY_E.write_text(json.dumps(noi_dung, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  da ghi {DANG_KY_E.name} + noi vao {LICH_SU.name}\n")
+    return noi_dung
+
+
+
+DANG_KY_P9 = RA / "dang_ky_p9.json"
+
+# ── Duong THUC THI THAT cua chinh sach A. Sua bat ky tep nao trong day sau khi dang ky
+#    => dang ky HET HIEU LUC, phai tao mat moi truoc khi mo nhan.
+#    ⚠️ KHONG bam toan du an: bam thua thi moi lan sua mot tep khong lien quan cung lam
+#       dang ky het han, va nguoi ta se bat dau bo qua canh bao do. Bam THIEU thi nguy
+#       hiem hon — ket qua doi ma dang ky van "hop le".
+TEP_DUONG_THUC_THI = [
+    "models/p9_cham.py", "models/p9_cham_diem.py",
+    "ueba/hop_nhat.py", "ueba/store.py", "ueba/preprocess.py", "ueba/metrics.py",
+    "ueba/danh_gia.py", "ueba/phan_chung.py", "ueba/config.py", "ueba/panel.py",
+    "ueba/models/co_ban.py", "ueba/models/cdf.py", "ueba/models/tai_tao.py",
+    "features/feature_manifest.csv", "features/tien_xu_ly.json",
+]
+
+
+def _bam_nguon() -> dict:
+    """md5 tung tep tren duong thuc thi cua A. Tep chua co (p9_cham...) -> `None`."""
+    goc = Path(__file__).resolve().parent.parent
+    ra = {}
+    for t in TEP_DUONG_THUC_THI:
+        p = goc / t
+        ra[t] = (hashlib.md5(p.read_bytes()).hexdigest()[:16] if p.exists() else None)
+    return ra
+
+
+def _so_lieu_p9_khong_nhan() -> dict:
+    """`N_test`, `hash_hang` va co mau — tinh o TIEN TRINH KHONG NHAN.
+
+    ⚠️ ⚠️ `N_test` phai suy tu NGAN SACH TREN MOT O nhan so O MOI NGAY, khong phai tu so
+    USER. `5 * n_user/1000` tinh co ra dung so cho ca dev (3) va test (2) — nhung do la
+    MAY: risk set loai burn-in va ngay khong lam viec **khac nhau theo tung user**, nen
+    khong phai moi user gop mot o moi ngay. Dung cong thuc user se sai o bat ky tap nao
+    co phan bo tenure khac.
+    ⚠️ Ca ham dung `nap_khong_nhan` -> khoa duoc `N_test` va `hash_hang` cua TEST **truoc
+    khi mo nhan**.
+    """
+    dk = _doc_dang_ky()
+    B = dk["ngan_sach_chinh_alert_moi_ngay"]
+    ra = {}
+    for tap in ("dev", "test"):
+        d = store.nap_khong_nhan(dk["nhanh"], tap)
+        ra[tap] = {"n_o": len(d), "n_ngay": int(d["day"].nunique()),
+                   "n_user": int(d["user"].nunique()),
+                   "tran_ngay": hop_nhat.tran_ngay_cho_tap(d, B),
+                   "hash_hang": hop_nhat.hash_hang(d)}
+    return ra
+
+
+DANG_KY_P9_ND = {
+    "ly_do": ("P9 — mo locked test DUNG MOT LAN cho chinh sach A da thang o P8-v2. "
+              "Noi tiep p8e, KHONG sua nguoc."),
+
+    "chinh_sach_duy_nhat": {
+        "ma": "A",
+        "cong_thuc": "max_percentile(copula_goc, vae_goc) -> top-N/ngay",
+        "copula": {"ma_tran": "goc", "contamination": 1},
+        "vae": {"ma_tran": "goc", "seed": [1, 2, 3, 4, 5], "epochs": 1000,
+                "patience": 20, "validation": "10% theo USER, ben trong FIT"},
+        "nhanh": ["g3", "g5"],
+        "tien_xu_ly": "TienXuLy.fit tren DEV",
+        "hieu_chinh_phan_vi": "moc = diem tren CHINH tap FIT (dev)",
+        "gop": "max_percentile",
+        "risk_score": "KHONG dung",
+        "chinh_sach_phat": "top-N/ngay",
+        "burn_in_danh_gia": 90,
+    },
+
+    # ── PHA HOA: giu nguyen quy tac lich su ──────────────────────────────
+    # ⚠️ ⚠️ A duoc do tren development bang `kind="stable"` — dong diem thi GIU THU TU
+    #    DONG. Doi sang "user tang dan theo chu cai" se lam chinh sach mang sang P9
+    #    KHONG CON LA chinh sach da thang, va muon doi thi phai chay lai A, B, bootstrap
+    #    va toan bo so P8-v2. => KHONG DOI.
+    #    Da kiem: `nap` va `nap_khong_nhan` cho CUNG thu tu dong o ca dev lan test, nen
+    #    `p9_cham` dung loader khong-nhan ma van giu dung pha hoa.
+    "pha_hoa": {
+        "quy_tac": "giu THU TU DONG cua risk set chuan (kind='stable')",
+        "khong_doi_vi": ("Doi tie rule sau khi A da duoc chon = chinh sach P9 khac chinh "
+                         "sach da thang tren development."),
+        "khoa_bang": "hash_hang cua dev va test, ghi o `so_lieu`",
+    },
+
+    "khong_con_lua_chon_model_sau_P9": True,
+    "ket_qua_chinh": "top-N/ngay",
+    "benchmark_phu": {"k": 385, "ghi_chu": "giu so sanh voi hop dong cu; KHONG phai ket qua chinh"},
+
+    # ── TOLERANCE TAI LAP — dang ky TRUOC khi do ────────────────────────
+    "tolerance_tai_lap": {
+        "chay_tren": "dev, hai tien trinh sach, qua `_diem_toan_dev`",
+        "spearman_toi_thieu": 0.9999,
+        "overlap_top_n_toi_thieu": 0.995,
+        "dinh_nghia_overlap": "|I1 giao I2| / |I1|  (hai luot cung ngan sach)",
+        "ty_le_ngay_khac_toi_da": 0.01,
+        "max_lech_phan_vi": 0.005,
+        "ly_do_nguong": ("Phep kiem chay tren DEV (~1.229 alert). 0,5% x 1.229 ~ 6 o. "
+                         "Hieu ung can do la +4,31 diem ~ 53 o tren dev => 6 o ~ 0,5 diem, "
+                         "du nho so voi hieu ung."),
+        "luat": {
+            "bit_exact": "dat, chay P9",
+            "dat_toan_bo_tolerance": "chay P9 VA bao do lech do duoc trong docs/P9.md",
+            "khong_dat": ("CHAN P9. Sua tinh tat dinh, tao MAT DANG KY MOI voi hash code "
+                          "moi, chay lai phep khong nhan. KHONG sua dang_ky_p9 cu."),
+        },
+    },
+
+    "bootstrap": {"n_lan": 10000, "don_vi": "user", "seed": 7,
+                  "ghi_chu": "chinh sach top-N/ngay AP LAI ben trong tung luot tai lay mau"},
+
+    # ── STOP RULE — khai TRUOC ba ket cuc ───────────────────────────────
+    "stop_rule": {
+        "chenh_duong_va_CI_loai_0": "XAC NHAN ngoai mau. Giao A.",
+        "chenh_duong_nhung_CI_chua_0": "KHONG du bang chung. Giao `copula` don. Bao ca hai so.",
+        "chenh_am_hoac_bang_0": "KHONG xac nhan. Giao `copula` don. Ket qua am.",
+        "moi_ket_cuc": ("KHONG chon lai model, KHONG doi nguong, KHONG mo test lan hai. "
+                        "Khong can Holm moi — P9 chi co MOT chinh sach so voi baseline."),
+    },
+
+    "chi_so_bao_cao_bat_buoc": [
+        "precision top-N/ngay", "chenh vs copula + CI95 bootstrap 10.000",
+        "incident recall", "onset_operational_recall", "TTFA",
+        "macro", "recall kb1/kb2/kb3", "top5", "persona_excess",
+        "benchmark phu k=385 toan cuc",
+    ],
+
+    "quy_trinh": {
+        "hai_tien_trinh": ("p9_cham.py KHONG NHAN (chay lai duoc) -> p9_cham_diem.py CO "
+                           "NHAN (dung mot lan). Cung mot tien trinh thi loi hua 'khong "
+                           "nhin truoc' chi la QUY UOC, khong cuong che duoc."),
+        "marker": ("p9_da_mo.json tao EXCLUSIVE (O_EXCL) voi status='started' TRUOC khi nap "
+                   "nhan; doi 'completed' sau khi ghi p9.json. Check-then-write khong du: "
+                   "hai tien trinh co the cung kiem 'chua ton tai' roi cung ghi."),
+        "khong_co_mo_lai": ("Mo lai that su => TOAN BO P9 mang co VI PHAM GIAO THUC trong "
+                            "artefact va trong docs/P9.md. `--resume` chi dung khi TOAN BO "
+                            "hash cu khop."),
+        "join_nhan": "theo (user, day), assert one-to-one, khong thieu, khong thua, hash_hang khop",
+    },
+
+    "mon_no_ghi_lai": {
+        "cong_1_khong_tai_lap_giua_hai_tien_trinh": (
+            "KHONG nam tren duong di cua A (cong cu sang GD4). §7 muc 45 da khoanh vung: "
+            "duong ong chung tai lap bit-chinh-xac; cho hong khu tru o NhomDuongOng/iforest."),
+        "test_p6_tuong_lai_g2_flake": (
+            "`g2` KHONG thuoc ca_nhan = g3+g5. Quarantine bang xfail + BA test duong chung "
+            "minh A doc lap voi g2 (tests/test_p9.py). Giai toa do KIEM CHUNG."),
+    },
+
+    "khong_doi": [
+        "split_users.csv dong bang",
+        "features/tien_xu_ly.json va feature_manifest.csv",
+        "dang_ky_p8 / p8b / p8c / p8d / p8e — KHONG sua nguoc",
+        "§11b nhanh onset-only van chay o P10",
+        "KHONG mo lai dac trung, ho mo hinh hay du lieu",
+    ],
+}
+
+
+def dang_ky_p9(chi_xem: bool = False) -> dict:
+    """Phu luc thu sau — P9. Noi tiep chuoi bam cua p8e."""
+    if not DANG_KY_E.exists():
+        raise SystemExit("⛔ Chua co dang_ky_p8e.json — chay `--dang-ky-p8e` TRUOC.")
+    noi_dung = dict(DANG_KY_P9_ND)
+    noi_dung["dang_ky_p8e_goc"] = json.loads(
+        DANG_KY_E.read_text(encoding="utf-8"))["hash_dang_ky"]
+    noi_dung["so_lieu"] = _so_lieu_p9_khong_nhan()
+    noi_dung["source_hashes"] = _bam_nguon()
+    noi_dung["N_test"] = noi_dung["so_lieu"]["test"]["tran_ngay"]
+    h = _bam(noi_dung)
+
+    sl, cs = noi_dung["so_lieu"], noi_dung["chinh_sach_duy_nhat"]
+    print(f"\n  ══ PHU LUC DANG KY P9 — MO LOCKED TEST MOT LAN ══   hash {h[:16]}…")
+    print(f"  noi tiep p8e: {noi_dung['dang_ky_p8e_goc'][:16]}…\n")
+    print(f"  CHINH SACH DUY NHAT: {cs['cong_thuc']}")
+    print(f"     copula {cs['copula']['ma_tran']}/c{cs['copula']['contamination']}  ·  "
+          f"vae {cs['vae']['ma_tran']} {len(cs['vae']['seed'])} seed × {cs['vae']['epochs']} epoch  ·  "
+          f"nhanh {'+'.join(cs['nhanh'])}  ·  risk score: {cs['risk_score']}")
+    print(f"     pha hoa: {noi_dung['pha_hoa']['quy_tac']}\n")
+    print(f"  {'tap':<6}{'n_o':>9}{'n_ngay':>8}{'n_user':>8}{'tran/ngay':>11}   hash_hang")
+    for tap in ("dev", "test"):
+        s = sl[tap]
+        print(f"  {tap:<6}{s['n_o']:>9,}{s['n_ngay']:>8}{s['n_user']:>8}"
+              f"{s['tran_ngay']:>11}   {s['hash_hang']}")
+    print(f"\n  N_test = {noi_dung['N_test']}   (suy tu ngan sach tren MOT O × so O moi ngay, "
+          f"KHONG tu so user)")
+    tl = noi_dung["tolerance_tai_lap"]
+    print(f"\n  TOLERANCE TAI LAP (khoa TRUOC khi do):")
+    print(f"     Spearman >= {tl['spearman_toi_thieu']}  ·  overlap top-N >= "
+          f"{tl['overlap_top_n_toi_thieu']*100:.1f}%  ·  ngay khac <= "
+          f"{tl['ty_le_ngay_khac_toi_da']*100:.0f}%  ·  max|Δ| <= {tl['max_lech_phan_vi']}")
+    print(f"\n  STOP RULE:")
+    for k2, v in noi_dung["stop_rule"].items():
+        if k2 != "moi_ket_cuc":
+            print(f"     {k2:<32} -> {v}")
+    print(f"     >>> {noi_dung['stop_rule']['moi_ket_cuc']}")
+    thieu = [t for t, v in noi_dung["source_hashes"].items() if v is None]
+    print(f"\n  source_hashes: {len(noi_dung['source_hashes'])} tep tren duong thuc thi cua A")
+    if thieu:
+        print(f"     ⚠️ CHUA CO: {', '.join(thieu)}  -> phai viet xong TRUOC khi ghi dang ky")
+    print()
+
+    if chi_xem:
+        print("  (--xem: KHONG ghi, KHONG noi chuoi bam)\n")
+        return noi_dung
+    if thieu:
+        raise SystemExit(
+            f"⛔ {len(thieu)} tep tren duong thuc thi chua ton tai: {', '.join(thieu)}.\n"
+            "   Dang ky phai bam DUNG doan code se chay. Viet xong roi ghi dang ky.")
+
+    RA.mkdir(parents=True, exist_ok=True)
+    truoc = None
+    if LICH_SU.exists():
+        dong = [x for x in LICH_SU.read_text(encoding="utf-8").splitlines() if x.strip()]
+        truoc = json.loads(dong[-1])["hash"] if dong else None
+    with LICH_SU.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"thoi_diem": time.strftime("%Y-%m-%dT%H:%M:%S"), "hash": h,
+                            "hash_truoc": truoc, "loai": "p9_mo_locked_test",
+                            "python": platform.python_version()}, ensure_ascii=False) + "\n")
+    noi_dung["hash_dang_ky"] = h
+    DANG_KY_P9.write_text(json.dumps(noi_dung, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  da ghi {DANG_KY_P9.name} + noi vao {LICH_SU.name}\n")
+    return noi_dung
+
+
+
 def _doc_dang_ky() -> dict:
     if not DANG_KY.exists():
         raise SystemExit(
@@ -607,13 +1345,33 @@ def _do_hang_doi(dev, hd, kp, k_onset) -> dict:
 
 
 # ------------------------------------------------------------------ P8d
-def chay_rui_ro(dev, cot, dk) -> None:
-    print("\n  P8d — HAI DIEM DAU RA + hang doi duoi TRAN NGAY", flush=True)
+def chay_rui_ro(dev, cot, dk, nen_diem: str = "ensemble_F1") -> None:
+    """Tang rui ro. `nen_diem` chon DIEM NEN ma tang nay chay TREN.
+
+    ⚠️ ⚠️ TAI SAO THAM SO NAY TON TAI. Ban dau ham nay LUON chay tren `s_tt` = ensemble F1.
+       Nhung GD5 da LOAI ensemble; cau hinh giu lai la `copula` don. Nghia la `+3,01` diem,
+       ket luan *"cooldown co hai"*, va lua chon top-N/ngay DEU dung tren mot diem so
+       KHONG CON TON TAI. Do khong phai mot so lac quan — do la mot so cua thi nghiem khac.
+
+    ⚠️ Va viec doi nen KHONG phai "chon lai cau hinh theo ket qua": diem nen duoc quyet
+       boi ket qua GD5 da dang ky truoc, khong boi con so cua chinh tang rui ro.
+
+    ⚠️ Con mot buoc nua CHUA lam (P8-v2 §7): neu chinh sach thang cuoi cung la
+       `max(copula, vae)` thi tang rui ro phai duoc dung tu CHINH diem do, khong phai tu
+       `copula`. Do la ly do ham nay nhan tham so thay vi hardcode lan thu hai.
+    """
+    print(f"\n  P8d — HAI DIEM DAU RA + hang doi duoi TRAN NGAY   [nen = {nen_diem}]",
+          flush=True)
     S = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     if "chinh" not in S:
         raise SystemExit("⛔ chay `--phep chinh` truoc — P8d dung diem cua cau hinh chinh")
     t0 = time.time()
-    p_cop, _p_vae, s_tt = _diem_toan_dev(dev, cot, dk)
+    p_cop, p_vae, s_ens = _diem_toan_dev(dev, cot, dk)
+    NEN = {"ensemble_F1": s_ens, "copula": p_cop, "vae": p_vae,
+           "max_percentile": np.maximum(p_cop, p_vae)}
+    if nen_diem not in NEN:
+        raise SystemExit(f"⛔ nen_diem khong hop le: {nen_diem} (co: {sorted(NEN)})")
+    s_tt = NEN[nen_diem]
 
     rr = dk["rui_ro"]
     q = float(np.quantile(s_tt, rr["phan_vi_q"]))
@@ -630,7 +1388,8 @@ def chay_rui_ro(dev, cot, dk) -> None:
     for _, g in dev.assign(_i=np.arange(len(dev)), _s=s_tt).groupby("day", sort=True):
         chi_tt += g.nlargest(tran, "_s")["_i"].tolist()
     chi_tt = np.asarray(sorted(chi_tt))
-    ra = {"q": q, "cau_hinh": rr, "tran_ngay": tran, "k_onset": k_on,
+    ra = {"nen_diem": nen_diem, "nen_diem_md5": dau_van_tay(s_tt),
+          "q": q, "cau_hinh": rr, "tran_ngay": tran, "k_onset": k_on,
           "doi_chung_chi_tuc_thoi": _do_hang_doi(dev, chi_tt, kp, k_on), "dang": {}}
     d0 = ra["doi_chung_chi_tuc_thoi"]
     print(f"     ⭐ DOI CHUNG chi hang tuc thoi (tran {tran}/ngay): {d0['n_canh_bao']:,} canh bao"
@@ -655,7 +1414,9 @@ def chay_rui_ro(dev, cot, dk) -> None:
               f"  | tich_luy: p {tl['precision']*100:.2f}%"
               f" onset {tl['onset_recall_n']} incident {tl['incident'][0]}"
               f" kb2 {tl['recall_kich_ban'].get(2, float('nan'))*100:.1f}%", flush=True)
-    _ghi("rui_ro", ra)
+    # ⚠️ Ghi vao KHOA RIENG theo nen, khong de ban `copula` ghi de ban `ensemble_F1`:
+    #    hai ban do la HAI thi nghiem khac nhau, khong phai hai lan chay cua mot thi nghiem.
+    _ghi("rui_ro" if nen_diem == "ensemble_F1" else f"rui_ro__{nen_diem}", ra)
     print(f"\n  ⚠️ `onset_recall_n` la RECALL (trong so canh bao phat ra, phu duoc may ngay"
           f" khoi phat) — KHONG so duoc voi `onset` cua `--phep chinh`, cai do la"
           f" precision@42.")
@@ -777,14 +1538,28 @@ def chay_tham_do(dev, cot, dk) -> None:
         ket["ung_vien"][ma]["cong_1"] = r
         if r["dat"]:
             song[ma], diem[ma] = u, d
+        if r.get("loai_cau_truc"):
+            print(f"     ⊘ {ma:<42}LOAI-CAU-TRUC ({r['ly_do_loai'][:44]}…)", flush=True)
+            continue
         print(f"     {'✓' if r['dat'] else '✗'} {ma:<42}"
               f"{'4A' if not r['qua_4A'] else ('4B' if not r.get('qua_4B', True) else ('4C' if not r.get('qua_4C', True) else 'DAT'))}",
               flush=True)
-    print(f"\n     qua cong ①: {len(song)}/{len(_UV)} ung vien", flush=True)
+    n_cau_truc = sum(1 for v in ket["ung_vien"].values()
+                     if (v.get("cong_1") or {}).get("loai_cau_truc"))
+    print(f"\n     qua cong ①: {len(song)}/{len(_UV)} ung vien"
+          f"   (trong do {n_cau_truc} bi loai vi CAU TRUC, khong vi diem)", flush=True)
     ket["n_qua_cong_1"] = len(song)
+    ket["n_loai_cau_truc"] = n_cau_truc
 
     # ── 4D: da dang — HAI chi so, roi greedy ────────────────────────────
-    hat = "copula/goc/ca_nhan/tho/c1"
+    # ⚠️ Hat giong doc TU DANG KY, khong hardcode. No da doi mot lan (p8d) va lan doi do
+    #    phai truy nguoc duoc — hardcode thi lich su nam trong `git log` chu khong nam
+    #    trong chuoi bam, va chuoi bam moi la thu duoc kiem.
+    hat = (json.loads(DANG_KY_D.read_text(encoding="utf-8"))["hat_giong_moi"]
+           if DANG_KY_D.exists() else "copula/goc/ca_nhan/tho/c1")
+    ket["hat_giong"] = hat
+    ket["hat_giong_nguon"] = ("dang_ky_p8d.json" if DANG_KY_D.exists()
+                              else "mac dinh (chua co p8d)")
     if hat not in diem:
         print(f"     ⛔ HAT GIONG `{hat}` TRUOT cong ① — day la phat hien lon hon moi thu "
               f"khac trong vong nay. Dung.", flush=True)
@@ -807,29 +1582,43 @@ def chay_tham_do(dev, cot, dk) -> None:
     #    Con so do duoc SUY RA tu chinh cau truc danh sach ung vien, nen no bang 44 du
     #    runtime co fit 44 hay 88 lan — mot phep kiem xanh vinh vien. Hai so duoi day
     #    lay tu bo dem cua `NhomDuongOng`, tuc tu dieu DA XAY RA.
+    # ── GHI TRUOC, KIEM SAU ───────────────────────────────────────────────
+    # ⚠️ ⚠️ Thu tu nay la co y va no da phai tra gia de hoc. Ban truoc chay `assert` doi
+    #    chieu bo dem NGAY TRUOC `_ghi()`; `assert` no vi mot gia dinh sai cua chinh no,
+    #    va **35 phut GPU cung toan bo diem so bi vut di** du khong con so nao trong do
+    #    sai. Mot phep kiem khong duoc pha huy ket qua ma no dang kiem.
     ket["fit_runtime"] = {
         "n_cau_hinh_fit_dang_ky": uv["n_cau_hinh_fit"], "n_nhom": len(_NHOM),
+        "n_goi_fit": sum(n.n_goi_fit for n in _NHOM),
         "n_base_fit_moi": sum(n.n_base_fit_moi for n in _NHOM),
         "n_base_dung_lai": sum(n.n_base_dung_lai for n in _NHOM),
         "n_detector_fit_moi": sum(n.n_detector_fit_moi for n in _NHOM),
         "n_detector_fit_tiet_kiem": sum(n.n_detector_fit_tiet_kiem for n in _NHOM),
-        "theo_nhom": [n.bo_dem() for n in _NHOM]}
+        "theo_nhom": [n.kiem_chia_se(n_bien_the=len(uv["bien_doi_diem"]))
+                      for n in _NHOM]}
     fr = ket["fit_runtime"]
-    print(f"     fit THAT: {fr['n_base_fit_moi']} lat fit moi · "
+    fr["moi_nhom_dang_thuc_so_hoc"] = all(x["dang_thuc_so_hoc"] for x in fr["theo_nhom"])
+    fr["nhom_nghi_ngo_khong_chia_se"] = [
+        f"{x['mo_hinh']}/{x['ma_tran']}" for x in fr["theo_nhom"]
+        if x["nghi_ngo_khong_chia_se"]]
+    _ghi("tham_do", ket)
+
+    print(f"     fit THAT: {fr['n_goi_fit']} lan goi · {fr['n_base_fit_moi']} lat fit moi · "
           f"{fr['n_base_dung_lai']} dung lai  ⇒  {fr['n_detector_fit_moi']} loi goi "
-          f"`.fit()`, tiet kiem {fr['n_detector_fit_tiet_kiem']} "
-          f"({len(_NHOM)} nhom, dang ky {uv['n_cau_hinh_fit']} cau-hinh-fit)", flush=True)
+          f"`.fit()`, tiet kiem {fr['n_detector_fit_tiet_kiem']}", flush=True)
+    print(f"               ({len(_NHOM)} nhom · dang ky {uv['n_cau_hinh_fit']} cau-hinh-fit "
+          f"· dang thuc so hoc: {fr['moi_nhom_dang_thuc_so_hoc']})", flush=True)
+    if fr["nhom_nghi_ngo_khong_chia_se"]:
+        print(f"     ⚠️ NGHI NGO khong chia se fit: {fr['nhom_nghi_ngo_khong_chia_se']}",
+              flush=True)
+    # ⚠️ Ti le dung lai KHONG phai 1:1 vi cong ① THOAT SOM — mot bien the truot 4A chi fit
+    #    1 lat, bien the kia di het 4B/4C nen fit 5 lat. Do la hanh vi dung.
     assert sum(n.n_seed for n in _NHOM) == uv["n_cau_hinh_fit"], (
         f"so cau-hinh-fit {sum(n.n_seed for n in _NHOM)} != dang ky "
         f"{uv['n_cau_hinh_fit']} — dang ky va code dang lech nhau")
-    # ★ Day moi la dieu dang ky HUA: hai bien the DUNG CHUNG mot lan fit.
-    # ⚠️ Kiem TUNG NHOM, khong kiem tong. Mot dieu kien tren tong (`n_lai >= n_moi`) co
-    #   the dung nho mot nhom tai su dung nhieu BU cho mot nhom khong tai su dung gi —
-    #   dung kieu che giau ma bo dem nay sinh ra de chan.
+    assert fr["moi_nhom_dang_thuc_so_hoc"], "bo dem tu mau thuan — xem fit_runtime.theo_nhom"
     for n in _NHOM:
-        n.kiem_chia_se(n_bien_the=len(uv["bien_doi_diem"]))
         n.xoa_cache()
-    _ghi("tham_do", ket)
 
 
 # ══════════════════════════════════ GD3 — PHAN CHUNG cho ensemble HIEN TAI
@@ -1016,14 +1805,55 @@ def chay_phan_chung(dev, cot, dk) -> None:
     print(f"\n  GD3 xong trong {time.time()-t0:.0f}s", flush=True)
 
 
+def _tao_bo_cham_copula_X(cot: list[str], ma_X: str, b: dict, cach: str = "F1"):
+    """`tao_bo_cham` cho GD5: fit `copula` VA `X1` tren lat FIT, tra ve BA vector.
+
+    ⚠️ Dung `NhomDuongOng` chu khong `_diem_ung_vien`: ham kia fit tren TOAN dev nen khong
+    dung duoc duoi OOF. Day la cung mot lop da phuc vu GD4, nen hai giai doan chac chan
+    chay cung mot duong ong — khong co ban song song de lech nhau.
+    """
+    mo_hinh, ma_tran, nhanh, bien_doi, _ = ma_X.split("/")
+    cot_X = phan_chung.cot_cua_nhanh(["g3", "g5"] if nhanh == "ca_nhan"
+                                     else ["g1", "g2", "g3", "g4", "g5"])
+    n_seed = b["ung_vien"]["iforest_n_seed"] if mo_hinh == "iforest" else 1
+    nhom_c = hop_nhat.NhomDuongOng("copula", "goc", cot, 1)
+    nhom_x = hop_nhat.NhomDuongOng(mo_hinh, ma_tran, cot_X, n_seed)
+
+    def tao(df_fit):
+        f_c = nhom_c.duong_ong("tho")(df_fit)
+        f_x = nhom_x.duong_ong(bien_doi)(df_fit)
+
+        def cham(df_ap):
+            # ⚠️ `cham` cua `NhomDuongOng` nhan (history, probe) va tra PHAN VI cua probe
+            #    theo tham chieu HISTORY. O OOF, history = chinh lat FIT: no nam ngoai fold
+            #    dang cham va da xay ra truoc, nen dung lam moc phan vi la hop le.
+            p_c = f_c(df_fit, df_ap)
+            p_x = f_x(df_fit, df_ap)
+            return {"copula": p_c, "X1": p_x,
+                    "copula+X1": hop_nhat.gop({"copula": p_c, "X1": p_x}, cach)}
+
+        return cham
+
+    return tao
+
+
 # ══════════════════════════════════ GD5 — ENSEMBLE CHEO MA TRAN (exploratory)
 def chay_cheo_ma_tran(dev, cot, dk) -> None:
-    """GD5 — thu CO NHAN, va **chi exploratory**.
+    """GD5 — thu CO NHAN, **chi exploratory**, va cham bang **OOF** (dang ky p8c muc 3).
+
+    ⚠️ ⚠️ VI SAO OOF CHU KHONG IN-SAMPLE. Ban truoc fit `copula` va `X1` tren TOAN dev roi
+    cham cung tren toan dev, so voi `copula` cung in-sample. Noi bo nhat quan — nhung GD3 do
+    duoc rang muc lac quan in-sample **khac nhau tuy mo hinh**: `copula` +0,65 diem, `VAE`
+    +2,76 diem, tuc gap 4,2 lan. Nen HIEU cua hai so in-sample la mot dai luong khong co
+    nghia; do la cach `+5,85` cua §6.8 co lai con `+0,16`.
+
+    ⚠️ Va rui ro o day LON HON o §6.8: `X1` co the la `knn` hoac `lof` — hai mo hinh **luu
+    thang hang huan luyen**. Cham chung tren chinh tap da fit thi lang gieng gan nhat cua
+    mot diem la **chinh no**, nen muc lac quan co the lon hon VAE rat nhieu. Mot cai thien
+    rat dep va hoan toan ao la ket cuc hoan toan co the xay ra.
 
     ⚠️ Chi `candidate_id` da khoa o GD4 duoc cham 7 guardrail. Bon dong ablation la
-    **chan doan** — chung giai thich cai thien den TU DAU (ma tran? nhanh? bien doi diem?)
-    va **KHONG duoc thay ung vien** ke ca khi so dep hon. Thieu quy tac nay, bang ablation
-    lai thanh mot vong tim cau hinh bang nhan.
+    **chan doan** va **KHONG duoc thay ung vien** ke ca khi so dep hon.
 
     ⚠️ Vuot 7 nguong = **du dieu kien tro thanh ung vien cho P9**, KHONG phai *"da tot hon
     copula"*. Paired bootstrap tren chinh development khong xoa duoc selection bias.
@@ -1038,28 +1868,76 @@ def chay_cheo_ma_tran(dev, cot, dk) -> None:
             "bo sung ⇒ dong P8 voi ket qua am, KHONG chay tiep phep nay."
         )
     b = json.loads(DANG_KY_B.read_text(encoding="utf-8"))
+    if not DANG_KY_C.exists():
+        raise SystemExit(
+            "⛔ Chua co dang_ky_p8c.json. Chay `--dang-ky-p8c` TRUOC.\n"
+            "   Phu luc do khoa GIAO THUC cua chinh phep nay (OOF thay vi in-sample) va no "
+            "phai duoc bam TRUOC khi thay shortlist — neu khong thi 'doi giao thuc vi bai "
+            "hoc phuong phap' khong phan biet duoc voi 'doi giao thuc vi so khong dep'."
+        )
+    c8 = json.loads(DANG_KY_C.read_text(encoding="utf-8"))
     g = b["guardrail_thang_cap"]
     k = g["k_danh_gia"]
-    print(f"\n  GD5 — ENSEMBLE CHEO MA TRAN (exploratory)   X1 = {gr['X1']}", flush=True)
+    n_fold = c8["gd5_giao_thuc"]["n_fold"]
+    print(f"\n  GD5 — ENSEMBLE CHEO MA TRAN (exploratory, **OOF** {n_fold} fold)   "
+          f"X1 = {gr['X1']}", flush=True)
     print(f"     ung vien CHINH da khoa truoc: {b['ung_vien_chinh']}", flush=True)
+    print(f"     giao thuc: {c8['gd5_giao_thuc']['sau']}", flush=True)
+    t0 = time.time()
 
-    p_cop, p_vae, _ = _diem_toan_dev(dev, cot, dk)
-    diem_x = _diem_ung_vien(dev, gr["X1"], b)
-    ra = {"X1": gr["X1"], "X2": gr.get("X2"), "k": k, "bang": {}}
+    ra = {"X1": gr["X1"], "X2": gr.get("X2"), "k": k, "n_fold": n_fold,
+          "hash_dang_ky_p8c": c8["hash_dang_ky"],
+          "nen_guardrail": "copula_OOF", "bang": {}}
 
-    ra["bang"]["copula"] = _tom_tat(dev, p_cop, k)
-    ra["bang"]["copula+X1"] = _tom_tat(
-        dev, hop_nhat.gop({"copula": p_cop, "X1": diem_x}, dk["gop"]), k)
-    ra["bang"]["copula+vae+X1"] = _tom_tat(
-        dev, hop_nhat.gop({"copula": p_cop, "vae": p_vae, "X1": diem_x}, dk["gop"]), k)
+    # ── OOF: ba vector cung fold cung o ──────────────────────────────────
+    ra["oof"] = phan_chung.oof_ensemble(
+        dev, cot, _tao_bo_cham_copula_X(cot, gr["X1"], b, dk["gop"]), k=k, n_fold=n_fold)
+    diem_oof = ra["oof"].pop("diem")
+    ra["bang"] = {t: dict(r) for t, r in ra["oof"]["metric"].items()}
 
     nen = ra["bang"]["copula"]
     chinh = ra["bang"]["copula+X1"]
     ra["guardrail"] = _cham_7_guardrail(chinh, g, nen)
     ra["chenh_lech_cap"] = bootstrap_cap_theo_user(
-        dev, p_cop, hop_nhat.gop({"copula": p_cop, "X1": diem_x}, dk["gop"]), k)
+        dev, diem_oof["copula"], diem_oof["copula+X1"], k)
     ra["y_nghia"] = b["y_nghia_thang_cap"]
-    ra["ablation_chi_de_chan_doan"] = True
+
+    # ── nhanh DA BI LOAI — ghi ly do canh cho, khong tinh ────────────────
+    #    ⚠️ Khoa nam CUNG CHO voi so, khong o mot co rieng: bat ky ai doc bang tren deu
+    #       thay ngay vi sao khong co dong `copula+vae+X1`.
+    ra["nhanh_da_loai"] = {
+        "copula+vae+X1": (
+            f"LOAI theo dang_ky_p8c muc 1 (hash {c8['hash_dang_ky'][:12]}…). Can cu: GD3 do "
+            f"duoc VAE truot {c8['can_cu']['vae_truot']} va F1 truot "
+            f"{c8['can_cu']['F1_truot']} tren so OOF; VAE khong lam tang phat hien (p@k "
+            f"+0,16 diem, onset 9/42 = 9/42) ma keo tap trung `role` len 4,88x (tran 2,00). "
+            f"Ap dung §1.1 dong 1 — mot quy tac viet TRUOC khi thay so.")}
+
+    # ── in-sample: CHAN DOAN, do khoang cach hai giao thuc ───────────────
+    #    ★ Day chinh la bang chung thu hai cho §6.11: neu `X1` lac quan hon `copula` nhieu
+    #      hon, ta thay no ngay o day thay vi doan.
+    p_cop_is, _, _ = _diem_toan_dev(dev, cot, dk)
+    d_x_is = _diem_ung_vien(dev, gr["X1"], b)
+    ra["in_sample_chan_doan"] = {
+        "copula": _tom_tat(dev, p_cop_is, k),
+        "X1": _tom_tat(dev, d_x_is, k),
+        "copula+X1": _tom_tat(dev, hop_nhat.gop({"copula": p_cop_is, "X1": d_x_is},
+                                                dk["gop"]), k),
+        "_ghi_chu": "CHAN DOAN — khong duoc cham guardrail. Guardrail lay tu `oof.metric`."}
+    ra["khoang_cach_is_oof"] = {
+        t: {"p_at_k": ra["in_sample_chan_doan"][t]["p_at_k"] - ra["bang"][t]["p_at_k"],
+            "onset_n": ra["in_sample_chan_doan"][t]["onset_n"] - ra["bang"][t]["onset_n"]}
+        for t in ("copula", "X1", "copula+X1")}
+
+    print(f"\n{'':<16}{'p@k':>9}{'onset':>9}{'incident':>10}{'macro':>9}"
+          f"{'top5':>8}{'lift':>7}")
+    for ten, r in ra["bang"].items():
+        print(f"  {ten:<14}{r['p_at_k']*100:>8.2f}%{r['onset_n']:>6}/{r['onset_k']}"
+              f"{r['incident'][0]:>7}/{r['incident'][1]}{r['macro_recall']*100:>8.2f}%"
+              f"{r['top5_ty_le']*100:>7.2f}%{r['lift_role']:>7.2f}")
+    print("\n  khoang cach in-sample ↔ OOF (dau + = in-sample lac quan hon):")
+    for t, r in ra["khoang_cach_is_oof"].items():
+        print(f"     {t:<14}{r['p_at_k']*100:>+7.2f} diem   onset {r['onset_n']:>+3d}")
 
     # ── BON DONG ABLATION — chan doan, KHONG duoc thang cap ──────────────
     # ⚠️ ⚠️ Dang ky §1.3 khoa bon dong nay, nhung ban truoc cua ham chi ghi mot co
@@ -1074,11 +1952,17 @@ def chay_cheo_ma_tran(dev, cot, dk) -> None:
                 ("→ rank", "copula/rank/ca_nhan/tho/c1", "doi ma tran"),
                 ("→ + day_du", "copula/rank/day_du/tho/c1", "doi nhanh dac trung"),
                 ("→ + khoi_phat", "copula/rank/day_du/khoi_phat/c1", "doi bien doi diem")]
+    # ⚠️ Ablation cung phai chay OOF. Neu dong chinh la OOF ma bon dong nay in-sample thi
+    #    cau "cai thien den TU DAU" duoc tra loi bang mot bang KHONG so duoc voi dong chinh
+    #    — dung loi tron giao thuc ma ca vong nay sinh ra de bit.
     ra["ablation"] = {}
     truoc = None
     for ten, ma_uv, doi in ABLATION:
-        d_abl = _diem_ung_vien(dev, ma_uv, b)
-        r = _tom_tat(dev, hop_nhat.gop({"copula": p_cop, "X": d_abl}, dk["gop"]), k)
+        print(f"     ablation {ten} ({ma_uv})", flush=True)
+        o_abl = phan_chung.oof_ensemble(
+            dev, cot, _tao_bo_cham_copula_X(cot, ma_uv, b, dk["gop"]), k=k, n_fold=n_fold)
+        o_abl.pop("diem", None)
+        r = dict(o_abl["metric"]["copula+X1"])
         # ★ Khoa CUNG DONG voi con so, khong phai mot co dung rieng o cho khac: bat ky ai
         #   doc mot dong ablation deu thay ngay no khong duoc thang cap.
         r["eligible_for_promotion"] = False
@@ -1087,6 +1971,7 @@ def chay_cheo_ma_tran(dev, cot, dk) -> None:
             f"o GD4 la `{b['ung_vien_chinh']}` va KHONG duoc thay ke ca khi dong nay dep hon")
         r["candidate_id"] = ma_uv
         r["phep_them_so_voi_dong_tren"] = doi
+        r["giao_thuc"] = f"OOF {n_fold} fold — cung giao thuc voi dong chinh"
         if truoc is not None:
             r["delta_so_voi_dong_tren"] = {
                 m: r[m] - truoc[m] for m in ("p_at_k", "macro_recall", "top5_ty_le")}
@@ -1106,10 +1991,6 @@ def chay_cheo_ma_tran(dev, cot, dk) -> None:
               + (f"Δp@k {dl['p_at_k']*100:+.2f}  Δonset {dl['onset_n']:+d}" if dl else ""))
 
 
-    print(f"\n{'':<16}{'p@k':>9}{'onset':>9}{'incident':>10}{'macro':>9}")
-    for ten, r in ra["bang"].items():
-        print(f"  {ten:<14}{r['p_at_k']*100:>8.2f}%{r['onset_n']:>6}/42"
-              f"{r['incident'][0]:>7}/{r['incident'][1]}{r['macro_recall']*100:>8.2f}%")
     cl = ra["chenh_lech_cap"]
     print(f"\n  paired bootstrap: {cl['quan_sat']*100:+.3f} diem  CI95 "
           f"[{cl['ci95'][0]*100:+.3f} .. {cl['ci95'][1]*100:+.3f}]  "
@@ -1117,7 +1998,10 @@ def chay_cheo_ma_tran(dev, cot, dk) -> None:
     print(f"  >>> DAT 7 GUARDRAIL: {ra['guardrail']['dat']}   "
           f"truot: {ra['guardrail']['truot'] or 'khong'}")
     print(f"  ⚠️ {b['y_nghia_thang_cap'][:120]}…")
+    print(f"  ⚠️ nhanh DA LOAI: {', '.join(ra['nhanh_da_loai'])} "
+          f"(dang_ky_p8c muc 1 — quy tac viet TRUOC khi thay so)")
     _ghi("cheo_ma_tran", ra)
+    print(f"\n  GD5 xong trong {time.time()-t0:.0f}s", flush=True)
 
 
 def _diem_ung_vien(dev, ma: str, b: dict) -> np.ndarray:
@@ -1171,6 +2055,14 @@ THU_TU = ["backtest", "chinh", "rui_ro", "phan_chung", "tham_do", "cheo_ma_tran"
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dang-ky", action="store_true", help="ghi cau hinh + moc ngay, khoa bang chuoi bam")
+    ap.add_argument("--dang-ky-p8c", action="store_true",
+                    help="ghi phu luc dang ky P8c (he qua cua GD3) — noi tiep p8b")
+    ap.add_argument("--dang-ky-p8d", action="store_true",
+                    help="ghi phu luc dang ky P8d (doi hat giong GD4) — noi tiep p8c")
+    ap.add_argument("--dang-ky-p8e", action="store_true",
+                    help="ghi phu luc dang ky P8e (hop dong van hanh + pham vi P8-v2) — noi tiep p8d")
+    ap.add_argument("--dang-ky-p9", action="store_true",
+                    help="ghi phu luc dang ky P9 (mo locked test MOT LAN) — noi tiep p8e")
     ap.add_argument("--dang-ky-p8b", action="store_true",
                     help="phu luc dang ky VONG THAM DO (6 quyet dinh khoa bang so)")
     ap.add_argument("--xem", action="store_true", help="chi in, KHONG ghi va khong noi chuoi bam")
@@ -1182,11 +2074,28 @@ def main() -> int:
     ap.add_argument("--phep", default=None,
                     help=f"mot hoac nhieu trong {sorted(PHEP)}; "
                          "`all_co_nhan` = moi phep TRU tham_do")
+    # ⚠️ Mac dinh GIU `ensemble_F1` de khong lang le doi y nghia cua artefact cu. Ban
+    #    `copula` phai duoc goi RO RANG va ghi vao khoa rieng `rui_ro__copula`.
+    ap.add_argument("--nen-diem", default="ensemble_F1",
+                    choices=["ensemble_F1", "copula", "vae", "max_percentile"],
+                    help="diem NEN ma tang rui ro chay tren (chi anh huong --phep rui_ro)")
     a = ap.parse_args()
 
     if a.dang_ky:
         dang_ky()
         return 0
+    if a.dang_ky_p8c:
+        dang_ky_p8c(chi_xem=a.xem)
+        return
+    if a.dang_ky_p8d:
+        dang_ky_p8d(chi_xem=a.xem)
+        return
+    if a.dang_ky_p8e:
+        dang_ky_p8e(chi_xem=a.xem)
+        return
+    if a.dang_ky_p9:
+        dang_ky_p9(chi_xem=a.xem)
+        return
     if a.dung_khoa_risk_set:
         p = store.dung_khoa_risk_set()
         print(f"\n  da dung {p}  (chi user · day · tenure · tap)\n")
@@ -1223,8 +2132,22 @@ def main() -> int:
     #    vao tien trinh nay. Ban truoc `store.nap()` (co nhan) roi moi `drop` — do la tach
     #    o ranh gioi HAM, khong phai o ranh gioi TIEN TRINH nhu dang ky tuyen bo.
     chi_khong_nhan = phep <= PHEP_KHONG_NHAN
-    dev = (store.nap_khong_nhan(dk["nhanh"], "dev") if chi_khong_nhan
-           else store.nap(dk["nhanh"], "dev"))
+    # ⚠️ ⚠️ `tham_do` can CA NAM NHOM, khong chi `dk["nhanh"]`. Mot nua so ung vien dung
+    #    nhanh `day_du` (g1..g5); nap theo `dk["nhanh"] = ["g3","g5"]` thi cac cot g1/g2/g4
+    #    khong ton tai va `NhomDuongOng` no giua chung — dung nhu da xay ra o luot chay
+    #    2026-08-11 (KeyError 56 cot, sau ung vien thu ba).
+    #    ⚠️ Nap them nhom KHONG lam ro ri gi: `nap_khong_nhan` doc `khoa_risk_set.parquet`
+    #    + feature store, ca hai deu khong mang nhan. Pham vi cot rong hon != nhin nhan.
+    # ⚠️ ⚠️ CA `tham_do` LAN `cheo_ma_tran` deu can NAM nhom, khong chi `dk["nhanh"]`:
+    #    `tham_do` vi mot nua ung vien dung nhanh `day_du`; `cheo_ma_tran` vi `X1` do
+    #    `tham_do` chon co the thuoc nhanh `day_du` — va lan nay no THUC SU thuoc
+    #    (`hbos/rank/day_du/khoi_phat/c1`). Ban truoc chi mo cho `tham_do`, nen GD5 se no
+    #    KeyError y het cach GD4 da no.
+    #    ⚠️ Nap them nhom KHONG lam ro ri gi: pham vi cot rong hon != nhin nhan.
+    nhom_can = (["g1", "g2", "g3", "g4", "g5"]
+                if phep & {"tham_do", "cheo_ma_tran"} else dk["nhanh"])
+    dev = (store.nap_khong_nhan(nhom_can, "dev") if chi_khong_nhan
+           else store.nap(nhom_can, "dev"))
     cot = phan_chung.cot_cua_nhanh(dk["nhanh"])
     if chi_khong_nhan:
         assert not (set(hop_nhat.COT_CAM_THAM_DO) & set(dev.columns)),             "bang nap cho phep KHONG NHAN van con cot nhan"
@@ -1233,7 +2156,10 @@ def main() -> int:
           f" · dang ky {dk['hash_dang_ky'][:16]}…")
 
     for ten in sorted(phep, key=lambda x: THU_TU.index(x)):
-        PHEP[ten](dev, cot, dk)
+        if ten == "rui_ro":
+            PHEP[ten](dev, cot, dk, nen_diem=a.nen_diem)
+        else:
+            PHEP[ten](dev, cot, dk)
     print(f"\n  da ghi {OUT.name}\n")
     return 0
 

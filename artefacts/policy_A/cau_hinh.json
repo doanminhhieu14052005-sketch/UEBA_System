@@ -1,0 +1,64 @@
+{
+ "phien_ban_bundle": "1.0.0",
+ "chinh_sach": {
+  "ma": "A",
+  "cong_thuc": "max_percentile(copula_goc, vae_goc) -> top-N/ngay",
+  "copula": {
+   "ma_tran": "goc",
+   "contamination": 1
+  },
+  "vae": {
+   "ma_tran": "goc",
+   "seed": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "epochs": 1000,
+   "patience": 20,
+   "validation": "10% theo USER, ben trong FIT"
+  },
+  "nhanh": [
+   "g3",
+   "g5"
+  ],
+  "tien_xu_ly": "TienXuLy.fit tren DEV",
+  "hieu_chinh_phan_vi": "moc = diem tren CHINH tap FIT (dev)",
+  "gop": "max_percentile",
+  "risk_score": "KHONG dung",
+  "chinh_sach_phat": "top-N/ngay",
+  "burn_in_danh_gia": 90
+ },
+ "hash_dang_ky_p9": "df85715e80a932469e7dec757ba943a77ff0f61fe9cd03c7c6d4e5f31eede3a4",
+ "N_locked_replay": 2,
+ "hash_hang": {
+  "dev": "56a34a05258d",
+  "test": "bf47b3a97ca0"
+ },
+ "pha_hoa": {
+  "quy_tac": "giu THU TU DONG cua risk set chuan (kind='stable')",
+  "khong_doi_vi": "Doi tie rule sau khi A da duoc chon = chinh sach P9 khac chinh sach da thang tren development.",
+  "khoa_bang": "hash_hang cua dev va test, ghi o `so_lieu`"
+ },
+ "che_do_ngan_sach": {
+  "locked-replay": "N = 2 (doc tu day), assert hash_hang khop. CHI de tai dung P9. CAN CUDA.",
+  "alerts-moi-ngay": "N = hang so nguoi van hanh dat. Che do van hanh trung thuc nhat.",
+  "ty-le-ngay": "N_d = max(1, round(r x so o cua NGAY d)). Bat bien lo. ⚠️ PHAN MO RONG — P9 KHONG xac nhan."
+ },
+ "ty_le_ngan_sach_tren_mot_o": 0.008515275700179422,
+ "rng": {
+  "vi_sao": "VAE.diem() rut randn_like L=16/dong tu RNG toan cuc; manual_seed chi goi trong fit. Nap state_dict roi cham se cho diem KHAC.",
+  "locked_replay": "khoi phuc cpu_truoc_cham (+ cuda_truoc_cham) roi cham voi CUNG thu tu dong va CUNG co lo 8192",
+  "van_hanh": "manual_seed theo NGAY + sap user trong ngay -> bat bien lo, nhung la chuoi mau KHAC nen P9 KHONG xac nhan"
+ },
+ "epoch_dung_thuc_te": {
+  "1": 206,
+  "2": 219,
+  "3": 500,
+  "4": 411,
+  "5": 455
+ },
+ "canh_bao_du_lieu": "copula.npz chua `moc_` = toan bo ma tran dev sau tien xu ly (144,416 x 42). Day la BIEU DIEN DAN XUAT tu du lieu huan luyen, khong phai tham so nho. Xem README."
+}
